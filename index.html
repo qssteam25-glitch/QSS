@@ -108,7 +108,7 @@ body.is-admin #admin-area .admin-shortcuts a{display:block!important;border:0!im
 body.is-admin #admin-area .admin-shortcuts a span,body.is-admin #admin-area .admin-shortcuts a small{display:none!important}
 body.is-admin #admin-area .admin-shortcuts a b{font-size:13px!important}
 body.is-admin #admin-area .admin-shortcuts a.active{background:var(--mint)!important;color:var(--green)!important;border-left:3px solid var(--green)!important;padding-left:7px!important}
-#member-dashboard{display:grid!important;grid-template-columns:250px minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:16px;row-gap:12px;align-items:start}
+#member-dashboard:not(.hidden){display:grid!important}#member-dashboard.hidden{display:none!important}#member-dashboard{grid-template-columns:250px minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:16px;row-gap:12px;align-items:start}
 #member-dashboard>.panel-head,#member-dashboard>#member-summary{grid-column:1/-1}
 #member-dashboard>.member-dashboard-nav{grid-column:1;grid-row:3;position:sticky;top:148px;align-self:start;max-height:calc(100vh - 165px);overflow-y:auto}
 #member-dashboard>section[id]{grid-column:2;grid-row:3;min-width:0;margin-top:0}
@@ -147,6 +147,9 @@ body.is-member>main>#member-dashboard{display:grid!important}
 body.is-member>main>#member-auth{display:none!important}
 body.is-member>main{margin-top:18px}
 body.is-member>header{position:sticky!important;top:0!important;z-index:1200!important}
+
+/* Hidden state must win over ID-based dashboard grid declarations. */
+#admin-area.hidden,#member-dashboard.hidden{display:none!important}
 </style>
 </head>
 <body>
