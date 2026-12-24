@@ -660,14 +660,14 @@ function renderAll() {
 }
 
 
-/* ===== Admin authentication: only app_metadata.role=admin is authorized ===== */
+/* ===== Super Admin authentication: only trusted app_metadata roles are authorized ===== */
 async function verifyAdminToken(session) {
   const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
     headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${session.access_token}` }
   });
   if (!res.ok) return false;
   const user = await res.json();
-  return user?.app_metadata?.role === "admin";
+  return user?.app_metadata?.role === "super_admin";
 }
 async function setAdminSession(session) {
   if (!session || !(await verifyAdminToken(session))) {
@@ -679,7 +679,7 @@ async function setAdminSession(session) {
   }
   adminSession = session;
   localStorage.setItem("qss_admin_session", JSON.stringify(session));
-  document.getElementById("admin-status").textContent = "Admin হিসেবে লগইন করা আছে।";
+  document.getElementById("admin-status").textContent = "সুপার এডমিন হিসেবে লগইন করা আছে — পূর্ণ নিয়ন্ত্রণ সক্রিয়।";
   document.getElementById("admin-logout").hidden = false;
   return true;
 }
@@ -699,7 +699,7 @@ document.getElementById("admin-login").addEventListener("submit", async e => {
     });
     const session = await res.json();
     if (!res.ok || !session.access_token) throw new Error(session.msg || session.message || "ইমেইল/পাসওয়ার্ড সঠিক নয়");
-    if (!(await setAdminSession(session))) throw new Error("এই অ্যাকাউন্টে Admin role নেই।");
+    if (!(await setAdminSession(session))) throw new Error("এই অ্যাকাউন্টে Super Admin role নেই।");
     document.getElementById("admin-password").value = "";
     await loadAll();
   } catch (err) {
