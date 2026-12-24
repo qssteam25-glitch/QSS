@@ -288,13 +288,13 @@ function syncDashboardFeature(){
  if(member&&document.body.classList.contains("is-member")){
   const target=hash?document.querySelector(hash):null,section=target?.closest("#member-dashboard > section")||target;
   const chosen=section&&member.contains(section)?section:null;
-  [...member.children].filter(x=>x.tagName==="SECTION"&&x.id).forEach(x=>x.classList.toggle("dashboard-section-hidden",!!chosen&&x!==chosen));
+  [...member.children].filter(x=>x.tagName==="SECTION"&&x.id).forEach(x=>x.classList.toggle("dashboard-section-hidden",!chosen||x!==chosen));
   member.querySelectorAll(".member-quick-grid a").forEach(a=>a.classList.toggle("active",!!chosen&&a.getAttribute("href")===hash));
  }
  const admin=document.getElementById("admin-area");
  if(admin&&!admin.classList.contains("hidden")){
   const target=hash?document.querySelector(hash):null,section=target?.closest(".admin-panel"),chosen=section&&admin.contains(section)?section:null;
-  [...admin.children].filter(x=>x.tagName==="SECTION"&&x.classList.contains("admin-panel")).forEach(x=>x.classList.toggle("dashboard-section-hidden",!!chosen&&x!==chosen));
+  [...admin.children].filter(x=>x.tagName==="SECTION"&&x.classList.contains("admin-panel")).forEach(x=>x.classList.toggle("dashboard-section-hidden",!chosen||x!==chosen));
   admin.querySelectorAll(".admin-shortcuts a").forEach(a=>a.classList.toggle("active",!!chosen&&a.getAttribute("href")==="#"+chosen.id));
  }
 }
