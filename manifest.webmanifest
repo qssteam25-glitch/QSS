@@ -1,0 +1,15 @@
+{
+  "name": "QSS — ইসলামিক লার্নিং প্ল্যাটফর্ম",
+  "short_name": "QSS",
+  "description": "ইসলামিক শিক্ষা, কিতাব ও উত্তরপত্র ব্যবস্থাপনা প্ল্যাটফর্ম",
+  "lang": "bn",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f3f6f4",
+  "theme_color": "#0b3b2e",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
