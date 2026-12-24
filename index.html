@@ -321,6 +321,15 @@ body.is-member>header{position:sticky!important;top:0!important;z-index:1200!imp
  body.is-admin #admin-area>#admin-summary .stat .label{font-size:9px!important}
 }
 
+
+/* Selected admin feature is the only visible panel; summary appears only when selected */
+@media(max-width:800px){
+ body.is-admin #admin-area.admin-menu-collapsed>.admin-panel:not(#admin-summary){
+  grid-column:1!important;grid-row:1!important;
+ }
+ body.is-admin #admin-area.admin-menu-collapsed>#admin-summary.dashboard-section-hidden{display:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -610,7 +619,7 @@ function syncDashboardFeature(){
   let target=location.hash?document.getElementById(decodeURIComponent(location.hash.slice(1))):null;
   let chosen=target?.closest(".admin-panel");
   if(!chosen||!admin.contains(chosen))chosen=admin.querySelector("#admin-summary")||admin.querySelector(".admin-panel");
-  admin.querySelectorAll(".admin-panel").forEach(x=>x.classList.toggle("dashboard-section-hidden",x!==chosen&&x.id!=="admin-summary"));
+  admin.querySelectorAll(".admin-panel").forEach(x=>x.classList.toggle("dashboard-section-hidden",x!==chosen));
   admin.querySelectorAll(".admin-shortcuts a").forEach(a=>a.classList.toggle("active",!!chosen&&a.getAttribute("href")==="#"+chosen.id));
   const mobileFeature=window.matchMedia("(max-width:800px)").matches&&chosen&&chosen.id!=="admin-summary";
   admin.classList.toggle("admin-menu-collapsed",!!mobileFeature);
