@@ -23,16 +23,17 @@ footer{background:#073e30;color:#d8eee1;text-align:center;padding:25px 15px;font
 @media(max-width:520px){main{padding:0 12px 35px;margin-top:15px}.panel{padding:15px}.stats{gap:8px}.stat{padding:12px}.stat .num{font-size:21px}.form-row{grid-template-columns:1fr}.topbar{font-size:10px}}
 .dashboard-section-hidden{display:none!important}.admin-shortcuts a.active,.member-quick-grid a.active{outline:2px solid var(--primary);background:var(--surface)}
 
-/* Admin workspace: left navigation, one focused feature, compact 1.0 line spacing */
-#admin-area{display:grid;grid-template-columns:260px minmax(0,1fr);column-gap:18px;row-gap:16px;align-items:start;line-height:1}
-#admin-area .admin-overview{grid-column:1/-1;grid-row:1}
-#admin-area .admin-navigation{grid-column:1;grid-row:2;position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto;padding:12px}
+/* Admin workspace: persistent left menu; only the selected feature occupies the content area */
+#admin-area{display:grid;grid-template-columns:260px minmax(0,1fr);column-gap:18px;row-gap:0;align-items:start;line-height:1;min-height:calc(100vh - 180px)}
+#admin-area>.admin-overview{display:none!important}
+#admin-area>.admin-navigation{grid-column:1;grid-row:1;position:sticky;top:76px;align-self:start;max-height:calc(100vh - 92px);overflow:auto;padding:12px;margin:0}
 #admin-area .admin-shortcuts{display:flex;flex-direction:column;gap:6px}
 #admin-area .admin-shortcuts a{grid-template-columns:32px 1fr;padding:9px 10px;column-gap:9px;border-radius:9px}
 #admin-area .admin-shortcuts a span{width:32px;height:32px;font-size:16px}
 #admin-area .admin-shortcuts a b{font-size:12px}
 #admin-area .admin-shortcuts a small{font-size:10px}
-#admin-area .admin-panel{grid-column:2;grid-row:2;min-width:0;line-height:1}
+#admin-area>.admin-panel{grid-column:2;grid-row:1;min-width:0;line-height:1;margin:0 0 18px}
+#admin-area>.admin-panel.dashboard-section-hidden{display:none!important}
 #admin-area .admin-panel p,#admin-area .admin-panel td,#admin-area .admin-panel th,#admin-area .admin-panel label,#admin-area .admin-panel .sub{line-height:1}
 #admin-area .admin-panel .paper-order-admin{padding:12px;margin:8px 0}
 #admin-area .admin-panel .paper-order-admin .paper-meta{line-height:1;gap:8px 12px}
@@ -43,7 +44,12 @@ footer{background:#073e30;color:#d8eee1;text-align:center;padding:25px 15px;font
 #admin-area .admin-panel .admin-order-table input[type=file]{max-width:180px;font-size:11px}
 #admin-area .admin-panel .admin-order-table .btn{margin:2px 0}
 #admin-area .admin-shortcuts a.active{border-color:var(--green);background:var(--mint);outline:2px solid #087a5020}
-@media(max-width:800px){#admin-area{grid-template-columns:1fr}#admin-area .admin-overview,#admin-area .admin-navigation,#admin-area .admin-panel{grid-column:1;grid-row:auto}#admin-area .admin-navigation{position:static;max-height:none}#admin-area .admin-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){
+ #admin-area{grid-template-columns:1fr;row-gap:14px;min-height:0}
+ #admin-area>.admin-navigation{grid-column:1;grid-row:1;position:static;max-height:none}
+ #admin-area>.admin-panel{grid-column:1;grid-row:2}
+ #admin-area .admin-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 @media(max-width:480px){#admin-area .admin-shortcuts{grid-template-columns:1fr}}
 </style>
 </head>
