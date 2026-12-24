@@ -502,7 +502,7 @@ async function renderAdminReports(){
   const response=await fetch(SUPABASE_URL+"/rest/v1/rpc/qss_admin_reports",{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+token(),"Content-Type":"application/json"},body:"{}"});
   if(!response.ok)throw new Error((await response.text()).slice(0,200));
   const data=await response.json();
-  const stats=[["সদস্য",data.members],["অপেক্ষমাণ আবেদন",data.pending_members],["উত্তরপত্র জমা",data.answer_submissions],["অর্ডার",data.orders],["অনুমোদিত পেমেন্ট",data.approved_payments],["ডাউনলোড",data.downloads],["সহায়তা টিকিট",data.support_tickets],["মোট আদায়কৃত","৳"+Number(data.paid_revenue||0).toLocaleString("bn-BD")]];
+  const stats=[["সদস্য",data.members],["অপেক্ষমাণ আবেদন",data.pending_members],["উত্তরপত্র জমা",data.answer_submissions],["অর্ডার",data.orders],["অনুমোদিত পেমেন্ট",data.approved_payments],["ডাউনলোড",data.downloads],["সহায়তা টিকিট",data.support_tickets],["অনুশীলন পরীক্ষা",data.practice_attempts],["মোট আদায়কৃত","৳"+Number(data.paid_revenue||0).toLocaleString("bn-BD")]];
   el.innerHTML=stats.map(x=>'<div class="stat"><div class="num">'+(typeof x[1]==="number"?x[1].toLocaleString("bn-BD"):x[1])+'</div><div class="label">'+x[0]+'</div></div>').join("");
   const monthly=$("admin-monthly-revenue");
   if(monthly){const rows=data.monthly_revenue||[];monthly.innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>মাস</th><th>অর্ডার</th><th>আয়</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.month)+'</td><td>'+Number(x.orders).toLocaleString("bn-BD")+'</td><td>৳'+Number(x.revenue).toLocaleString("bn-BD")+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">এখনো মাসিক অর্ডারের তথ্য নেই।</div>'}
