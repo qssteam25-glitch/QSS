@@ -1,734 +1,130 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>QSS — ইসলামিক লার্নিং প্ল্যাটফর্ম | Question Solve Site</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b3b2e">
+<title>QSS — Islamic Learning & Question Solution</title>
 <style>
-  :root {
-    --bg: #f4f6f8; --card: #ffffff; --text: #1f2933; --muted: #6b7280;
-    --primary: #198754; --primary-dark: #0f5132; --border: #dee2e6;
-    --accent-bg: #e8f5ee; --pending-bg: #fff3cd; --pending-text: #856404;
-  }
-  body.dark {
-    --bg: #111827; --card: #1f2937; --text: #e5e7eb; --muted: #9ca3af;
-    --primary: #22c55e; --primary-dark: #16a34a; --border: #374151;
-    --accent-bg: #064e3b; --pending-bg: #78350f; --pending-text: #fde68a;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: 'Noto Sans Bengali', 'Segoe UI', Tahoma, sans-serif;
-    background: var(--bg); color: var(--text); line-height: 1.6;
-    transition: background .3s, color .3s;
-  }
-  header {
-    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-    color: #fff; padding: 1.5rem 1rem; text-align: center; position: relative;
-  }
-  header h1 { font-size: 1.7rem; margin-bottom: .3rem; }
-  header p { opacity: .9; font-size: .9rem; }
-  .theme-toggle {
-    position: absolute; top: 1rem; right: 1rem; background: rgba(255,255,255,.2);
-    border: 1px solid rgba(255,255,255,.4); color: #fff; border-radius: 999px;
-    padding: .35rem .8rem; cursor: pointer; font-size: .8rem;
-  }
-  nav {
-    background: var(--card); border-bottom: 1px solid var(--border);
-    position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap;
-    justify-content: center; gap: .2rem; padding: .4rem;
-  }
-  nav a {
-    text-decoration: none; color: var(--primary-dark); padding: .45rem .9rem;
-    border-radius: 6px; font-weight: 600; font-size: .85rem;
-  }
-  nav a:hover, nav a.active { background: var(--accent-bg); }
-  main { max-width: 1250px; margin: 0 auto; padding: 1.2rem 1rem 3rem; }
-  section {
-    background: var(--card); border-radius: 10px;
-    box-shadow: 0 2px 8px rgba(0,0,0,.06); padding: 1.3rem;
-    margin-bottom: 1.5rem;
-  }
-  section h2 {
-    color: var(--primary-dark); border-left: 5px solid var(--primary);
-    padding-left: .7rem; margin-bottom: 1rem; font-size: 1.2rem;
-  }
-  .stats-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: .8rem;
-  }
-  .stat {
-    background: var(--accent-bg); border-radius: 8px; padding: .9rem;
-    text-align: center; border: 1px solid var(--border);
-  }
-  .stat .num { font-size: 1.4rem; font-weight: 700; color: var(--primary-dark); }
-  .stat .label { font-size: .8rem; color: var(--muted); }
-  .guide-step {
-    background: var(--bg); border-radius: 8px; padding: .9rem 1.1rem;
-    margin-bottom: .8rem; border-left: 4px solid var(--primary);
-  }
-  .guide-step h3 { font-size: 1rem; margin-bottom: .3rem; color: var(--primary-dark); }
-  .guide-step ol, .guide-step ul { padding-left: 1.4rem; }
-  .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: .8rem; min-width: 640px; }
-  th, td {
-    border: 1px solid var(--border); padding: .45rem .55rem;
-    text-align: left; white-space: nowrap;
-  }
-  th { background: var(--primary); color: #fff; position: sticky; top: 0; }
-  tr:nth-child(even) td { background: var(--bg); }
-  tr:hover td { background: var(--accent-bg); }
-  .badge {
-    display: inline-block; padding: .1rem .5rem; border-radius: 999px;
-    font-size: .72rem; font-weight: 600;
-  }
-  .badge-pending { background: var(--pending-bg); color: var(--pending-text); }
-  .badge-true { background: var(--accent-bg); color: var(--primary-dark); }
-  .toolbar {
-    display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: .7rem; align-items: center;
-  }
-  .toolbar input, .toolbar select {
-    padding: .5rem .65rem; border: 1px solid var(--border); border-radius: 6px;
-    font-size: .85rem; background: var(--card); color: var(--text);
-  }
-  .toolbar input { flex: 1; min-width: 180px; }
-  .toolbar button {
-    background: var(--primary); color: #fff; border: none; padding: .5rem .9rem;
-    border-radius: 6px; cursor: pointer; font-size: .85rem; font-weight: 600;
-  }
-  .toolbar button:hover { background: var(--primary-dark); }
-  .count-note { font-size: .82rem; color: var(--muted); margin-bottom: .5rem; }
-  .pager { display: flex; gap: .4rem; justify-content: center; margin-top: .8rem; flex-wrap: wrap; }
-  .pager button {
-    padding: .35rem .7rem; border: 1px solid var(--border); background: var(--card);
-    color: var(--text); border-radius: 5px; cursor: pointer; font-size: .8rem;
-  }
-  .pager button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-  .pager button:disabled { opacity: .4; cursor: not-allowed; }
-  .qss-form { display: flex; flex-direction: column; gap: .6rem; margin-bottom: 1.2rem; }
-  .qss-form input, .qss-form textarea, .qss-form select {
-    padding: .55rem .7rem; border: 1px solid var(--border); border-radius: 6px;
-    font-size: .9rem; font-family: inherit; background: var(--card); color: var(--text);
-  }
-  .qss-form textarea { min-height: 100px; resize: vertical; }
-  .qss-form button {
-    align-self: flex-start; background: var(--primary); color: #fff; border: none;
-    padding: .6rem 1.3rem; border-radius: 6px; font-size: .9rem; font-weight: 600;
-    cursor: pointer;
-  }
-  .qss-form button:hover { background: var(--primary-dark); }
-  .q-card {
-    background: var(--bg); border-left: 4px solid var(--primary);
-    border-radius: 8px; padding: .9rem 1.1rem; margin-bottom: .8rem;
-  }
-  .q-card h4 { color: var(--primary-dark); margin-bottom: .25rem; font-size: .95rem; }
-  .q-meta { font-size: .75rem; color: var(--muted); margin-bottom: .4rem; }
-  .q-answer {
-    background: var(--accent-bg); border-radius: 6px; padding: .5rem .7rem;
-    margin-top: .5rem; font-size: .85rem;
-  }
-  .q-empty { color: var(--muted); font-size: .85rem; }
-  .sync-bar {
-    display: flex; gap: .5rem; flex-wrap: wrap; align-items: center;
-    background: var(--accent-bg); border: 1px dashed var(--primary);
-    border-radius: 8px; padding: .6rem .8rem; margin-bottom: 1rem; font-size: .82rem;
-  }
-  .sync-bar button {
-    background: var(--primary); color: #fff; border: none; padding: .4rem .8rem;
-    border-radius: 5px; cursor: pointer; font-size: .8rem; font-weight: 600;
-  }
-  .sync-bar button:hover { background: var(--primary-dark); }
-  footer {
-    text-align: center; padding: 1.2rem; background: var(--primary-dark);
-    color: #fff; font-size: .82rem;
-  }
-  @media (max-width: 600px) {
-    header h1 { font-size: 1.25rem; }
-    section { padding: .9rem; }
-    .theme-toggle { top: .5rem; right: .5rem; font-size: .7rem; }
-  }
+:root{--bg:#f3f6f4;--surface:#fff;--ink:#17231e;--muted:#697970;--line:#e1e9e4;--green:#087a50;--deep:#073e30;--mint:#e7f5ed;--gold:#d6a84b;--red:#c43c3c;--shadow:0 12px 35px #123b2410}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;line-height:1.6}button,input,select,textarea{font:inherit}button{cursor:pointer}
+.topbar{background:var(--deep);color:#dcefe5;padding:9px 5%;display:flex;justify-content:space-between;gap:12px;font-size:12px}.topbar a{color:#dcefe5;text-decoration:none}
+header{background:linear-gradient(120deg,#073e30,#087a50 65%,#15966b);color:#fff;padding:25px 5% 36px;position:relative;overflow:hidden}header:after{content:"";position:absolute;width:300px;height:300px;border:1px solid #ffffff22;border-radius:50%;right:8%;top:-190px;box-shadow:0 0 0 35px #ffffff09,0 0 0 70px #ffffff07}
+.head-inner{max-width:1180px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:20px;position:relative;z-index:1}.brand{display:flex;gap:14px;align-items:center}.logo{width:54px;height:54px;border-radius:17px;background:#ffffff1c;display:grid;place-items:center;font-size:27px;border:1px solid #ffffff40}.brand h1{margin:0;font-size:clamp(21px,3vw,30px);letter-spacing:.2px}.brand p{margin:3px 0 0;color:#d4eee1;font-size:13px}.head-actions{display:flex;gap:9px;flex-wrap:wrap}.btn{border:0;border-radius:10px;padding:10px 15px;font-weight:700;transition:.2s}.btn:hover{transform:translateY(-1px);filter:brightness(.97)}.btn-light{background:#fff;color:var(--deep)}.btn-ghost{background:#ffffff18;color:#fff;border:1px solid #ffffff55}.btn-primary{background:var(--green);color:#fff}.btn-soft{background:var(--mint);color:var(--deep)}.btn-danger{background:#fff0f0;color:var(--red)}.btn-small{padding:6px 10px;font-size:12px;border-radius:8px}
+nav{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10;box-shadow:0 4px 14px #123b2407}.nav-inner{max-width:1180px;margin:auto;padding:9px 16px;display:flex;gap:5px;overflow:auto}.nav-inner a{white-space:nowrap;text-decoration:none;color:#506259;padding:8px 12px;border-radius:9px;font-size:13px;font-weight:700}.nav-inner a:hover,.nav-inner a.active{background:var(--mint);color:var(--green)}
+main{max-width:1180px;margin:26px auto;padding:0 18px 50px}.hero{background:linear-gradient(120deg,#fff,#edf8f1);border:1px solid #dcece2;border-radius:22px;padding:clamp(24px,5vw,48px);display:grid;grid-template-columns:1.4fr .8fr;gap:24px;align-items:center;box-shadow:var(--shadow);margin-bottom:22px}.eyebrow{color:var(--green);font-size:12px;font-weight:800;letter-spacing:1.4px}.hero h2{font-size:clamp(25px,4vw,40px);line-height:1.25;margin:10px 0;color:var(--deep)}.hero p{color:var(--muted);max-width:620px}.hero-art{min-height:160px;border-radius:18px;background:radial-gradient(circle at 50% 50%,#ccebd7,#eaf6ed 68%);display:grid;place-items:center;font-size:76px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:17px;padding:22px;margin:18px 0;box-shadow:var(--shadow)}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:16px}.panel h2{margin:0;color:var(--deep);font-size:20px}.sub{color:var(--muted);font-size:13px;margin:5px 0 0}.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.stat{border:1px solid var(--line);background:linear-gradient(145deg,#fff,#f4faf6);border-radius:14px;padding:16px}.stat .num{font-size:25px;font-weight:850;color:var(--deep)}.stat .label{font-size:12px;color:var(--muted)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.field{display:flex;flex-direction:column;gap:5px;margin:9px 0}.field label{font-size:12px;font-weight:750;color:#52635a}.field input,.field textarea,.field select,.toolbar input,.toolbar select{width:100%;border:1px solid var(--line);background:#fbfdfb;border-radius:9px;padding:10px 12px;outline:none;color:var(--ink)}.field input:focus,.field textarea:focus,.field select:focus{border-color:#4eaa7e;box-shadow:0 0 0 3px #087a5012}.field textarea{min-height:110px;resize:vertical}.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:10px 0}.toolbar input{max-width:300px}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}table{border-collapse:collapse;width:100%;min-width:680px;font-size:12px}th,td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{background:#f0f7f2;color:#385749;font-weight:800}tr:last-child td{border-bottom:0}tbody tr:hover{background:#f8fcf9}.badge{display:inline-flex;padding:3px 9px;border-radius:30px;font-size:11px;font-weight:800;background:#edf2ef;color:#53665c}.badge.ok{background:#e2f6e9;color:#087a50}.badge.wait{background:#fff4d9;color:#956600}.badge.off{background:#ffeded;color:#b33232}.question{background:#f8fbf9;border:1px solid var(--line);border-left:4px solid var(--green);border-radius:12px;padding:14px;margin:10px 0}.question h3{font-size:15px;margin:0 0 6px}.question p{margin:5px 0;color:var(--muted);font-size:12px}.answer{margin-top:10px;background:#eaf7ef;padding:10px;border-radius:9px;color:#23543d}
+.login-wrap{max-width:480px;margin:18px auto}.login-wrap .panel{background:linear-gradient(145deg,#fff,#f5fbf7)}.status{font-size:12px;color:var(--muted)}.hidden{display:none!important}.empty{padding:24px;text-align:center;color:var(--muted);font-size:13px}.notice{padding:11px 14px;border-radius:10px;background:#fff8e7;color:#795b17;font-size:12px;margin:12px 0}.admin-only{display:none}.is-admin .admin-only{display:block}.is-admin .admin-nav{display:block}.is-admin .admin-panel{display:block}
+.modal{position:fixed;inset:0;background:#061b13a8;z-index:30;display:none;align-items:center;justify-content:center;padding:18px}.modal.open{display:flex}.modal-box{width:min(620px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:18px;padding:22px;box-shadow:0 30px 90px #0004}.modal-head{display:flex;justify-content:space-between;align-items:center}.modal-head h2{margin:0;color:var(--deep)}.x{border:0;background:#edf4ef;border-radius:9px;padding:7px 11px}
+footer{background:#073e30;color:#d8eee1;text-align:center;padding:25px 15px;font-size:12px}footer strong{color:#fff}
+@media(max-width:800px){.hero{grid-template-columns:1fr}.hero-art{min-height:110px;font-size:55px}.stats{grid-template-columns:repeat(2,1fr)}.head-inner{align-items:flex-start;flex-direction:column}.grid-2{grid-template-columns:1fr}}
+@media(max-width:520px){main{padding:0 12px 35px;margin-top:15px}.panel{padding:15px}.stats{gap:8px}.stat{padding:12px}.stat .num{font-size:21px}.form-row{grid-template-columns:1fr}.topbar{font-size:10px}}
 </style>
 </head>
 <body>
-
-<header>
-  <button class="theme-toggle" id="theme-toggle">🌙 ডার্ক মোড</button>
-  <h1>QSS — ইসলামিক লার্নিং প্ল্যাটফর্ম</h1>
-  <p>Question Solve Site | Supabase ব্যাকএন্ড</p>
-</header>
-
-<nav>
-  <a href="#dashboard">ড্যাশবোর্ড</a>
-  <a href="#qss">প্রশ্ন সমাধান</a>
-  <a href="#guide">সেটআপ গাইড</a>
-  <a href="#users">Users</a>
-  <a href="#marhala">Marhala</a>
-  <a href="#books">Books</a>
-  <a href="#orders">Orders</a>
-  <a href="#settings">Settings</a>
-  <a href="#categories">Categories</a>
-  <a href="#payments">Payments</a>
-  <a href="#promo">PromoCode</a>
-</nav>
-
+<div class="topbar"><span>📚 জ্ঞানচর্চা • শিক্ষা • সমাধান</span><span><a href="#contact">যোগাযোগ</a>　|　বাংলা সংস্করণ</span></div>
+<header><div class="head-inner"><div class="brand"><div class="logo">ق</div><div><h1>QSS — ইসলামিক লার্নিং প্ল্যাটফর্ম</h1><p>Question • Solution • Study Resources</p></div></div><div class="head-actions"><button class="btn btn-ghost" id="theme-toggle">◐ থিম</button><a class="btn btn-light" href="#ask" style="text-decoration:none">প্রশ্ন করুন ↗</a></div></div></header>
+<nav><div class="nav-inner"><a href="#home">হোম</a><a href="#resources">বই ও রিসোর্স</a><a href="#ask">প্রশ্নোত্তর</a><a href="#contact">যোগাযোগ</a><a class="admin-nav hidden" href="#admin">অ্যাডমিন</a></div></nav>
 <main>
-
-  <section id="admin-access">
-    <h2>Admin লগইন</h2>
-    <form class="qss-form" id="admin-login">
-      <input type="email" id="admin-email" placeholder="Admin ইমেইল" autocomplete="username" required>
-      <input type="password" id="admin-password" placeholder="পাসওয়ার্ড" autocomplete="current-password" required>
-      <button type="submit">নিরাপদে লগইন</button>
-    </form>
-    <div class="toolbar"><button type="button" id="admin-logout" hidden>লগআউট</button><span id="admin-status" class="count-note">Admin হিসেবে লগইন করা নেই।</span></div>
-  </section>
-
-  <section id="dashboard">
-    <h2>ড্যাশবোর্ড</h2>
-    <div class="stats-grid" id="stats-grid"></div>
-  </section>
-
-  <section id="qss">
-    <h2>প্রশ্ন সমাধান (Question Solve)</h2>
-    <p class="count-note">আপনার প্রশ্ন লিখে জমা দিন। অনুমোদিত উত্তরগুলো এখানে প্রকাশিত হবে।</p>
-    <form class="qss-form" id="qss-form">
-      <input type="text" id="q-name" placeholder="আপনার নাম (ঐচ্ছিক)" maxlength="60">
-      <select id="q-marhala">
-        <option value="">মারহালা নির্বাচন করুন (ঐচ্ছিক)</option>
-        <option>মারহালা ১</option><option>মারহালা ২</option><option>মারহালা ৩</option>
-        <option>মুকাম্মাল</option><option>তাহফিজুল কুরআন</option><option>ফাতাওয়া গবেষণা</option>
-      </select>
-      <textarea id="q-text" placeholder="আপনার প্রশ্ন লিখুন..." required></textarea>
-      <button type="submit">প্রশ্ন জমা দিন</button>
-    </form>
-    <h3 style="color:var(--primary-dark); margin-bottom:.6rem; font-size:1rem;">জমা দেওয়া প্রশ্ন</h3>
-    <div id="q-list"></div>
-  </section>
-
-  <section id="guide">
-    <h2>সেটআপ গাইড</h2>
-    <div class="guide-step">
-      <h3>✅ সেটআপ সম্পূর্ণ</h3>
-      <ul><li>তৈরি করা শীট: ৯টি</li><li>স্যাম্পল ডেটা যোগ করা হয়েছে</li></ul>
-    </div>
-    <div class="guide-step">
-      <h3>পরবর্তী ধাপ</h3>
-      <ol><li>AppSheet.com-এ যান</li><li>"Start with Google Sheets" ক্লিক করুন</li><li>এই শীটটি সিলেক্ট করুন</li><li>"Create" ক্লিক করুন</li></ol>
-    </div>
-    <div class="guide-step">
-      <h3>কনফিগারেশন</h3>
-      <ul><li>Settings শীটে আপনার ফোন নাম্বার আপডেট করুন</li><li>টেলিগ্রাম/হোয়াটসঅ্যাপ লিংক যোগ করুন</li><li>ইমেইল সেটিংস কনফিগার করুন</li></ul>
-    </div>
-    <div class="guide-step">
-      <h3>সহায়তা</h3><p>Settings শীটে কন্টাক্ট ইনফো পাবেন</p>
-    </div>
-  </section>
-
-  <section id="sync">
-    <h2>Supabase সিঙ্ক</h2>
-    <div class="sync-bar">
-      <span>ডেটাবেস থেকে সর্বশেষ ডেটা আনতে:</span>
-      <button id="sync-btn">🔄 সিঙ্ক করুন</button>
-      <span id="sync-status">অবস্থা: লোড হচ্ছে...</span>
-    </div>
-  </section>
-
-  <section id="users">
-    <h2>Users</h2>
-    <div class="table-wrap">
-      <table>
-        <thead><tr>
-          <th>UserID</th><th>Name</th><th>Code</th><th>Mobile</th><th>Email</th>
-          <th>Marhala</th><th>Status</th><th>CreatedDate</th><th>Username</th>
-          <th>LastLogin</th><th>IsActive</th>
-        </tr></thead>
-        <tbody id="users-body"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section id="marhala">
-    <h2>Marhala</h2>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>MarhalaID</th><th>MarhalaName</th><th>Description</th></tr></thead>
-        <tbody id="marhala-body"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section id="books">
-    <h2>Books</h2>
-    <div class="toolbar">
-      <input type="text" id="book-search" placeholder="বইয়ের নাম / ক্যাটাগরি খুঁজুন...">
-      <select id="book-marhala-filter"><option value="">সব মারহালা</option></select>
-    </div>
-    <p class="count-note" id="books-count"></p>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>BookID</th><th>BookName</th><th>MarhalaID</th><th>Price</th><th>FileURL</th><th>IsActive</th><th>Category</th></tr></thead>
-        <tbody id="books-body"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section id="orders">
-    <h2>Orders</h2>
-    <div class="toolbar">
-      <input type="text" id="order-search" placeholder="OrderID / UserID / BookID খুঁজুন...">
-      <select id="order-status-filter">
-        <option value="">সব স্ট্যাটাস</option>
-        <option value="Pending">Pending</option>
-        <option value="Paid">Paid</option>
-        <option value="Cancelled">Cancelled</option>
-      </select>
-      <button id="download-csv">⬇ CSV ডাউনলোড</button>
-    </div>
-    <p class="count-note" id="orders-count"></p>
-    <div class="table-wrap" style="max-height: 600px; overflow-y: auto;">
-      <table>
-        <thead><tr>
-          <th>OrderID</th><th>UserID</th><th>BookID</th><th>OrderDate</th>
-          <th>PaymentStatus</th><th>PaymentMethod</th><th>TransactionID</th>
-          <th>Amount</th><th>PromoCode</th><th>DiscountAmount</th>
-          <th>FinalAmount</th><th>DownloadLink</th><th>DeliveryStatus</th>
-        </tr></thead>
-        <tbody id="orders-body"></tbody>
-      </table>
-    </div>
-    <div class="pager" id="orders-pager"></div>
-  </section>
-
-  <section id="settings">
-    <h2>Settings</h2>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Key</th><th>Value</th></tr></thead>
-        <tbody id="settings-body"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section id="categories">
-    <h2>Categories</h2>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>CategoryID</th><th>CategoryName</th><th>Description</th></tr></thead>
-        <tbody id="categories-body"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section id="payments">
-    <h2>Payments</h2>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>PaymentID</th><th>OrderID</th><th>Method</th><th>Amount</th><th>TransactionID</th><th>Status</th><th>Date</th></tr></thead>
-        <tbody id="payments-body"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section id="promo">
-    <h2>PromoCode</h2>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>PromoCode</th><th>DiscountType</th><th>DiscountValue</th><th>ExpiryDate</th><th>IsActive</th></tr></thead>
-        <tbody id="promo-body"></tbody>
-      </table>
-    </div>
-  </section>
-
+<section class="hero" id="home"><div><div class="eyebrow">WELCOME TO QSS</div><h2>জ্ঞান অর্জন হোক সহজ, সুন্দর ও সবার জন্য</h2><p>প্রয়োজনীয় বই, শিক্ষাসামগ্রী এবং প্রশ্নের নির্ভরযোগ্য সমাধান—একটি সহজ প্ল্যাটফর্মে। আপনার প্রশ্ন জমা দিন, প্রকাশিত উত্তর পড়ুন এবং শেখার যাত্রা এগিয়ে নিন।</p><div class="head-actions"><a class="btn btn-primary" href="#resources" style="text-decoration:none">বই দেখুন</a><a class="btn btn-soft" href="#ask" style="text-decoration:none">প্রশ্ন জমা দিন</a></div></div><div class="hero-art">📖</div></section>
+<section class="panel" id="resources"><div class="panel-head"><div><h2>📚 বই ও শিক্ষাসামগ্রী</h2><p class="sub">প্রকাশিত ও সক্রিয় রিসোর্সসমূহ</p></div><span class="badge ok" id="book-total">লোড হচ্ছে</span></div><div class="toolbar"><input id="public-book-search" placeholder="বইয়ের নাম দিয়ে খুঁজুন"><select id="public-marhala"><option value="">সকল মারহালা</option></select></div><div id="public-books" class="grid-2"></div></section>
+<section class="panel" id="ask"><div class="panel-head"><div><h2>✍️ আপনার প্রশ্ন জমা দিন</h2><p class="sub">প্রশ্ন যাচাইয়ের পর উত্তর প্রকাশ করা হবে।</p></div></div><form id="question-form"><div class="form-row"><div class="field"><label>আপনার নাম (ঐচ্ছিক)</label><input id="q-name" maxlength="80" placeholder="নাম"></div><div class="field"><label>মারহালা</label><select id="q-marhala"><option value="">নির্বাচন করুন</option></select></div></div><div class="field"><label>প্রশ্ন লিখুন *</label><textarea id="q-text" required maxlength="5000" placeholder="আপনার প্রশ্নটি বিস্তারিত লিখুন..."></textarea></div><button class="btn btn-primary" type="submit">প্রশ্ন জমা দিন</button><span id="question-status" class="status"></span></form></section>
+<section class="panel"><div class="panel-head"><div><h2>💡 প্রকাশিত প্রশ্নোত্তর</h2><p class="sub">অনুমোদিত প্রশ্ন ও সমাধান</p></div><span id="answer-count" class="badge">০টি</span></div><div id="public-questions"></div></section>
+<section class="panel" id="contact"><h2>যোগাযোগ</h2><p class="sub" id="contact-info">যোগাযোগের তথ্য শীঘ্রই যুক্ত করা হবে।</p></section>
+<section class="login-wrap panel" id="admin"><div class="panel-head"><div><h2>🔐 Admin Access</h2><p class="sub">শুধুমাত্র অনুমোদিত Super Admin</p></div></div><form id="admin-login"><div class="field"><label>ইমেইল</label><input type="email" id="admin-email" autocomplete="username" required></div><div class="field"><label>পাসওয়ার্ড</label><input type="password" id="admin-password" autocomplete="current-password" required></div><button class="btn btn-primary" type="submit">নিরাপদে প্রবেশ করুন</button></form><div class="toolbar"><button class="btn btn-danger btn-small hidden" id="admin-logout">লগআউট</button><span id="admin-status" class="status">লগইন করা নেই</span></div></section>
+<div id="admin-area" class="hidden">
+<section class="panel"><div class="panel-head"><div><h2>📊 অ্যাডমিন ড্যাশবোর্ড</h2><p class="sub">QSS-এর সার্বিক কার্যক্রমের সারসংক্ষেপ</p></div><button class="btn btn-soft btn-small" id="refresh">↻ রিফ্রেশ</button></div><div class="stats" id="stats"></div><div id="sync-status" class="status" style="margin-top:12px"></div></section>
+<section class="panel admin-panel" id="manage-questions"><div class="panel-head"><div><h2>প্রশ্ন ব্যবস্থাপনা</h2><p class="sub">প্রশ্নের উত্তর, প্রকাশ বা মুছে ফেলুন</p></div></div><div id="admin-questions"></div></section>
+<section class="panel admin-panel" id="manage-books"><div class="panel-head"><div><h2>বই ব্যবস্থাপনা</h2><p class="sub">বই যোগ, সম্পাদনা ও সক্রিয়/নিষ্ক্রিয় করুন</p></div><button class="btn btn-primary btn-small" data-add="books">+ বই যোগ</button></div><div id="table-books"></div></section>
+<section class="panel admin-panel" id="manage-users"><div class="panel-head"><div><h2>ব্যবহারকারী</h2><p class="sub">সদস্যদের তথ্য ও অ্যাকাউন্ট স্ট্যাটাস</p></div></div><div id="table-users"></div></section>
+<section class="panel admin-panel" id="manage-orders"><div class="panel-head"><div><h2>অর্ডার</h2><p class="sub">অর্ডার ও ডেলিভারি স্ট্যাটাস</p></div><button class="btn btn-soft btn-small" id="orders-csv">CSV ডাউনলোড</button></div><div id="table-orders"></div></section>
+<section class="panel admin-panel" id="manage-payments"><div class="panel-head"><div><h2>পেমেন্ট</h2><p class="sub">পেমেন্ট যাচাই ও স্ট্যাটাস</p></div></div><div id="table-payments"></div></section>
+<section class="panel admin-panel" id="manage-marhala"><div class="panel-head"><div><h2>মারহালা</h2><p class="sub">শিক্ষাস্তর পরিচালনা</p></div><button class="btn btn-primary btn-small" data-add="marhala">+ মারহালা যোগ</button></div><div id="table-marhala"></div></section>
+<section class="panel admin-panel" id="manage-categories"><div class="panel-head"><div><h2>ক্যাটাগরি</h2><p class="sub">বইয়ের বিভাগ পরিচালনা</p></div><button class="btn btn-primary btn-small" data-add="categories">+ ক্যাটাগরি যোগ</button></div><div id="table-categories"></div></section>
+<section class="panel admin-panel" id="manage-promo"><div class="panel-head"><div><h2>প্রোমো কোড</h2><p class="sub">ডিসকাউন্ট ও মেয়াদ পরিচালনা</p></div><button class="btn btn-primary btn-small" data-add="promo_codes">+ প্রোমো কোড</button></div><div id="table-promo_codes"></div></section>
+<section class="panel admin-panel" id="manage-settings"><div class="panel-head"><div><h2>সাইট সেটিংস</h2><p class="sub">যোগাযোগ ও সাইটের তথ্য</p></div><button class="btn btn-primary btn-small" data-add="settings">+ সেটিং যোগ</button></div><div id="table-settings"></div></section>
+</div>
 </main>
-
-<footer>কপিরাইট © 2025 ইসলামিক লার্নিং সেন্টার | QSS — Question Solve Site</footer>
-
+<footer><strong>QSS — Islamic Learning Platform</strong><br>শিক্ষা, জ্ঞান ও সমাধানের নির্ভরযোগ্য ঠিকানা</footer>
+<div class="modal" id="editor-modal"><div class="modal-box"><div class="modal-head"><h2 id="editor-title">তথ্য সম্পাদনা</h2><button class="x" id="editor-close">✕</button></div><form id="editor-form"><div id="editor-fields"></div><div class="toolbar" style="justify-content:flex-end"><button type="button" class="btn btn-soft" id="editor-cancel">বাতিল</button><button class="btn btn-primary" type="submit">সংরক্ষণ করুন</button></div></form></div></div>
 <script>
-/* ========== এখানে আপনার Supabase তথ্য বসান ========== */
-const SUPABASE_URL = "https://kyioyzhzcpbjsuohuvxi.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_IXKpg3UvkvYWk61bwV-Kxw_n380BmI-"; // Publishable key; never use service_role here
-let adminSession = null;
-function apiToken() { return adminSession?.access_token || SUPABASE_ANON_KEY; }
-/* ===================================================== */
-
-/* ===== Supabase REST হেল্পার ===== */
-async function sbGet(table, params = "") {
-  const url = `${SUPABASE_URL}/rest/v1/${table}?select=*${params ? "&" + params : ""}`;
-  const res = await fetch(url, {
-    headers: {
-      "apikey": SUPABASE_ANON_KEY,
-      "Authorization": `Bearer ${apiToken()}`
-    }
-  });
-  if (!res.ok) throw new Error(`GET ${table}: ${res.status}`);
-  return res.json();
+const SUPABASE_URL="https://kyioyzhzcpbjsuohuvxi.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_IXKpg3UvkvYWk61bwV-Kxw_n380BmI-";
+let adminSession=null, cache={books:[],marhala:[],categories:[],questions:[],users:[],orders:[],payments:[],promo_codes:[],settings:[]};
+const $=id=>document.getElementById(id), token=()=>adminSession?.access_token||SUPABASE_ANON_KEY;
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function api(table,method="GET",params="",body=null){
+ const url=SUPABASE_URL+"/rest/v1/"+table+(params?"?"+params:"");
+ const res=await fetch(url,{method,headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+token(),"Content-Type":"application/json",Prefer:"return=representation"},...(body!==null?{body:JSON.stringify(body)}:{})});
+ if(!res.ok)throw new Error((await res.text()).slice(0,300)||res.statusText);
+ return res.status===204?null:res.json();
 }
-
-async function sbInsert(table, body) {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
-    method: "POST",
-    headers: {
-      "apikey": SUPABASE_ANON_KEY,
-      "Authorization": `Bearer ${apiToken()}`,
-      "Content-Type": "application/json",
-      "Prefer": "return=representation"
-    },
-    body: JSON.stringify(body)
-  });
-  if (!res.ok) {
-    const txt = await res.text();
-    throw new Error(`POST ${table}: ${res.status} ${txt}`);
-  }
-  return res.json();
+const cfg={
+ books:{title:"বই",key:"book_id",fields:[["book_id","বই আইডি","text",true],["book_name","বইয়ের নাম","text",true],["marhala_id","মারহালা আইডি","text"],["price","মূল্য","number",true],["file_url","ফাইল/ডাউনলোড URL","url"],["is_active","সক্রিয়","checkbox"],["category","ক্যাটাগরি","text"]]},
+ marhala:{title:"মারহালা",key:"marhala_id",fields:[["marhala_id","মারহালা আইডি","text",true],["marhala_name","মারহালার নাম","text",true],["description","বিবরণ","textarea"]]},
+ categories:{title:"ক্যাটাগরি",key:"category_id",fields:[["category_id","ক্যাটাগরি আইডি","text",true],["category_name","ক্যাটাগরির নাম","text",true],["description","বিবরণ","textarea"]]},
+ promo_codes:{title:"প্রোমো কোড",key:"promo_code",fields:[["promo_code","কোড","text",true],["discount_type","ডিসকাউন্ট ধরন (percent/fixed)","text",true],["discount_value","ডিসকাউন্ট মান","number",true],["expiry_date","মেয়াদ শেষ","date"],["is_active","সক্রিয়","checkbox"]]},
+ settings:{title:"সেটিং",key:"key",fields:[["key","সেটিং কী","text",true],["value","মান","textarea"]]},
+ users:{title:"ব্যবহারকারী",key:"user_id",fields:[["name","নাম","text"],["code","কোড","text"],["mobile","মোবাইল","text"],["email","ইমেইল","email"],["marhala","মারহালা","text"],["status","স্ট্যাটাস","text"],["is_active","সক্রিয়","checkbox"]]},
+ orders:{title:"অর্ডার",key:"order_id",fields:[["payment_status","পেমেন্ট স্ট্যাটাস","select",true,["Pending","Paid","Cancelled"]],["payment_method","পেমেন্ট মাধ্যম","text"],["transaction_id","ট্রানজেকশন আইডি","text"],["download_link","ডাউনলোড লিংক","url"],["delivery_status","ডেলিভারি স্ট্যাটাস","select",false,["Pending","Delivered","Cancelled"]]]},
+ payments:{title:"পেমেন্ট",key:"payment_id",fields:[["status","পেমেন্ট স্ট্যাটাস","select",true,["Pending","Paid","Failed","Refunded"]],["method","মাধ্যম","text"],["transaction_id","ট্রানজেকশন আইডি","text"]]}
+};
+function showNotice(msg){$("sync-status").textContent=msg}
+function tableHTML(table,rows){
+ const c=cfg[table];if(!rows.length)return '<div class="empty">কোনো তথ্য পাওয়া যায়নি।</div>';
+ const cols=c.fields.map(f=>f[0]);
+ return '<div class="toolbar"><input data-search="'+table+'" placeholder="খুঁজুন..."><span class="status">'+rows.length+'টি রেকর্ড</span></div><div class="table-wrap"><table><thead><tr>'+cols.map(k=>'<th>'+esc(c.fields.find(f=>f[0]===k)[1])+'</th>').join('')+'<th>অ্যাকশন</th></tr></thead><tbody>'+rows.map((r,i)=>'<tr>'+cols.map(k=>'<td>'+ (typeof r[k]==="boolean"?'<span class="badge '+(r[k]?'ok':'off')+'">'+(r[k]?'সক্রিয়':'বন্ধ')+'</span>':esc(r[k]))+'</td>').join('')+'<td><button class="btn btn-soft btn-small" data-edit="'+table+'" data-index="'+i+'">সম্পাদনা</button> '+(table!=="users"&&table!=="orders"&&table!=="payments"?'<button class="btn btn-danger btn-small" data-delete="'+table+'" data-index="'+i+'">মুছুন</button>':'')+'</td></tr>').join('')+'</tbody></table></div>';
 }
-
-/* ===== ডেটা ভেরিয়েবল ===== */
-let usersData = [], marhalaData = [], booksData = [], ordersData = [],
-    settingsData = [], categoriesData = [], paymentsData = [], promoData = [],
-    questionsData = [];
-
-/* ===== ইউটিলিটি ===== */
-function esc(s) {
-  return String(s ?? "").replace(/[&<>"']/g, c => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  }[c]));
+function renderTables(){
+ for(const t of Object.keys(cfg)){const el=$("table-"+t);if(el)el.innerHTML=tableHTML(t,cache[t]||[])}
+ renderAdminQuestions();
 }
-
-/* ===== রেন্ডার ===== */
-function renderDashboard() {
-  const totalOrders = ordersData.length;
-  const totalRevenue = ordersData.reduce((s, o) => s + (Number(o.final_amount) || 0), 0);
-  const stats = [
-    { num: totalOrders, label: "মোট অর্ডার" },
-    { num: "৳" + totalRevenue.toLocaleString("bn-BD"), label: "মোট আয়" },
-    { num: booksData.length, label: "মোট বই" },
-    { num: usersData.length, label: "ব্যবহারকারী" },
-    { num: ordersData.filter(o => o.payment_status === "Pending").length, label: "Pending অর্ডার" }
-  ];
-  document.getElementById("stats-grid").innerHTML = stats.map(s =>
-    `<div class="stat"><div class="num">${s.num}</div><div class="label">${s.label}</div></div>`
-  ).join("");
+function renderAdminQuestions(){
+ $("admin-questions").innerHTML=cache.questions.length?cache.questions.map(q=>'<article class="question"><h3>'+esc(q.question)+'</h3><p>'+esc(q.name||"নাম নেই")+' • '+esc(q.marhala||"মারহালা নেই")+' • '+new Date(q.created_at).toLocaleString("bn-BD")+'</p><div class="field"><label>উত্তর</label><textarea id="answer-'+q.id+'">'+esc(q.answer||"")+'</textarea></div><div class="toolbar"><select id="qstatus-'+q.id+'"><option value="pending" '+(q.status==="pending"?"selected":"")+'>Pending</option><option value="answered" '+(q.status==="answered"?"selected":"")+'>Answered / প্রকাশ</option></select><button class="btn btn-primary btn-small" data-answer="'+q.id+'">উত্তর সংরক্ষণ</button><button class="btn btn-danger btn-small" data-qdelete="'+q.id+'">মুছুন</button></div></article>').join(''):'<div class="empty">কোনো প্রশ্ন নেই।</div>';
 }
-
-function renderUsers() {
-  document.getElementById("users-body").innerHTML = usersData.map(u =>
-    `<tr>
-      <td>${esc(u.user_id)}</td><td>${esc(u.name)}</td><td>${esc(u.code)}</td>
-      <td>${esc(u.mobile)}</td><td>${esc(u.email)}</td><td>${esc(u.marhala)}</td>
-      <td>${esc(u.status)}</td><td>${esc(u.created_date)}</td><td>${esc(u.username)}</td>
-      <td>${esc(u.last_login)}</td>
-      <td><span class="badge badge-true">${u.is_active ? "TRUE" : "FALSE"}</span></td>
-    </tr>`
-  ).join("");
+function renderPublic(){
+ const q=$("public-book-search").value.toLowerCase(),m=$("public-marhala").value;
+ const books=cache.books.filter(b=>b.is_active&&(!q||b.book_name.toLowerCase().includes(q)||String(b.category||"").toLowerCase().includes(q))&&(!m||b.marhala_id===m));
+ $("book-total").textContent=books.length+"টি বই";
+ $("public-books").innerHTML=books.length?books.map(b=>'<article class="question"><span class="badge ok">'+esc(b.category||"শিক্ষাসামগ্রী")+'</span><h3>'+esc(b.book_name)+'</h3><p>মারহালা: '+esc(b.marhala_id||"সকল")+' • মূল্য: ৳'+esc(b.price)+'</p>'+(b.file_url?'<a class="btn btn-soft btn-small" href="'+esc(b.file_url)+'" target="_blank" rel="noopener">বই দেখুন / ডাউনলোড ↗</a>':'')+'</article>').join(''):'<div class="empty">এখনো কোনো সক্রিয় বই প্রকাশ করা হয়নি।</div>';
+ $("public-questions").innerHTML=cache.questions.filter(x=>x.status==="answered"&&x.answer).slice().reverse().map(x=>'<article class="question"><h3>'+esc(x.question)+'</h3><p>'+esc(x.name||"শিক্ষার্থী")+' • '+esc(x.marhala||"")+'</p><div class="answer">'+esc(x.answer)+'</div></article>').join('')||'<div class="empty">প্রকাশিত প্রশ্নোত্তর এখনো নেই।</div>';
+ $("answer-count").textContent=cache.questions.filter(x=>x.status==="answered").length+"টি উত্তর";
+ const opts='<option value="">সকল মারহালা</option>'+cache.marhala.map(x=>'<option value="'+esc(x.marhala_id)+'">'+esc(x.marhala_name)+'</option>').join('');
+ $("public-marhala").innerHTML=opts;$("q-marhala").innerHTML='<option value="">নির্বাচন করুন</option>'+cache.marhala.map(x=>'<option>'+esc(x.marhala_name)+'</option>').join('');
+ const settings=Object.fromEntries(cache.settings.map(x=>[x.key,x.value]));$("contact-info").textContent=settings.contact||settings.phone||"যোগাযোগের তথ্য শীঘ্রই যুক্ত করা হবে।";
 }
-
-function renderMarhala() {
-  document.getElementById("marhala-body").innerHTML = marhalaData.map(m =>
-    `<tr><td>${esc(m.marhala_id)}</td><td>${esc(m.marhala_name)}</td><td>${esc(m.description)}</td></tr>`
-  ).join("");
-  const sel = document.getElementById("book-marhala-filter");
-  sel.innerHTML = '<option value="">সব মারহালা</option>' +
-    marhalaData.map(m => `<option value="${esc(m.marhala_id)}">${esc(m.marhala_id)} — ${esc(m.marhala_name)}</option>`).join("");
+async function loadPublic(){
+ const [b,m,q,s]=await Promise.all([api("books","GET","select=*&is_active=eq.true&order=book_name.asc"),api("marhala","GET","select=*&order=marhala_id.asc"),api("questions","GET","select=*&status=eq.answered&order=created_at.desc"),api("settings")]);
+ cache.books=b;cache.marhala=m;cache.questions=q;cache.settings=s;renderPublic();
 }
-
-function renderBooks() {
-  const q = document.getElementById("book-search").value.trim().toLowerCase();
-  const mFilter = document.getElementById("book-marhala-filter").value;
-  const list = booksData.filter(b => {
-    const matchQ = !q || (b.book_name || "").toLowerCase().includes(q) ||
-      (b.category || "").toLowerCase().includes(q) || (b.book_id || "").toLowerCase().includes(q);
-    const matchM = !mFilter || b.marhala_id === mFilter;
-    return matchQ && matchM;
-  });
-  document.getElementById("books-count").textContent = `মোট বই: ${booksData.length} | দেখানো হচ্ছে: ${list.length}`;
-  document.getElementById("books-body").innerHTML = list.map(b =>
-    `<tr>
-      <td>${esc(b.book_id)}</td><td>${esc(b.book_name)}</td><td>${esc(b.marhala_id)}</td>
-      <td>${esc(b.price)}</td><td>${esc(b.file_url)}</td>
-      <td><span class="badge badge-true">${b.is_active ? "TRUE" : "FALSE"}</span></td>
-      <td>${esc(b.category)}</td>
-    </tr>`
-  ).join("");
+async function loadAdmin(){
+ const [b,m,c,q,u,o,p,pr,s]=await Promise.all([api("books"),api("marhala"),api("categories"),api("questions","GET","order=created_at.desc"),api("users"),api("orders","GET","order=order_date.desc"),api("payments","GET","order=date.desc"),api("promo_codes"),api("settings")]);
+ Object.assign(cache,{books:b,marhala:m,categories:c,questions:q,users:u,orders:o,payments:p,promo_codes:pr,settings:s});
+ $("stats").innerHTML=[["মোট সদস্য",u.length],["মোট বই",b.length],["মোট অর্ডার",o.length],["মোট আয়","৳"+o.filter(x=>x.payment_status==="Paid").reduce((n,x)=>n+Number(x.final_amount||0),0).toLocaleString("bn-BD")],["অপেক্ষমাণ প্রশ্ন",q.filter(x=>x.status==="pending").length]].map(x=>'<div class="stat"><div class="num">'+x[1]+'</div><div class="label">'+x[0]+'</div></div>').join('');
+ renderTables();renderPublic();showNotice("সর্বশেষ ডেটা সিঙ্ক হয়েছে • "+new Date().toLocaleTimeString("bn-BD"));
 }
-
-let orderPage = 1;
-const ORDERS_PER_PAGE = 50;
-function getFilteredOrders() {
-  const q = document.getElementById("order-search").value.trim().toLowerCase();
-  const status = document.getElementById("order-status-filter").value;
-  return ordersData.filter(o => {
-    const matchQ = !q || (o.order_id || "").toLowerCase().includes(q) ||
-      (o.user_id || "").toLowerCase().includes(q) || (o.book_id || "").toLowerCase().includes(q);
-    const matchS = !status || o.payment_status === status;
-    return matchQ && matchS;
-  });
-}
-function renderOrders() {
-  const filtered = getFilteredOrders();
-  const totalPages = Math.max(1, Math.ceil(filtered.length / ORDERS_PER_PAGE));
-  if (orderPage > totalPages) orderPage = totalPages;
-  const start = (orderPage - 1) * ORDERS_PER_PAGE;
-  const pageItems = filtered.slice(start, start + ORDERS_PER_PAGE);
-  document.getElementById("orders-count").textContent =
-    `মোট অর্ডার: ${ordersData.length} | ফিল্টার করা: ${filtered.length} | পৃষ্ঠা: ${orderPage}/${totalPages}`;
-  document.getElementById("orders-body").innerHTML = pageItems.map(o => {
-    const badge = o.payment_status ? `<span class="badge badge-pending">${esc(o.payment_status)}</span>` : "";
-    return `<tr>
-      <td>${esc(o.order_id)}</td><td>${esc(o.user_id)}</td><td>${esc(o.book_id)}</td>
-      <td>${esc(o.order_date)}</td><td>${badge}</td><td>${esc(o.payment_method)}</td>
-      <td>${esc(o.transaction_id)}</td><td>${esc(o.amount)}</td><td>${esc(o.promo_code)}</td>
-      <td>${esc(o.discount_amount)}</td><td>${esc(o.final_amount)}</td>
-      <td>${esc(o.download_link)}</td><td>${esc(o.delivery_status)}</td>
-    </tr>`;
-  }).join("");
-  const pager = document.getElementById("orders-pager");
-  pager.innerHTML = "";
-  const prev = document.createElement("button");
-  prev.textContent = "« আগের"; prev.disabled = orderPage === 1;
-  prev.onclick = () => { orderPage--; renderOrders(); };
-  pager.appendChild(prev);
-  const maxButtons = 7;
-  let startBtn = Math.max(1, orderPage - Math.floor(maxButtons / 2));
-  let endBtn = Math.min(totalPages, startBtn + maxButtons - 1);
-  if (endBtn - startBtn + 1 < maxButtons) startBtn = Math.max(1, endBtn - maxButtons + 1);
-  for (let p = startBtn; p <= endBtn; p++) {
-    const btn = document.createElement("button");
-    btn.textContent = p;
-    if (p === orderPage) btn.classList.add("active");
-    btn.onclick = () => { orderPage = p; renderOrders(); };
-    pager.appendChild(btn);
-  }
-  const next = document.createElement("button");
-  next.textContent = "পরের »"; next.disabled = orderPage === totalPages;
-  next.onclick = () => { orderPage++; renderOrders(); };
-  pager.appendChild(next);
-}
-
-function renderSettings() {
-  document.getElementById("settings-body").innerHTML = settingsData.map(s =>
-    `<tr><td>${esc(s.key)}</td><td>${esc(s.value)}</td></tr>`
-  ).join("");
-}
-function renderCategories() {
-  document.getElementById("categories-body").innerHTML = categoriesData.map(c =>
-    `<tr><td>${esc(c.category_id)}</td><td>${esc(c.category_name)}</td><td>${esc(c.description)}</td></tr>`
-  ).join("");
-}
-function renderPayments() {
-  document.getElementById("payments-body").innerHTML = paymentsData.map(p =>
-    `<tr><td>${esc(p.payment_id)}</td><td>${esc(p.order_id)}</td><td>${esc(p.method)}</td>
-    <td>${esc(p.amount)}</td><td>${esc(p.transaction_id)}</td><td>${esc(p.status)}</td>
-    <td>${esc(p.date)}</td></tr>`
-  ).join("");
-}
-function renderPromo() {
-  document.getElementById("promo-body").innerHTML = promoData.map(p =>
-    `<tr><td>${esc(p.promo_code)}</td><td>${esc(p.discount_type)}</td><td>${esc(p.discount_value)}</td>
-    <td>${esc(p.expiry_date)}</td>
-    <td><span class="badge badge-true">${p.is_active ? "TRUE" : "FALSE"}</span></td></tr>`
-  ).join("");
-}
-
-function renderQuestions() {
-  const list = document.getElementById("q-list");
-  if (!questionsData.length) {
-    list.innerHTML = '<p class="q-empty">এখনো কোনো প্রশ্ন জমা দেওয়া হয়নি।</p>';
-    return;
-  }
-  list.innerHTML = questionsData.slice().reverse().map(q => `
-    <div class="q-card">
-      <h4>${esc(q.question)}</h4>
-      <div class="q-meta">
-        ${q.name ? "নাম: " + esc(q.name) + " | " : ""}
-        ${q.marhala ? "মারহালা: " + esc(q.marhala) + " | " : ""}
-        সময়: ${new Date(q.created_at).toLocaleString("bn-BD")}
-      </div>
-      ${q.answer ? `<div class="q-answer"><strong>উত্তর:</strong> ${esc(q.answer)}</div>` : ""}
-    </div>
-  `).join("");
-}
-
-/* ===== Supabase থেকে সব ডেটা লোড ===== */
-async function loadAll() {
-  const status = document.getElementById("sync-status");
-  status.textContent = "অবস্থা: লোড হচ্ছে...";
-  try {
-    // Public page loads only tables that are intentionally readable without an admin session.
-    const [m, b, s, c, pr, q] = await Promise.all([
-      sbGet("marhala", "order=marhala_id.asc"),
-      sbGet("books", "is_active=eq.true&order=book_id.asc"),
-      sbGet("settings"),
-      sbGet("categories", "order=category_id.asc"),
-      sbGet("promo_codes", "is_active=eq.true&order=promo_code.asc"),
-      sbGet("questions", "status=eq.answered&order=created_at.desc")
-    ]);
-    marhalaData = m; booksData = b; settingsData = s;
-    categoriesData = c; promoData = pr; questionsData = q;
-    usersData = []; ordersData = []; paymentsData = [];
-    if (adminSession) {
-      const [u, o, p, adminQuestions] = await Promise.all([
-        sbGet("users", "order=user_id.asc"),
-        sbGet("orders", "order=order_date.desc"),
-        sbGet("payments", "order=date.desc"),
-        sbGet("questions", "order=created_at.desc")
-      ]);
-      usersData = u; ordersData = o; paymentsData = p; questionsData = adminQuestions;
-    }
-    renderAll();
-    status.textContent = `অবস্থা: সিঙ্ক সম্পন্ন (${new Date().toLocaleTimeString("bn-BD")})`;
-  } catch (err) {
-    console.error(err);
-    status.textContent = "অবস্থা: লোড ব্যর্থ — URL/Key ও RLS পলিসি যাচাই করুন";
-  }
-}
-
-/* ===== প্রশ্ন জমা ===== */
-document.getElementById("qss-form").addEventListener("submit", async e => {
-  e.preventDefault();
-  const text = document.getElementById("q-text").value.trim();
-  if (!text) return;
-  const btn = e.target.querySelector("button");
-  btn.disabled = true; btn.textContent = "জমা হচ্ছে...";
-  try {
-    await sbInsert("questions", {
-      name: document.getElementById("q-name").value.trim(),
-      marhala: document.getElementById("q-marhala").value,
-      question: text
-    });
-    e.target.reset();
-    questionsData = await sbGet("questions", "order=created_at.desc");
-    renderQuestions();
-    alert("প্রশ্ন সফলভাবে জমা হয়েছে!");
-  } catch (err) {
-    alert("প্রশ্ন জমা ব্যর্থ: " + err.message);
-  } finally {
-    btn.disabled = false; btn.textContent = "প্রশ্ন জমা দিন";
-  }
+async function verify(session){const r=await fetch(SUPABASE_URL+"/auth/v1/user",{headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+session.access_token}});if(!r.ok)return false;const u=await r.json();return u.app_metadata?.role==="super_admin"}
+function setAdmin(on){document.body.classList.toggle("is-admin",on);$("admin-area").classList.toggle("hidden",!on);$("admin-logout").classList.toggle("hidden",!on);$("admin-login").classList.toggle("hidden",on);document.querySelector(".admin-nav").classList.toggle("hidden",!on)}
+$("admin-login").addEventListener("submit",async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;$("admin-status").textContent="যাচাই হচ্ছে...";try{const r=await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,"Content-Type":"application/json"},body:JSON.stringify({email:$("admin-email").value.trim(),password:$("admin-password").value})});const s=await r.json();if(!r.ok||!s.access_token)throw Error(s.msg||"লগইন ব্যর্থ");if(!await verify(s))throw Error("Super Admin অনুমতি পাওয়া যায়নি");adminSession=s;localStorage.setItem("qss_admin_session",JSON.stringify(s));$("admin-password").value="";$("admin-status").textContent="Super Admin হিসেবে প্রবেশ করেছেন";setAdmin(true);await loadAdmin()}catch(err){$("admin-status").textContent=err.message;adminSession=null;setAdmin(false)}finally{btn.disabled=false}});
+$("admin-logout").onclick=async()=>{const s=adminSession;adminSession=null;localStorage.removeItem("qss_admin_session");if(s)fetch(SUPABASE_URL+"/auth/v1/logout",{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+s.access_token}}).catch(()=>{});setAdmin(false);$("admin-status").textContent="লগআউট সম্পন্ন";await loadPublic()};
+async function restore(){try{const s=JSON.parse(localStorage.getItem("qss_admin_session")||"null");if(s&&await verify(s)){adminSession=s;setAdmin(true);await loadAdmin();return}}catch(e){}localStorage.removeItem("qss_admin_session");setAdmin(false);await loadPublic()}
+let editState=null;
+function openEditor(table,row=null){const c=cfg[table];editState={table,row};$("editor-title").textContent=(row?"সম্পাদনা: ":"নতুন: ")+c.title;$("editor-fields").innerHTML=c.fields.map(f=>{const [key,label,type,required,opts]=f;let val=row?.[key]??(type==="checkbox"?false:"");let input=type==="textarea"?'<textarea name="'+key+'">'+esc(val)+'</textarea>':type==="select"?'<select name="'+key+'">'+opts.map(o=>'<option '+(o===val?'selected':'')+'>'+o+'</option>').join('')+'</select>':type==="checkbox"?'<input type="checkbox" name="'+key+'" '+(val?'checked':'')+'>':'<input type="'+(type==="url"?"url":type==="number"?"number":type==="date"?"date":type==="email"?"email":"text")+'" name="'+key+'" value="'+esc(val)+'" '+(required?'required':'')+' '+(row&&key===c.key?'readonly':'')+'>';return '<div class="field"><label>'+label+'</label>'+input+'</div>'}).join('');$("editor-modal").classList.add("open")}
+function closeEditor(){$("editor-modal").classList.remove("open");editState=null}
+$("editor-close").onclick=$("editor-cancel").onclick=closeEditor;
+$("editor-form").addEventListener("submit",async e=>{e.preventDefault();if(!editState)return;const {table,row}=editState,c=cfg[table],body={};for(const f of c.fields){const [k,,type]=f,el=e.target.elements[k];body[k]=type==="checkbox"?el.checked:el.value===""?null:type==="number"?Number(el.value):el.value}try{if(row){await api(table,"PATCH",c.key+"=eq."+encodeURIComponent(row[c.key]),body)}else{await api(table,"POST","",body)}closeEditor();await loadAdmin()}catch(err){alert("সংরক্ষণ ব্যর্থ: "+err.message)}});
+document.addEventListener("click",async e=>{
+ const add=e.target.closest("[data-add]");if(add){openEditor(add.dataset.add);return}
+ const ed=e.target.closest("[data-edit]");if(ed){openEditor(ed.dataset.edit,cache[ed.dataset.edit][Number(ed.dataset.index)]);return}
+ const del=e.target.closest("[data-delete]");if(del){const t=del.dataset.delete,r=cache[t][Number(del.dataset.index)];if(confirm("এই তথ্যটি স্থায়ীভাবে মুছে ফেলবেন?"))try{await api(t,"DELETE",cfg[t].key+"=eq."+encodeURIComponent(r[cfg[t].key]));await loadAdmin()}catch(err){alert(err.message)}return}
+ const ans=e.target.closest("[data-answer]");if(ans){const id=ans.dataset.answer;try{await api("questions","PATCH","id=eq."+id,{answer:$("answer-"+id).value,status:$("qstatus-"+id).value});await loadAdmin()}catch(err){alert(err.message)}return}
+ const qd=e.target.closest("[data-qdelete]");if(qd&&confirm("প্রশ্নটি মুছে ফেলবেন?")){try{await api("questions","DELETE","id=eq."+qd.dataset.qdelete);await loadAdmin()}catch(err){alert(err.message)}}
 });
-
-/* ===== CSV ডাউনলোড ===== */
-function downloadCSV() {
-  const filtered = getFilteredOrders();
-  const headers = ["OrderID","UserID","BookID","OrderDate","PaymentStatus","PaymentMethod","TransactionID","Amount","PromoCode","DiscountAmount","FinalAmount","DownloadLink","DeliveryStatus"];
-  const rows = filtered.map(o => [
-    o.order_id, o.user_id, o.book_id, o.order_date, o.payment_status, o.payment_method,
-    o.transaction_id, o.amount, o.promo_code, o.discount_amount, o.final_amount,
-    o.download_link, o.delivery_status
-  ]);
-  const csv = [headers, ...rows].map(r =>
-    r.map(c => `"${String(c ?? "").replace(/"/g, '""')}"`).join(",")
-  ).join("\n");
-  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "orders.csv";
-  a.click();
-  URL.revokeObjectURL(a.href);
-}
-
-/* ===== থিম ===== */
-document.getElementById("theme-toggle").addEventListener("click", () => {
-  document.body.classList.toggle("dark");
-  const dark = document.body.classList.contains("dark");
-  document.getElementById("theme-toggle").textContent = dark ? "☀️ লাইট মোড" : "🌙 ডার্ক মোড";
-  localStorage.setItem("qss_theme", dark ? "dark" : "light");
-});
-if (localStorage.getItem("qss_theme") === "dark") {
-  document.body.classList.add("dark");
-  document.getElementById("theme-toggle").textContent = "☀️ লাইট মোড";
-}
-
-/* ===== ইভেন্ট ===== */
-document.getElementById("book-search").addEventListener("input", renderBooks);
-document.getElementById("book-marhala-filter").addEventListener("change", renderBooks);
-document.getElementById("order-search").addEventListener("input", () => { orderPage = 1; renderOrders(); });
-document.getElementById("order-status-filter").addEventListener("change", () => { orderPage = 1; renderOrders(); });
-document.getElementById("download-csv").addEventListener("click", downloadCSV);
-document.getElementById("sync-btn").addEventListener("click", loadAll);
-
-/* ===== সব রেন্ডার ===== */
-function renderAll() {
-  renderDashboard();
-  renderUsers();
-  renderMarhala();
-  renderBooks();
-  renderOrders();
-  renderSettings();
-  renderCategories();
-  renderPayments();
-  renderPromo();
-  renderQuestions();
-}
-
-
-/* ===== Super Admin authentication: only trusted app_metadata roles are authorized ===== */
-async function verifyAdminToken(session) {
-  const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
-    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${session.access_token}` }
-  });
-  if (!res.ok) return false;
-  const user = await res.json();
-  return user?.app_metadata?.role === "super_admin";
-}
-async function setAdminSession(session) {
-  if (!session || !(await verifyAdminToken(session))) {
-    adminSession = null;
-    localStorage.removeItem("qss_admin_session");
-    document.getElementById("admin-status").textContent = "Admin অনুমতি পাওয়া যায়নি।";
-    document.getElementById("admin-logout").hidden = true;
-    return false;
-  }
-  adminSession = session;
-  localStorage.setItem("qss_admin_session", JSON.stringify(session));
-  document.getElementById("admin-status").textContent = "সুপার এডমিন হিসেবে লগইন করা আছে — পূর্ণ নিয়ন্ত্রণ সক্রিয়।";
-  document.getElementById("admin-logout").hidden = false;
-  return true;
-}
-document.getElementById("admin-login").addEventListener("submit", async e => {
-  e.preventDefault();
-  const btn = e.target.querySelector("button");
-  const status = document.getElementById("admin-status");
-  btn.disabled = true; status.textContent = "লগইন যাচাই হচ্ছে...";
-  try {
-    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
-      method: "POST",
-      headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        email: document.getElementById("admin-email").value.trim(),
-        password: document.getElementById("admin-password").value
-      })
-    });
-    const session = await res.json();
-    if (!res.ok || !session.access_token) throw new Error(session.msg || session.message || "ইমেইল/পাসওয়ার্ড সঠিক নয়");
-    if (!(await setAdminSession(session))) throw new Error("এই অ্যাকাউন্টে Super Admin role নেই।");
-    document.getElementById("admin-password").value = "";
-    await loadAll();
-  } catch (err) {
-    adminSession = null;
-    localStorage.removeItem("qss_admin_session");
-    status.textContent = "লগইন ব্যর্থ: " + err.message;
-  } finally { btn.disabled = false; }
-});
-document.getElementById("admin-logout").addEventListener("click", async () => {
-  const token = adminSession?.access_token;
-  adminSession = null;
-  localStorage.removeItem("qss_admin_session");
-  if (token) fetch(`${SUPABASE_URL}/auth/v1/logout`, {
-    method: "POST", headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` }
-  }).catch(() => {});
-  document.getElementById("admin-status").textContent = "লগআউট সম্পন্ন।";
-  document.getElementById("admin-logout").hidden = true;
-  await loadAll();
-});
-async function restoreAdminSession() {
-  try {
-    const saved = JSON.parse(localStorage.getItem("qss_admin_session") || "null");
-    if (saved && !(await setAdminSession(saved))) adminSession = null;
-  } catch (_) { adminSession = null; localStorage.removeItem("qss_admin_session"); }
-}
-
-/* ===== শুরু ===== */
-restoreAdminSession().finally(loadAll);
+document.addEventListener("input",e=>{const t=e.target.dataset.search;if(!t)return;const q=e.target.value.toLowerCase();const rows=[...e.target.closest(".panel").querySelectorAll("tbody tr")];rows.forEach(r=>r.hidden=!r.textContent.toLowerCase().includes(q))});
+$("question-form").addEventListener("submit",async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;$("question-status").textContent="জমা হচ্ছে...";try{await api("questions","POST","",{name:$("q-name").value.trim()||null,marhala:$("q-marhala").value||null,question:$("q-text").value.trim(),answer:null,status:"pending"});e.target.reset();$("question-status").textContent="প্রশ্ন জমা হয়েছে। উত্তর প্রকাশ হলে এখানে দেখা যাবে।"}catch(err){$("question-status").textContent="জমা ব্যর্থ: "+err.message}finally{btn.disabled=false}});
+$("refresh").onclick=()=>loadAdmin().catch(e=>showNotice(e.message));$("public-book-search").oninput=renderPublic;$("public-marhala").onchange=renderPublic;
+$("orders-csv").onclick=()=>{const cols=["order_id","user_id","book_id","order_date","payment_status","payment_method","transaction_id","amount","final_amount","delivery_status"];const csv=[cols,...cache.orders.map(r=>cols.map(k=>r[k]))].map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));a.download="qss-orders.csv";a.click();URL.revokeObjectURL(a.href)};
+$("theme-toggle").onclick=()=>{document.body.classList.toggle("dark");document.body.style.filter=document.body.classList.contains("dark")?"invert(.88) hue-rotate(145deg)":"none"};
+restore().catch(e=>{console.error(e);$("sync-status").textContent="ডেটা লোড হয়নি: "+e.message});
 </script>
-
-</body>
-</html>
+</body></html>
