@@ -179,7 +179,7 @@
 
   <section id="qss">
     <h2>প্রশ্ন সমাধান (Question Solve)</h2>
-    <p class="count-note">আপনার প্রশ্ন লিখে জমা দিন। প্রশ্নগুলো Supabase ডেটাবেসে সংরক্ষিত হবে।</p>
+    <p class="count-note">আপনার প্রশ্ন লিখে জমা দিন। অনুমোদিত উত্তরগুলো এখানে প্রকাশিত হবে।</p>
     <form class="qss-form" id="qss-form">
       <input type="text" id="q-name" placeholder="আপনার নাম (ঐচ্ছিক)" maxlength="60">
       <select id="q-marhala">
@@ -229,7 +229,7 @@
         <thead><tr>
           <th>UserID</th><th>Name</th><th>Code</th><th>Mobile</th><th>Email</th>
           <th>Marhala</th><th>Status</th><th>CreatedDate</th><th>Username</th>
-          <th>Password</th><th>LastLogin</th><th>IsActive</th>
+          <th>LastLogin</th><th>IsActive</th>
         </tr></thead>
         <tbody id="users-body"></tbody>
       </table>
@@ -334,8 +334,8 @@
 
 <script>
 /* ========== এখানে আপনার Supabase তথ্য বসান ========== */
-const SUPABASE_URL = "https://YOUR-PROJECT-ID.supabase.co";   // ← আপনার Project URL
-const SUPABASE_ANON_KEY = "YOUR-ANON-PUBLIC-KEY";              // ← আপনার anon public key
+const SUPABASE_URL = "https://kyioyzhzcpbjsuohuvxi.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_IXKpg3UvkvYWk61bwV-Kxw_n380BmI-"; // Publishable key; never use service_role here
 /* ===================================================== */
 
 /* ===== Supabase REST হেল্পার ===== */
@@ -403,7 +403,7 @@ function renderUsers() {
       <td>${esc(u.user_id)}</td><td>${esc(u.name)}</td><td>${esc(u.code)}</td>
       <td>${esc(u.mobile)}</td><td>${esc(u.email)}</td><td>${esc(u.marhala)}</td>
       <td>${esc(u.status)}</td><td>${esc(u.created_date)}</td><td>${esc(u.username)}</td>
-      <td>${esc(u.password)}</td><td>${esc(u.last_login)}</td>
+      <td>${esc(u.last_login)}</td>
       <td><span class="badge badge-true">${u.is_active ? "TRUE" : "FALSE"}</span></td>
     </tr>`
   ).join("");
@@ -540,20 +540,18 @@ async function loadAll() {
   const status = document.getElementById("sync-status");
   status.textContent = "অবস্থা: লোড হচ্ছে...";
   try {
-    const [u, m, b, o, s, c, p, pr, q] = await Promise.all([
-      sbGet("users", "order=user_id.asc"),
+    // Public page loads only tables that are intentionally readable without an admin session.
+    const [m, b, s, c, pr, q] = await Promise.all([
       sbGet("marhala", "order=marhala_id.asc"),
-      sbGet("books", "order=book_id.asc"),
-      sbGet("orders", "order=order_id.asc"),
+      sbGet("books", "is_active=eq.true&order=book_id.asc"),
       sbGet("settings"),
       sbGet("categories", "order=category_id.asc"),
-      sbGet("payments", "order=payment_id.asc"),
-      sbGet("promo_codes", "order=promo_code.asc"),
-      sbGet("questions", "order=created_at.desc")
+      sbGet("promo_codes", "is_active=eq.true&order=promo_code.asc"),
+      sbGet("questions", "status=eq.answered&order=created_at.desc")
     ]);
-    usersData = u; marhalaData = m; booksData = b; ordersData = o;
-    settingsData = s; categoriesData = c; paymentsData = p; promoData = pr;
-    questionsData = q;
+    usersData = []; ordersData = []; paymentsData = [];
+    marhalaData = m; booksData = b; settingsData = s;
+    categoriesData = c; promoData = pr; questionsData = q;
     renderAll();
     status.textContent = `অবস্থা: সিঙ্ক সম্পন্ন (${new Date().toLocaleTimeString("bn-BD")})`;
   } catch (err) {
