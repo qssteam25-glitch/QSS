@@ -115,7 +115,7 @@ async function api(table,method="GET",params="",body=null){
  let res=await send();
  if(res.status===401&&adminSession?.refresh_token&&await refreshAdminSession())res=await send();else if(res.status===401&&memberSession?.refresh_token&&await refreshMemberSession())res=await send();
  if(!res.ok)throw new Error((await res.text()).slice(0,300)||res.statusText);
- return res.status===204?null:res.json();
+ if(res.status===204)return null;const payload=await res.text();return payload?JSON.parse(payload):null;
 }
 const cfg={
  books:{title:"বই",key:"book_id",fields:[["book_id","বই আইডি","text",true],["book_name","বইয়ের নাম","text",true],["marhala_id","মারহালা আইডি","text"],["price","মূল্য","number",true],["file_url","ফাইল/ডাউনলোড URL","url"],["is_active","সক্রিয়","checkbox"],["category","ক্যাটাগরি","text"]]},
