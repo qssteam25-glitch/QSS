@@ -232,6 +232,16 @@ body.is-member>header{position:sticky!important;top:0!important;z-index:1200!imp
  body.is-admin #admin-area .admin-shortcuts a b{font-size:10px!important}
 }
 
+
+/* On phones, collapse the sidebar after a feature is selected so its content gets full width */
+#admin-mobile-menu-toggle{display:none}
+@media(max-width:800px){
+ body.is-admin #admin-area.admin-menu-collapsed{display:block!important}
+ body.is-admin #admin-area.admin-menu-collapsed>.admin-navigation{display:none!important}
+ body.is-admin #admin-area.admin-menu-collapsed>.admin-panel{display:block!important;width:100%!important;max-width:none!important;margin:0 0 16px!important}
+ body.is-admin #admin-area.admin-menu-collapsed #admin-mobile-menu-toggle{display:inline-flex!important;margin:0 0 12px!important;min-height:38px}
+}
+
 </style>
 </head>
 <body>
@@ -523,6 +533,11 @@ function syncDashboardFeature(){
   if(!chosen||!admin.contains(chosen))chosen=admin.querySelector("#admin-summary")||admin.querySelector(".admin-panel");
   admin.querySelectorAll(".admin-panel").forEach(x=>x.classList.toggle("dashboard-section-hidden",x!==chosen));
   admin.querySelectorAll(".admin-shortcuts a").forEach(a=>a.classList.toggle("active",!!chosen&&a.getAttribute("href")==="#"+chosen.id));
+  const mobileFeature=window.matchMedia("(max-width:800px)").matches&&chosen&&chosen.id!=="admin-summary";
+  admin.classList.toggle("admin-menu-collapsed",!!mobileFeature);
+  let menuButton=admin.querySelector("#admin-mobile-menu-toggle");
+  if(!menuButton){menuButton=document.createElement("button");menuButton.id="admin-mobile-menu-toggle";menuButton.type="button";menuButton.className="btn btn-soft btn-small";menuButton.textContent="☰ ফিচার মেনু";menuButton.addEventListener("click",()=>admin.classList.remove("admin-menu-collapsed"));}
+  if(chosen){if(menuButton.parentElement!==chosen)chosen.insertBefore(menuButton,chosen.firstChild);}
   if(chosen&&location.hash!=="#"+chosen.id)history.replaceState(null,"","#"+chosen.id);
   return;
  }
