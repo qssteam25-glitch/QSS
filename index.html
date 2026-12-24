@@ -24,8 +24,8 @@ footer{background:#073e30;color:#d8eee1;text-align:center;padding:25px 15px;font
 .dashboard-section-hidden{display:none!important}.admin-shortcuts a.active,.member-quick-grid a.active{outline:2px solid var(--primary);background:var(--surface)}
 
 /* Admin workspace: persistent left menu; only the selected feature occupies the content area */
-#admin-area{display:grid;grid-template-columns:260px minmax(0,1fr);column-gap:18px;row-gap:0;align-items:start;line-height:1;min-height:calc(100vh - 180px)}
-#admin-area>.admin-overview{display:none!important}
+#admin-area{display:grid;grid-template-columns:260px minmax(0,1fr);column-gap:18px;row-gap:0;align-items:start;line-height:1.5;min-height:calc(100vh - 180px)}
+/* dashboard summary must remain selectable as the default admin content */
 #admin-area>.admin-navigation{grid-column:1;grid-row:1;position:sticky;top:76px;align-self:start;max-height:calc(100vh - 92px);overflow:auto;padding:12px;margin:0}
 #admin-area .admin-shortcuts{display:flex;flex-direction:column;gap:6px}
 #admin-area .admin-shortcuts a{grid-template-columns:32px 1fr;padding:9px 10px;column-gap:9px;border-radius:9px}
@@ -34,7 +34,7 @@ footer{background:#073e30;color:#d8eee1;text-align:center;padding:25px 15px;font
 #admin-area .admin-shortcuts a small{font-size:10px}
 #admin-area>.admin-panel{grid-column:2;grid-row:1;min-width:0;line-height:1;margin:0 0 18px}
 #admin-area>.admin-panel.dashboard-section-hidden{display:none!important}
-#admin-area .admin-panel p,#admin-area .admin-panel td,#admin-area .admin-panel th,#admin-area .admin-panel label,#admin-area .admin-panel .sub{line-height:1}
+#admin-area .admin-panel p,#admin-area .admin-panel label,#admin-area .admin-panel .sub{line-height:1.5}#admin-area .admin-panel td,#admin-area .admin-panel th{line-height:1.2}
 #admin-area .admin-panel .paper-order-admin{padding:12px;margin:8px 0}
 #admin-area .admin-panel .paper-order-admin .paper-meta{line-height:1;gap:8px 12px}
 #admin-area .admin-panel table{line-height:1}
@@ -132,6 +132,9 @@ body.is-admin #admin-area .admin-shortcuts a.active{background:var(--mint)!impor
  .member-overview-cards{grid-template-columns:1fr}
 }
 
+
+/* Admin polish: keep the summary visible and hide stale login status after authentication. */
+body.is-admin #admin-status{display:none!important}
 </style>
 </head>
 <body>
