@@ -297,6 +297,30 @@ body.is-member>header{position:sticky!important;top:0!important;z-index:1200!imp
  body.is-admin #admin-area>#admin-summary .stat .num{font-size:19px!important}
 }
 
+
+/* Show at least three compact metric cards per row on mobile */
+@media(max-width:800px){
+ body.is-admin #admin-area>#admin-summary .stats{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:6px!important;
+ }
+ body.is-admin #admin-area>#admin-summary .stat{
+  padding:8px 7px!important;min-width:0!important;
+ }
+ body.is-admin #admin-area>#admin-summary .stat .num{
+  font-size:clamp(16px,4.5vw,21px)!important;line-height:1.15!important;
+ }
+ body.is-admin #admin-area>#admin-summary .stat .label{
+  font-size:clamp(9px,2.8vw,11px)!important;line-height:1.25!important;
+  overflow-wrap:anywhere!important;
+ }
+}
+@media(max-width:350px){
+ body.is-admin #admin-area>#admin-summary .stats{gap:4px!important}
+ body.is-admin #admin-area>#admin-summary .stat{padding:7px 5px!important}
+ body.is-admin #admin-area>#admin-summary .stat .label{font-size:9px!important}
+}
+
 </style>
 </head>
 <body>
