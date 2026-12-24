@@ -242,6 +242,23 @@ body.is-member>header{position:sticky!important;top:0!important;z-index:1200!imp
  body.is-admin #admin-area.admin-menu-collapsed #admin-mobile-menu-toggle{display:inline-flex!important;margin:0 0 12px!important;min-height:38px}
 }
 
+
+/* Keep dashboard summary visible above the selected admin feature */
+#admin-area{grid-template-rows:auto 1fr}
+#admin-area>#admin-summary{grid-column:1/-1!important;grid-row:1!important;width:100%;margin:0 0 14px!important}
+#admin-area>.admin-navigation{grid-column:1!important;grid-row:2!important}
+#admin-area>.admin-panel:not(#admin-summary){grid-column:2!important;grid-row:2!important}
+@media(max-width:800px){
+ body.is-admin #admin-area{display:grid!important;grid-template-columns:minmax(118px,36%) minmax(0,1fr)!important;grid-template-rows:auto 1fr!important;column-gap:8px!important;row-gap:10px!important}
+ body.is-admin #admin-area>#admin-summary{grid-column:1/-1!important;grid-row:1!important;width:100%!important;margin:0!important}
+ body.is-admin #admin-area>.admin-navigation{grid-column:1!important;grid-row:2!important}
+ body.is-admin #admin-area>.admin-panel:not(#admin-summary){grid-column:2!important;grid-row:2!important}
+ body.is-admin #admin-area.admin-menu-collapsed{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto 1fr!important}
+ body.is-admin #admin-area.admin-menu-collapsed>.admin-navigation{display:none!important}
+ body.is-admin #admin-area.admin-menu-collapsed>.admin-panel:not(#admin-summary){grid-column:1!important;grid-row:2!important;width:100%!important}
+ body.is-admin #admin-area.admin-menu-collapsed>#admin-summary{grid-column:1!important;grid-row:1!important}
+}
+
 </style>
 </head>
 <body>
@@ -531,7 +548,7 @@ function syncDashboardFeature(){
   let target=location.hash?document.getElementById(decodeURIComponent(location.hash.slice(1))):null;
   let chosen=target?.closest(".admin-panel");
   if(!chosen||!admin.contains(chosen))chosen=admin.querySelector("#admin-summary")||admin.querySelector(".admin-panel");
-  admin.querySelectorAll(".admin-panel").forEach(x=>x.classList.toggle("dashboard-section-hidden",x!==chosen));
+  admin.querySelectorAll(".admin-panel").forEach(x=>x.classList.toggle("dashboard-section-hidden",x!==chosen&&x.id!=="admin-summary"));
   admin.querySelectorAll(".admin-shortcuts a").forEach(a=>a.classList.toggle("active",!!chosen&&a.getAttribute("href")==="#"+chosen.id));
   const mobileFeature=window.matchMedia("(max-width:800px)").matches&&chosen&&chosen.id!=="admin-summary";
   admin.classList.toggle("admin-menu-collapsed",!!mobileFeature);
