@@ -92,7 +92,9 @@ body.is-admin .member-feature,body.is-admin .member-auth,body.is-admin .member-n
 /* Stable site header and fixed-in-view dashboard navigation */
 header{position:sticky!important;top:0!important;z-index:1200!important}
 nav{position:sticky!important;top:var(--qss-header-height,78px)!important;z-index:1100!important}
-body.is-admin>header,body.is-admin>nav,body.is-admin>footer{display:none!important}
+body.is-admin>.topbar{display:none!important}body.is-admin>header{display:block!important;position:sticky!important;top:0!important;z-index:1200!important}body.is-admin>nav,body.is-admin>footer{display:none!important}
+body.is-admin>header .head-inner{padding-top:0;padding-bottom:0}body.is-admin>header{padding-top:12px!important;padding-bottom:12px!important;min-height:78px}body.is-admin>header .brand .logo{width:44px;height:44px;border-radius:13px}body.is-admin>header .brand h1{font-size:22px}body.is-admin>header .brand p{font-size:11px}
+
 body.is-admin main> :not(#admin-area):not(#admin){display:none!important}
 body.is-admin #admin{display:block!important;max-width:1180px;margin:10px auto 0;padding:0 18px;background:transparent;border:0;box-shadow:none}
 body.is-admin #admin>.panel-head,body.is-admin #admin #admin-login{display:none!important}
