@@ -170,8 +170,9 @@ async function loadAdmin(){
 function setMember(on){document.body.classList.toggle("is-member",on);$("member-auth").classList.toggle("hidden",on);if(on){const profile=memberSession?.qssProfile||{};if($("paper-member-code"))$("paper-member-code").value=profile.code||"";$("member-welcome").textContent="স্বাগতম, "+(profile.name||memberSession?.user?.user_metadata?.full_name||memberSession?.user?.email||"সদস্য");$("member-summary").innerHTML=(profile.code?'<span class="member-id-chip">সদস্য আইডি: <strong>'+esc(profile.code)+'</strong></span> ':'<span class="badge wait">সদস্য আইডি যাচাই হচ্ছে</span> ')+'<span class="status">'+esc(profile.email||memberSession?.user?.email||"")+"</span>"}else{$("member-auth").classList.remove("hidden")}}
 function paperPaymentKey(method){return ({bKash:"payment_bkash",Nagad:"payment_nagad",Rocket:"payment_rocket",CellFin:"payment_cellfin",Bank:"payment_bank"})[method]||""}
 function renderPaperPaymentHint(){const method=$("paper-method")?.value,key=paperPaymentKey(method),row=cache.settings.find(x=>x.key===key);$("paper-payment-info").textContent=method?(row?.value||"পেমেন্ট তথ্য এখনো যোগ করা হয়নি। প্রয়োজনে Admin-এর সঙ্গে যোগাযোগ করুন।"):"পেমেন্ট মাধ্যম নির্বাচন করলে পরিশোধের নির্দেশনা দেখানো হবে।"}
+const QSS_BOARDS=["আল-হাইআতুল উলয়া লিল জামিআতিল কওমিয়া বাংলাদেশ","বেফাকুল মাদারিসিল কওমিয়া গওহরডাঙ্গা বাংলাদেশ","আঞ্জুমানে ইত্তেহাদুল মাদারিস বাংলাদেশ","আযাদ দ্বীনী এদারায়ে তালীম বাংলাদেশ","তানযীমুল মাদারিসিদ দ্বীনিয়া বাংলাদেশ","জাতীয় দ্বীনি মাদ্রাসা শিক্ষাবোর্ড বাংলাদেশ"];
 function renderPaperOrderForm(){
- const boards=[...new Set(cache.paper_subjects.map(x=>x.board))];const old=$("paper-board").value;
+ const boards=QSS_BOARDS;const old=$("paper-board").value;
  $("paper-board").innerHTML='<option value="">বোর্ড নির্বাচন করুন</option>'+boards.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');
  if(boards.includes(old))$("paper-board").value=old;
  updatePaperClasses();updatePaperSubjects();renderPaperPaymentHint();
@@ -179,8 +180,8 @@ function renderPaperOrderForm(){
 function updatePaperClasses(){
  const board=$("paper-board").value,old=$("paper-class").value;
  const classes=[...new Set(cache.paper_subjects.filter(x=>x.board===board).map(x=>x.class_name))];
- $("paper-class").innerHTML='<option value="">শ্রেণী নির্বাচন করুন</option>'+classes.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');
- $("paper-class").disabled=!board;if(classes.includes(old))$("paper-class").value=old;
+ $("paper-class").innerHTML='<option value="">'+(board===QSS_BOARDS[0]?"এই বোর্ডের বিষয়তালিকা এখনো যুক্ত করা হয়নি":"শ্রেণী নির্বাচন করুন")+'</option>'+classes.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');
+ $("paper-class").disabled=!board||!classes.length;if(classes.includes(old))$("paper-class").value=old;
  updatePaperSubjects();
 }
 function updatePaperSubjects(){
