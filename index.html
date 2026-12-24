@@ -88,6 +88,48 @@ body.is-admin .member-feature,body.is-admin .member-auth,body.is-admin .member-n
  #admin-area .admin-shortcuts{display:flex!important;flex-direction:column!important}
 }
 
+
+/* Stable site header and fixed-in-view dashboard navigation */
+header{position:sticky!important;top:0!important;z-index:1200!important}
+nav{position:sticky!important;top:var(--qss-header-height,78px)!important;z-index:1100!important}
+body.is-admin>header,body.is-admin>nav,body.is-admin>footer{display:none!important}
+body.is-admin main> :not(#admin-area):not(#admin){display:none!important}
+body.is-admin #admin{display:block!important;max-width:1180px;margin:10px auto 0;padding:0 18px;background:transparent;border:0;box-shadow:none}
+body.is-admin #admin>.panel-head,body.is-admin #admin #admin-login{display:none!important}
+body.is-admin #admin .toolbar{justify-content:flex-end;margin:0}
+body.is-admin #admin-area{display:grid;grid-template-columns:250px minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start;gap:14px;margin:10px auto 35px;padding:0 18px 25px;max-width:1320px}
+body.is-admin #admin-area>.admin-navigation{grid-column:1;grid-row:1;position:sticky;top:148px;align-self:start;max-height:calc(100vh - 165px);overflow-y:auto;padding:12px}
+body.is-admin #admin-area>.admin-overview,body.is-admin #admin-area>.admin-panel{grid-column:2;grid-row:1;min-width:0;margin:0}
+body.is-admin #admin-area>.admin-overview.dashboard-section-hidden,body.is-admin #admin-area>.admin-panel.dashboard-section-hidden{display:none!important}
+body.is-admin #admin-area .admin-shortcuts{display:flex!important;flex-direction:column!important;gap:0!important}
+body.is-admin #admin-area .admin-shortcuts a{display:block!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:6px!important;background:transparent!important;padding:11px 9px!important;box-shadow:none!important;transform:none!important}
+body.is-admin #admin-area .admin-shortcuts a span,body.is-admin #admin-area .admin-shortcuts a small{display:none!important}
+body.is-admin #admin-area .admin-shortcuts a b{font-size:13px!important}
+body.is-admin #admin-area .admin-shortcuts a.active{background:var(--mint)!important;color:var(--green)!important;border-left:3px solid var(--green)!important;padding-left:7px!important}
+#member-dashboard{display:grid!important;grid-template-columns:250px minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:16px;row-gap:12px;align-items:start}
+#member-dashboard>.panel-head,#member-dashboard>#member-summary{grid-column:1/-1}
+#member-dashboard>.member-dashboard-nav{grid-column:1;grid-row:3;position:sticky;top:148px;align-self:start;max-height:calc(100vh - 165px);overflow-y:auto}
+#member-dashboard>section[id]{grid-column:2;grid-row:3;min-width:0;margin-top:0}
+#member-dashboard>.dashboard-section-hidden{display:none!important}
+.member-dashboard-nav a{display:block;padding:11px 9px;border-bottom:1px solid var(--line);border-radius:6px;color:var(--ink);text-decoration:none;font-size:13px;font-weight:600}
+.member-dashboard-nav a.active{background:var(--mint);color:var(--green);border-left:3px solid var(--green);padding-left:7px}
+.member-overview-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:15px}
+.member-overview-cards>div{display:flex;flex-direction:column;gap:7px;padding:15px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.member-overview-cards small{color:var(--muted)}
+.member-overview-cards strong{font-size:15px;color:var(--deep)}
+.member-overview-cards span{font-size:12px;color:var(--muted)}
+@media(max-width:800px){
+ header{top:0!important}
+ nav{top:70px!important}
+ body.is-admin #admin-area{grid-template-columns:1fr;grid-template-rows:auto auto}
+ body.is-admin #admin-area>.admin-navigation{grid-column:1;grid-row:1;position:sticky;top:125px;max-height:34vh;overflow-y:auto}
+ body.is-admin #admin-area>.admin-overview,body.is-admin #admin-area>.admin-panel{grid-column:1;grid-row:2}
+ #member-dashboard{grid-template-columns:1fr;grid-template-rows:auto auto auto}
+ #member-dashboard>.member-dashboard-nav{grid-column:1;grid-row:3;position:sticky;top:125px;max-height:28vh;overflow-y:auto}
+ #member-dashboard>section[id]{grid-column:1;grid-row:4}
+ .member-overview-cards{grid-template-columns:1fr}
+}
+
 </style>
 </head>
 <body>
@@ -119,7 +161,8 @@ body.is-admin .member-feature,body.is-admin .member-auth,body.is-admin .member-n
 <section class="panel member-feature" id="member-dashboard">
  <div class="panel-head"><div><h2>আপনার সদস্য ড্যাশবোর্ড</h2><p class="sub" id="member-welcome">স্বাগতম</p></div><button class="btn btn-danger btn-small" id="member-logout">লগআউট</button></div>
  <div id="member-summary" class="status member-id-summary"></div>
- <div class="member-dashboard-nav"><h3>সদস্য মেনু</h3><a href="#answer-submission-area">উত্তরপত্র তৈরি ও জমা</a><a href="#answer-marketplace-area">তৈরি উত্তরপত্র বিক্রয়</a><a href="#member-paper-order-area">উত্তরপত্র ক্রয়</a><a href="#my-questions">আমার প্রশ্ন</a></div>
+ <div class="member-dashboard-nav"><h3>সদস্য মেনু</h3><a href="#member-overview">ড্যাশবোর্ড সারাংশ</a><a href="#answer-submission-area">উত্তরপত্র তৈরি ও জমা</a><a href="#answer-marketplace-area">তৈরি উত্তরপত্র বিক্রয়</a><a href="#member-paper-order-area">উত্তরপত্র ক্রয়</a><a href="#my-questions">আমার প্রশ্ন</a></div>
+ <section class="paper-order-box member-overview-panel" id="member-overview"><h3>📊 ড্যাশবোর্ড সারাংশ</h3><p class="sub">আপনার সদস্য অ্যাকাউন্ট ও QSS সেবাগুলোর সংক্ষিপ্ত পরিচিতি।</p><div class="member-overview-cards"><div><small>সদস্য পরিচিতি</small><strong id="member-overview-name">—</strong><span id="member-overview-code">সদস্য আইডি যাচাই হচ্ছে</span></div><div><small>উত্তরপত্র</small><strong>তৈরি ও জমা</strong><span>আপনার উত্তরপত্র জমা ও অনুমোদনের অবস্থা দেখুন।</span></div><div><small>মার্কেটপ্লেস</small><strong>ক্রয় ও বিক্রয়</strong><span>প্রস্তুত উত্তরপত্র ক্রয় বা বিক্রয়ের ব্যবস্থাপনা করুন।</span></div></div></section>
  <section class="paper-order-box" id="member-paper-order-area"><div class="panel-head"><div><h3>📑 উত্তরপত্র ক্রয়ের ফরম</h3><p class="sub">প্রতি বিষয় আলাদাভাবে সাবমিট করুন। সাবমিটের পর একটি স্বয়ংক্রিয় কিতাব কোড পাবেন।</p></div></div>
  <form id="paper-order-form"><div class="form-row"><div class="field"><label>ধরন *</label><select id="paper-applicant-type" required><option value="">নির্বাচন করুন</option><option value="mumtahin">মুমতাহিন</option><option value="mumtahina">মুমতাহিনা</option></select></div><div class="field"><label>মাদ্রাসার ধরণ *</label><select id="paper-gender" required><option value="">নির্বাচন করুন</option><option value="male">পুরুষ</option><option value="female">মহিলা</option></select></div></div>
  <div class="form-row"><div class="field"><label>বোর্ড *</label><select id="paper-board" required><option value="">বোর্ড নির্বাচন করুন</option></select></div><div class="field"><label>শ্রেণী *</label><select id="paper-class" required disabled><option value="">শ্রেণী নির্বাচন করুন</option></select></div></div>
@@ -145,8 +188,8 @@ body.is-admin .member-feature,body.is-admin .member-auth,body.is-admin .member-n
 <section class="panel member-feature" id="contact"><h2>যোগাযোগ</h2><p class="sub" id="contact-info">যোগাযোগের তথ্য শীঘ্রই যুক্ত করা হবে।</p></section>
 <section class="login-wrap panel" id="admin"><div class="panel-head"><div><h2>🔐 Admin Access</h2><p class="sub">শুধুমাত্র অনুমোদিত Super Admin</p></div></div><form id="admin-login"><div class="field"><label>ইমেইল</label><input type="email" id="admin-email" autocomplete="username" required></div><div class="field"><label>পাসওয়ার্ড</label><div class="password-wrap"><input type="password" id="admin-password" autocomplete="current-password" required><button class="password-toggle" type="button" data-toggle-password="admin-password" aria-label="পাসওয়ার্ড দেখুন" title="পাসওয়ার্ড দেখুন">👁</button></div></div><button class="btn btn-primary" type="submit">নিরাপদে প্রবেশ করুন</button></form><div class="toolbar"><button class="btn btn-danger btn-small hidden" id="admin-logout">লগআউট</button><span id="admin-status" class="status">লগইন করা নেই</span></div></section>
 <div id="admin-area" class="hidden">
-<section class="panel admin-overview"><div class="panel-head"><div><span class="eyebrow">QSS CONTROL CENTER</span><h2>📊 অ্যাডমিন ড্যাশবোর্ড</h2><p class="sub">এক জায়গা থেকে সদস্য, কনটেন্ট, অর্ডার ও সাইট পরিচালনা করুন।</p></div><button class="btn btn-soft btn-small" id="refresh">↻ রিফ্রেশ</button></div><div class="stats" id="stats"></div><div id="sync-status" class="status" style="margin-top:12px"></div></section>
-<section class="panel admin-navigation"><div class="admin-nav-heading"><div><h3>☰ ফিচার মেনু</h3><p class="sub">একটি ফিচার নির্বাচন করলে ডান পাশে শুধু সেটির তথ্য দেখাবে।</p></div></div><div class="admin-shortcuts"><a href="#manage-users"><span>👥</span><b>সদস্য ও অনুমোদন</b><small>নতুন আবেদন যাচাই</small></a><a href="#manage-questions"><span>💬</span><b>প্রশ্নোত্তর</b><small>উত্তর ও প্রকাশনা</small></a><a href="#manage-books"><span>📚</span><b>বই ব্যবস্থাপনা</b><small>বই যোগ ও সম্পাদনা</small></a><a href="#manage-paper-boards"><span>🏛️</span><b>বোর্ড ব্যবস্থাপনা</b><small>বোর্ড যোগ, সম্পাদনা ও মুছুন</small></a><a href="#manage-paper-classes"><span>🎓</span><b>শ্রেণি / মারহালা</b><small>বোর্ডভিত্তিক শ্রেণি পরিচালনা</small></a><a href="#manage-paper-subjects"><span>📝</span><b>কিতাব / বিষয়</b><small>ধরন, শ্রেণি, মূল্য ও বিষয়</small></a><a href="#manage-answer-submissions"><span>🖊️</span><b>উত্তরপত্র তৈরি ও জমা</b><small>সদস্যদের জমা যাচাই</small></a><a href="#manage-answer-sales"><span>🛍️</span><b>তৈরি উত্তরপত্র বিক্রয়</b><small>মার্কেটপ্লেস ও বিক্রয় নিয়ন্ত্রণ</small></a><a href="#manage-paper-orders"><span>📑</span><b>প্রশ্নপত্র অর্ডার</b><small>কোড যাচাই ও PDF অনুমোদন</small></a><a href="#manage-paper-payments"><span>💰</span><b>পেমেন্ট নির্দেশনা</b><small>পেমেন্ট নম্বর ও ব্যাংক তথ্য</small></a><a href="#manage-orders"><span>📦</span><b>অর্ডার</b><small>অর্ডার ও ডেলিভারি</small></a><a href="#manage-payments"><span>💳</span><b>পেমেন্ট</b><small>লেনদেন যাচাই</small></a><a href="#manage-marhala"><span>🎓</span><b>মারহালা</b><small>শিক্ষাস্তর পরিচালনা</small></a><a href="#manage-categories"><span>🗂️</span><b>ক্যাটাগরি</b><small>বইয়ের বিভাগ</small></a><a href="#manage-promo"><span>🏷️</span><b>প্রোমো কোড</b><small>ডিসকাউন্ট পরিচালনা</small></a><a href="#manage-settings"><span>⚙️</span><b>সাইট সেটিংস</b><small>যোগাযোগ ও তথ্য</small></a></div></section>
+<section class="panel admin-overview admin-panel" id="admin-summary"><div class="panel-head"><div><span class="eyebrow">QSS CONTROL CENTER</span><h2>📊 অ্যাডমিন ড্যাশবোর্ড</h2><p class="sub">এক জায়গা থেকে সদস্য, কনটেন্ট, অর্ডার ও সাইট পরিচালনা করুন।</p></div><button class="btn btn-soft btn-small" id="refresh">↻ রিফ্রেশ</button></div><div class="stats" id="stats"></div><div id="sync-status" class="status" style="margin-top:12px"></div></section>
+<section class="panel admin-navigation"><div class="admin-nav-heading"><div><h3>এডমিন মেনু</h3></div></div><div class="admin-shortcuts"><a href="#admin-summary"><b>📊 ড্যাশবোর্ড সারাংশ</b></a><a href="#manage-users"><span>👥</span><b>সদস্য ও অনুমোদন</b><small>নতুন আবেদন যাচাই</small></a><a href="#manage-questions"><span>💬</span><b>প্রশ্নোত্তর</b><small>উত্তর ও প্রকাশনা</small></a><a href="#manage-books"><span>📚</span><b>বই ব্যবস্থাপনা</b><small>বই যোগ ও সম্পাদনা</small></a><a href="#manage-paper-boards"><span>🏛️</span><b>বোর্ড ব্যবস্থাপনা</b><small>বোর্ড যোগ, সম্পাদনা ও মুছুন</small></a><a href="#manage-paper-classes"><span>🎓</span><b>শ্রেণি / মারহালা</b><small>বোর্ডভিত্তিক শ্রেণি পরিচালনা</small></a><a href="#manage-paper-subjects"><span>📝</span><b>কিতাব / বিষয়</b><small>ধরন, শ্রেণি, মূল্য ও বিষয়</small></a><a href="#manage-answer-submissions"><span>🖊️</span><b>উত্তরপত্র তৈরি ও জমা</b><small>সদস্যদের জমা যাচাই</small></a><a href="#manage-answer-sales"><span>🛍️</span><b>তৈরি উত্তরপত্র বিক্রয়</b><small>মার্কেটপ্লেস ও বিক্রয় নিয়ন্ত্রণ</small></a><a href="#manage-paper-orders"><span>📑</span><b>প্রশ্নপত্র অর্ডার</b><small>কোড যাচাই ও PDF অনুমোদন</small></a><a href="#manage-paper-payments"><span>💰</span><b>পেমেন্ট নির্দেশনা</b><small>পেমেন্ট নম্বর ও ব্যাংক তথ্য</small></a><a href="#manage-orders"><span>📦</span><b>অর্ডার</b><small>অর্ডার ও ডেলিভারি</small></a><a href="#manage-payments"><span>💳</span><b>পেমেন্ট</b><small>লেনদেন যাচাই</small></a><a href="#manage-marhala"><span>🎓</span><b>মারহালা</b><small>শিক্ষাস্তর পরিচালনা</small></a><a href="#manage-categories"><span>🗂️</span><b>ক্যাটাগরি</b><small>বইয়ের বিভাগ</small></a><a href="#manage-promo"><span>🏷️</span><b>প্রোমো কোড</b><small>ডিসকাউন্ট পরিচালনা</small></a><a href="#manage-settings"><span>⚙️</span><b>সাইট সেটিংস</b><small>যোগাযোগ ও তথ্য</small></a></div></section>
 <section class="panel admin-panel" id="manage-questions"><div class="panel-head"><div><h2>💬 প্রশ্ন ব্যবস্থাপনা</h2><p class="sub">প্রশ্নের উত্তর, প্রকাশ বা মুছে ফেলুন।</p></div></div><div id="admin-questions"></div></section>
 <section class="panel admin-panel" id="manage-paper-boards"><div class="panel-head"><div><h2>🏛️ বোর্ড ব্যবস্থাপনা</h2><p class="sub">বোর্ড যোগ, সম্পাদনা, সক্রিয়/নিষ্ক্রিয় ও ডিলিট করুন।</p></div><button class="btn btn-primary btn-small" data-add="paper_boards">+ বোর্ড যোগ</button></div><div id="table-paper_boards"></div></section><section class="panel admin-panel" id="manage-paper-classes"><div class="panel-head"><div><h2>🎓 শ্রেণি / মারহালা ব্যবস্থাপনা</h2><p class="sub">বোর্ড ও ছাত্র/ছাত্রী অনুযায়ী শ্রেণি পরিচালনা করুন।</p></div><button class="btn btn-primary btn-small" data-add="paper_classes">+ শ্রেণি যোগ</button></div><div id="table-paper_classes"></div></section><section class="panel admin-panel" id="manage-paper-subjects"><div class="panel-head"><div><h2>📝 প্রশ্নপত্রের বিষয় ও মূল্য</h2><p class="sub">বোর্ড, শ্রেণী, বিষয় ও সদস্যদের জন্য নির্ধারিত মূল্য যোগ বা সম্পাদনা করুন।</p></div><button class="btn btn-primary btn-small" data-add="paper_subjects">+ বিষয় যোগ</button></div><div id="table-paper_subjects"></div></section>
 <section class="panel admin-panel" id="manage-answer-submissions"><div class="panel-head"><div><h2>🖊️ উত্তরপত্র তৈরি ও জমা</h2><p class="sub">সদস্যদের তৈরি ও জমা দেওয়া উত্তরপত্র যাচাই করুন।</p></div></div><div id="admin-answer-submissions"></div></section>
@@ -230,7 +273,7 @@ async function loadAdmin(){
  $("stats").innerHTML=[["মোট সদস্য",u.length],["অপেক্ষমাণ আবেদন",u.filter(x=>String(x.status||"").toLowerCase()==="pending").length],["উত্তরপত্র জমা",as.length],["মোট বই",b.length],["মোট অর্ডার",o.length],["মোট আয়","৳"+o.filter(x=>x.payment_status==="Paid").reduce((n,x)=>n+Number(x.final_amount||0),0).toLocaleString("bn-BD")]].map(x=>'<div class="stat"><div class="num">'+x[1]+'</div><div class="label">'+x[0]+'</div></div>').join('');
  renderTables();renderPublic();renderAdminPaperOrders();renderAdminAnswerSubmissions();renderAdminAnswerSales();loadPaperPaymentFields();showNotice("সর্বশেষ ডেটা সিঙ্ক হয়েছে • "+new Date().toLocaleTimeString("bn-BD"));
 }
-function setMember(on){document.body.classList.toggle("is-member",on);$("member-auth").classList.toggle("hidden",on);if(on){const profile=memberSession?.qssProfile||{};if($("paper-member-code"))$("paper-member-code").value=profile.code||"";$("member-welcome").textContent="স্বাগতম, "+(profile.name||memberSession?.user?.user_metadata?.full_name||memberSession?.user?.email||"সদস্য");$("member-summary").innerHTML=(profile.code?'<span class="member-id-chip">সদস্য আইডি: <strong>'+esc(profile.code)+'</strong></span> ':'<span class="badge wait">সদস্য আইডি যাচাই হচ্ছে</span> ')+'<span class="status">'+esc(profile.email||memberSession?.user?.email||"")+"</span>"}else{$("member-auth").classList.remove("hidden")}syncDashboardFeature()}
+function setMember(on){document.body.classList.toggle("is-member",on);$("member-auth").classList.toggle("hidden",on);if(on){const profile=memberSession?.qssProfile||{};if($("paper-member-code"))$("paper-member-code").value=profile.code||"";$("member-welcome").textContent="স্বাগতম, "+(profile.name||memberSession?.user?.user_metadata?.full_name||memberSession?.user?.email||"সদস্য");$("member-summary").innerHTML=(profile.code?'<span class="member-id-chip">সদস্য আইডি: <strong>'+esc(profile.code)+'</strong></span> ':'<span class="badge wait">সদস্য আইডি যাচাই হচ্ছে</span> ')+'<span class="status">'+esc(profile.email||memberSession?.user?.email||"")+"</span>";$("member-overview-name").textContent=profile.name||memberSession?.user?.user_metadata?.full_name||"সদস্য";$("member-overview-code").textContent=profile.code?"সদস্য আইডি: "+profile.code:"সদস্য আইডি যাচাই হচ্ছে"}else{$("member-auth").classList.remove("hidden")}syncDashboardFeature()}
 function paperPaymentKey(method){return ({bKash:"payment_bkash",Nagad:"payment_nagad",Rocket:"payment_rocket",CellFin:"payment_cellfin",Bank:"payment_bank"})[method]||""}
 function renderPaperPaymentHint(){const method=$("paper-method")?.value,key=paperPaymentKey(method),row=cache.settings.find(x=>x.key===key);$("paper-payment-info").textContent=method?(row?.value||"পেমেন্ট তথ্য এখনো যোগ করা হয়নি। প্রয়োজনে Admin-এর সঙ্গে যোগাযোগ করুন।"):"পেমেন্ট মাধ্যম নির্বাচন করলে পরিশোধের নির্দেশনা দেখানো হবে।"}
 const QSS_BOARDS=["আল-হাইআতুল উলয়া লিল জামিআতিল কওমিয়া বাংলাদেশ","বেফাকুল মাদারিসিল কওমিয়া গওহরডাঙ্গা বাংলাদেশ","আঞ্জুমানে ইত্তেহাদুল মাদারিস বাংলাদেশ","আযাদ দ্বীনী এদারায়ে তালীম বাংলাদেশ","তানযীমুল মাদারিসিদ দ্বীনিয়া বাংলাদেশ","জাতীয় দ্বীনি মাদ্রাসা শিক্ষাবোর্ড বাংলাদেশ"];
@@ -358,20 +401,21 @@ restore().catch(e=>{console.error(e);$("sync-status").textContent="ডেটা 
 function syncDashboardFeature(){
  const member=document.getElementById("member-dashboard"),admin=document.getElementById("admin-area");
  if(document.body.classList.contains("is-admin")&&admin&&!admin.classList.contains("hidden")){
-  let target=location.hash?document.querySelector(location.hash):null;
+  let target=location.hash?document.getElementById(decodeURIComponent(location.hash.slice(1))):null;
   let chosen=target?.closest(".admin-panel");
-  if(!chosen||!admin.contains(chosen))chosen=admin.querySelector("#manage-users")||admin.querySelector(".admin-panel");
-  [...admin.children].filter(x=>x.tagName==="SECTION"&&x.classList.contains("admin-panel")).forEach(x=>x.classList.toggle("dashboard-section-hidden",x!==chosen));
+  if(!chosen||!admin.contains(chosen))chosen=admin.querySelector("#admin-summary")||admin.querySelector(".admin-panel");
+  admin.querySelectorAll(".admin-panel").forEach(x=>x.classList.toggle("dashboard-section-hidden",x!==chosen));
   admin.querySelectorAll(".admin-shortcuts a").forEach(a=>a.classList.toggle("active",!!chosen&&a.getAttribute("href")==="#"+chosen.id));
   if(chosen&&location.hash!=="#"+chosen.id)history.replaceState(null,"","#"+chosen.id);
   return;
  }
- const hash=location.hash;
  if(member&&document.body.classList.contains("is-member")){
-  const target=hash?document.querySelector(hash):null,section=target?.closest("#member-dashboard > section")||target;
-  const chosen=section&&member.contains(section)?section:null;
-  [...member.children].filter(x=>(x.tagName==="SECTION"||x.tagName==="DIV")&&x.id&&x.id!=="member-summary").forEach(x=>x.classList.toggle("dashboard-section-hidden",!!chosen&&x!==chosen));
+  const raw=location.hash?document.getElementById(decodeURIComponent(location.hash.slice(1))):null;
+  let chosen=raw?.closest("#member-dashboard > section")||raw;
+  if(!chosen||!member.contains(chosen)||chosen===member.querySelector("#member-summary"))chosen=member.querySelector("#member-overview");
+  [...member.children].filter(x=>(x.tagName==="SECTION"||x.tagName==="DIV")&&x.id&&x.id!=="member-summary"&&x.id!=="member-overview").forEach(x=>x.classList.toggle("dashboard-section-hidden",x!==chosen));
   member.querySelectorAll(".member-dashboard-nav a").forEach(a=>a.classList.toggle("active",!!chosen&&a.getAttribute("href")==="#"+chosen.id));
+  if(chosen&&location.hash!=="#"+chosen.id)history.replaceState(null,"","#"+chosen.id);
  }
 }
 window.addEventListener("hashchange",()=>setTimeout(syncDashboardFeature,0));
