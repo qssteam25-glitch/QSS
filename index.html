@@ -61,6 +61,33 @@ body.is-admin #admin .toolbar{justify-content:flex-end;margin:0}
 body.is-admin #admin-area{margin-top:8px}
 body.is-admin .member-feature,body.is-admin .member-auth,body.is-admin .member-nav{display:none!important}
 @media(max-width:800px){body.is-admin #admin{padding:0 10px}body.is-admin #admin-area{grid-template-columns:1fr;row-gap:12px}body.is-admin #admin-area>.admin-navigation{position:relative;top:auto;max-height:none;grid-column:1;grid-row:auto}body.is-admin #admin-area>.admin-panel{grid-column:1;grid-row:auto}}
+
+/* Clean, separate dashboard navigation: plain feature lists, not mobile-style shortcut cards. */
+#admin-area .admin-navigation{background:var(--surface);border:1px solid var(--line);border-radius:14px}
+#admin-area .admin-nav-heading{margin:0 0 10px;padding:0 0 9px;border-bottom:1px solid var(--line)}
+#admin-area .admin-nav-heading .sub{display:none}
+#admin-area .admin-shortcuts{display:flex!important;flex-direction:column;gap:0!important}
+#admin-area .admin-shortcuts a{display:block!important;border:0!important;border-radius:7px!important;border-bottom:1px solid var(--line)!important;background:transparent!important;padding:11px 10px!important;box-shadow:none!important;transform:none!important;color:var(--ink)}
+#admin-area .admin-shortcuts a:last-child{border-bottom:0!important}
+#admin-area .admin-shortcuts a span,#admin-area .admin-shortcuts a small{display:none!important}
+#admin-area .admin-shortcuts a b{font-size:13px!important;font-weight:650}
+#admin-area .admin-shortcuts a.active{background:var(--mint)!important;color:var(--green)!important;border-left:3px solid var(--green)!important;padding-left:8px!important;outline:0!important}
+#member-dashboard{display:grid;grid-template-columns:250px minmax(0,1fr);column-gap:18px;row-gap:12px;align-items:start}
+#member-dashboard>.panel-head,#member-dashboard>#member-summary{grid-column:1/-1}
+#member-dashboard>.member-dashboard-nav{grid-column:1;grid-row:3;position:sticky;top:18px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0}
+.member-dashboard-nav h3{font-size:15px;color:var(--deep);margin:0 0 8px;padding:0 0 9px;border-bottom:1px solid var(--line)}
+.member-dashboard-nav a{display:block;padding:11px 9px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:13px;font-weight:650;border-radius:7px}
+.member-dashboard-nav a:last-child{border-bottom:0}
+.member-dashboard-nav a.active{background:var(--mint);color:var(--green);border-left:3px solid var(--green);padding-left:7px}
+#member-dashboard>section[id],#member-dashboard>#my-questions{grid-column:2;grid-row:3;min-width:0}
+#member-dashboard>.dashboard-section-hidden{display:none!important}
+@media(max-width:800px){
+ #member-dashboard{grid-template-columns:1fr;row-gap:12px}
+ #member-dashboard>.member-dashboard-nav{grid-column:1;grid-row:auto;position:static}
+ #member-dashboard>section[id],#member-dashboard>#my-questions{grid-column:1;grid-row:auto}
+ #admin-area .admin-shortcuts{display:flex!important;flex-direction:column!important}
+}
+
 </style>
 </head>
 <body>
@@ -92,12 +119,7 @@ body.is-admin .member-feature,body.is-admin .member-auth,body.is-admin .member-n
 <section class="panel member-feature" id="member-dashboard">
  <div class="panel-head"><div><h2>আপনার সদস্য ড্যাশবোর্ড</h2><p class="sub" id="member-welcome">স্বাগতম</p></div><button class="btn btn-danger btn-small" id="member-logout">লগআউট</button></div>
  <div id="member-summary" class="status member-id-summary"></div>
- <div class="member-quick-grid">
- <a href="#answer-submission-area"><span>🖊️</span><b>উত্তরপত্র তৈরি ও জমা</b><small>নতুন উত্তর তৈরি, ফাইল জমা ও অগ্রগতি</small></a>
- <a href="#answer-marketplace-area"><span>🛍️</span><b>তৈরি উত্তরপত্র বিক্রয়</b><small>নিজের প্রস্তুত উত্তরপত্র বিক্রির ব্যবস্থা</small></a>
- <a href="#member-paper-order-area"><span>📑</span><b>উত্তরপত্র ক্রয়</b><small>উত্তরপত্র নির্বাচন, ক্রয়ের অনুরোধ ও ডেলিভারি</small></a>
- <a href="#my-questions"><span>💬</span><b>আমার প্রশ্ন</b><small>প্রশ্ন ও উত্তর দেখুন</small></a>
- </div>
+ <div class="member-dashboard-nav"><h3>সদস্য মেনু</h3><a href="#answer-submission-area">উত্তরপত্র তৈরি ও জমা</a><a href="#answer-marketplace-area">তৈরি উত্তরপত্র বিক্রয়</a><a href="#member-paper-order-area">উত্তরপত্র ক্রয়</a><a href="#my-questions">আমার প্রশ্ন</a></div>
  <section class="paper-order-box" id="member-paper-order-area"><div class="panel-head"><div><h3>📑 উত্তরপত্র ক্রয়ের ফরম</h3><p class="sub">প্রতি বিষয় আলাদাভাবে সাবমিট করুন। সাবমিটের পর একটি স্বয়ংক্রিয় কিতাব কোড পাবেন।</p></div></div>
  <form id="paper-order-form"><div class="form-row"><div class="field"><label>ধরন *</label><select id="paper-applicant-type" required><option value="">নির্বাচন করুন</option><option value="mumtahin">মুমতাহিন</option><option value="mumtahina">মুমতাহিনা</option></select></div><div class="field"><label>মাদ্রাসার ধরণ *</label><select id="paper-gender" required><option value="">নির্বাচন করুন</option><option value="male">পুরুষ</option><option value="female">মহিলা</option></select></div></div>
  <div class="form-row"><div class="field"><label>বোর্ড *</label><select id="paper-board" required><option value="">বোর্ড নির্বাচন করুন</option></select></div><div class="field"><label>শ্রেণী *</label><select id="paper-class" required disabled><option value="">শ্রেণী নির্বাচন করুন</option></select></div></div>
@@ -348,8 +370,8 @@ function syncDashboardFeature(){
  if(member&&document.body.classList.contains("is-member")){
   const target=hash?document.querySelector(hash):null,section=target?.closest("#member-dashboard > section")||target;
   const chosen=section&&member.contains(section)?section:null;
-  [...member.children].filter(x=>x.tagName==="SECTION"&&x.id).forEach(x=>x.classList.toggle("dashboard-section-hidden",!chosen||x!==chosen));
-  member.querySelectorAll(".member-quick-grid a").forEach(a=>a.classList.toggle("active",!!chosen&&a.getAttribute("href")===hash));
+  [...member.children].filter(x=>(x.tagName==="SECTION"||x.tagName==="DIV")&&x.id&&x.id!=="member-summary").forEach(x=>x.classList.toggle("dashboard-section-hidden",!!chosen&&x!==chosen));
+  member.querySelectorAll(".member-dashboard-nav a").forEach(a=>a.classList.toggle("active",!!chosen&&a.getAttribute("href")==="#"+chosen.id));
  }
 }
 window.addEventListener("hashchange",()=>setTimeout(syncDashboardFeature,0));
