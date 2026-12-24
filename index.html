@@ -652,7 +652,9 @@ function syncDashboardFeature(){
   let target=location.hash?document.getElementById(decodeURIComponent(location.hash.slice(1))):null;
   let chosen=target?.closest(".admin-panel");
   if(!chosen||!admin.contains(chosen))chosen=admin.querySelector("#admin-summary")||admin.querySelector(".admin-panel");
-  admin.querySelectorAll(".admin-panel").forEach(x=>x.classList.toggle("dashboard-section-hidden",x!==chosen));
+  const needed=adminPermissionForPanel[chosen?.id];
+  if((needed&&!hasAdminPermission(needed))||(chosen?.hasAttribute("data-super-admin-only")&&!isSuperAdmin()))chosen=admin.querySelector("#admin-summary");
+  admin.querySelectorAll(".admin-panel").forEach(x=>{const perm=adminPermissionForPanel[x.id],blocked=(perm&&!hasAdminPermission(perm))||(x.hasAttribute("data-super-admin-only")&&!isSuperAdmin());x.classList.toggle("hidden",!!blocked);x.classList.toggle("dashboard-section-hidden",x!==chosen||!!blocked)});
   admin.querySelectorAll(".admin-shortcuts a").forEach(a=>{const id=(a.getAttribute("href")||"").slice(1),perm=adminPermissionForPanel[id],locked=(perm&&!hasAdminPermission(perm))||(a.hasAttribute("data-super-admin-only")&&!isSuperAdmin());a.classList.toggle("hidden",!!locked);a.classList.toggle("active",!!chosen&&a.getAttribute("href")==="#"+chosen.id)});
   const mobileFeature=window.matchMedia("(max-width:800px)").matches&&chosen&&chosen.id!=="admin-summary";
   admin.classList.toggle("admin-menu-collapsed",!!mobileFeature);
