@@ -172,6 +172,16 @@
 
 <main>
 
+  <section id="admin-access">
+    <h2>Admin লগইন</h2>
+    <form class="qss-form" id="admin-login">
+      <input type="email" id="admin-email" placeholder="Admin ইমেইল" autocomplete="username" required>
+      <input type="password" id="admin-password" placeholder="পাসওয়ার্ড" autocomplete="current-password" required>
+      <button type="submit">নিরাপদে লগইন</button>
+    </form>
+    <div class="toolbar"><button type="button" id="admin-logout" hidden>লগআউট</button><span id="admin-status" class="count-note">Admin হিসেবে লগইন করা নেই।</span></div>
+  </section>
+
   <section id="dashboard">
     <h2>ড্যাশবোর্ড</h2>
     <div class="stats-grid" id="stats-grid"></div>
@@ -336,6 +346,8 @@
 /* ========== এখানে আপনার Supabase তথ্য বসান ========== */
 const SUPABASE_URL = "https://kyioyzhzcpbjsuohuvxi.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_IXKpg3UvkvYWk61bwV-Kxw_n380BmI-"; // Publishable key; never use service_role here
+let adminSession = null;
+function apiToken() { return adminSession?.access_token || SUPABASE_ANON_KEY; }
 /* ===================================================== */
 
 /* ===== Supabase REST হেল্পার ===== */
@@ -344,7 +356,7 @@ async function sbGet(table, params = "") {
   const res = await fetch(url, {
     headers: {
       "apikey": SUPABASE_ANON_KEY,
-      "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+      "Authorization": `Bearer ${apiToken()}`
     }
   });
   if (!res.ok) throw new Error(`GET ${table}: ${res.status}`);
@@ -549,9 +561,18 @@ async function loadAll() {
       sbGet("promo_codes", "is_active=eq.true&order=promo_code.asc"),
       sbGet("questions", "status=eq.answered&order=created_at.desc")
     ]);
-    usersData = []; ordersData = []; paymentsData = [];
     marhalaData = m; booksData = b; settingsData = s;
     categoriesData = c; promoData = pr; questionsData = q;
+    usersData = []; ordersData = []; paymentsData = [];
+    if (adminSession) {
+      const [u, o, p, adminQuestions] = await Promise.all([
+        sbGet("users", "order=user_id.asc"),
+        sbGet("orders", "order=order_date.desc"),
+        sbGet("payments", "order=date.desc"),
+        sbGet("questions", "order=created_at.desc")
+      ]);
+      usersData = u; ordersData = o; paymentsData = p; questionsData = adminQuestions;
+    }
     renderAll();
     status.textContent = `অবস্থা: সিঙ্ক সম্পন্ন (${new Date().toLocaleTimeString("bn-BD")})`;
   } catch (err) {
@@ -638,8 +659,75 @@ function renderAll() {
   renderQuestions();
 }
 
+
+/* ===== Admin authentication: only app_metadata.role=admin is authorized ===== */
+async function verifyAdminToken(session) {
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${session.access_token}` }
+  });
+  if (!res.ok) return false;
+  const user = await res.json();
+  return user?.app_metadata?.role === "admin";
+}
+async function setAdminSession(session) {
+  if (!session || !(await verifyAdminToken(session))) {
+    adminSession = null;
+    localStorage.removeItem("qss_admin_session");
+    document.getElementById("admin-status").textContent = "Admin অনুমতি পাওয়া যায়নি।";
+    document.getElementById("admin-logout").hidden = true;
+    return false;
+  }
+  adminSession = session;
+  localStorage.setItem("qss_admin_session", JSON.stringify(session));
+  document.getElementById("admin-status").textContent = "Admin হিসেবে লগইন করা আছে।";
+  document.getElementById("admin-logout").hidden = false;
+  return true;
+}
+document.getElementById("admin-login").addEventListener("submit", async e => {
+  e.preventDefault();
+  const btn = e.target.querySelector("button");
+  const status = document.getElementById("admin-status");
+  btn.disabled = true; status.textContent = "লগইন যাচাই হচ্ছে...";
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+      method: "POST",
+      headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: document.getElementById("admin-email").value.trim(),
+        password: document.getElementById("admin-password").value
+      })
+    });
+    const session = await res.json();
+    if (!res.ok || !session.access_token) throw new Error(session.msg || session.message || "ইমেইল/পাসওয়ার্ড সঠিক নয়");
+    if (!(await setAdminSession(session))) throw new Error("এই অ্যাকাউন্টে Admin role নেই।");
+    document.getElementById("admin-password").value = "";
+    await loadAll();
+  } catch (err) {
+    adminSession = null;
+    localStorage.removeItem("qss_admin_session");
+    status.textContent = "লগইন ব্যর্থ: " + err.message;
+  } finally { btn.disabled = false; }
+});
+document.getElementById("admin-logout").addEventListener("click", async () => {
+  const token = adminSession?.access_token;
+  adminSession = null;
+  localStorage.removeItem("qss_admin_session");
+  if (token) fetch(`${SUPABASE_URL}/auth/v1/logout`, {
+    method: "POST", headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` }
+  }).catch(() => {});
+  document.getElementById("admin-status").textContent = "লগআউট সম্পন্ন।";
+  document.getElementById("admin-logout").hidden = true;
+  await loadAll();
+});
+async function restoreAdminSession() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("qss_admin_session") || "null");
+    if (saved && !(await setAdminSession(saved))) adminSession = null;
+  } catch (_) { adminSession = null; localStorage.removeItem("qss_admin_session"); }
+}
+
 /* ===== শুরু ===== */
-loadAll();
+restoreAdminSession().finally(loadAll);
 </script>
 
 </body>
