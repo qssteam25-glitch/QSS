@@ -243,23 +243,7 @@ body.is-member>header{position:sticky!important;top:0!important;z-index:1200!imp
 }
 
 
-/* Keep dashboard summary visible above the selected admin feature */
-#admin-area{grid-template-rows:auto 1fr}
-#admin-area>#admin-summary{grid-column:1/-1!important;grid-row:1!important;width:100%;margin:0 0 14px!important}
-#admin-area>.admin-navigation{grid-column:1!important;grid-row:2!important}
-#admin-area>.admin-panel:not(#admin-summary){grid-column:2!important;grid-row:2!important}
-@media(max-width:800px){
- body.is-admin #admin-area{display:grid!important;grid-template-columns:minmax(118px,36%) minmax(0,1fr)!important;grid-template-rows:auto 1fr!important;column-gap:8px!important;row-gap:10px!important}
- body.is-admin #admin-area>#admin-summary{grid-column:1/-1!important;grid-row:1!important;width:100%!important;margin:0!important}
- body.is-admin #admin-area>.admin-navigation{grid-column:1!important;grid-row:2!important}
- body.is-admin #admin-area>.admin-panel:not(#admin-summary){grid-column:2!important;grid-row:2!important}
- body.is-admin #admin-area.admin-menu-collapsed{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto 1fr!important}
- body.is-admin #admin-area.admin-menu-collapsed>.admin-navigation{display:none!important}
- body.is-admin #admin-area.admin-menu-collapsed>.admin-panel:not(#admin-summary){grid-column:1!important;grid-row:2!important;width:100%!important}
- body.is-admin #admin-area.admin-menu-collapsed>#admin-summary{grid-column:1!important;grid-row:1!important}
-}
-
-
+/* Summary is shown only when its menu item is selected. */
 /* Final responsive polish for the admin summary and workspace */
 @media(max-width:800px){
  body.is-admin #admin-area{row-gap:12px!important}
@@ -611,7 +595,7 @@ $("orders-csv").onclick=()=>{const cols=["order_id","user_id","book_id","order_d
 function syncMemberAuthView(){const box=$("member-auth"),hash=location.hash;box.classList.remove("auth-open","auth-register","auth-login");if(hash==="#member-register"){box.classList.add("auth-open","auth-register")}else if(hash==="#member-login"||hash==="#member-auth"){box.classList.add("auth-open","auth-login")}}
 window.addEventListener("hashchange",syncMemberAuthView);syncMemberAuthView();
 $("theme-toggle").onclick=()=>{document.body.classList.toggle("dark")};
-restore().catch(e=>{console.error(e);$("sync-status").textContent="ডেটা লোড হয়নি: "+e.message});
+restore().then(()=>setTimeout(syncDashboardFeature,0)).catch(e=>{console.error(e);$("sync-status").textContent="ডেটা লোড হয়নি: "+e.message});
 
 function syncDashboardFeature(){
  const member=document.getElementById("member-dashboard"),admin=document.getElementById("admin-area");
