@@ -672,13 +672,13 @@ body :where(input,select,textarea){text-align:start!important}
 body :where(th,td){vertical-align:top}
 
 
-/* QSS public route views: keep auth/admin screens free from homepage content */
+/* QSS focused public routes: hide homepage content on auth/admin screens, retain trust footer */
 body.qss-route-auth:not(.is-member):not(.is-admin) .home-hero,
-body.qss-route-auth:not(.is-member):not(.is-admin) .home-feature-grid,
+body.qss-route-auth:not(.is-member):not(.is-admin) .home-feature-grid{display:none!important}
 body.qss-route-auth:not(.is-member):not(.is-admin) .home-trust-strip{display:grid!important}
 body.qss-route-auth:not(.is-member):not(.is-admin) footer{display:block!important}
 body.qss-route-auth:not(.is-member):not(.is-admin) #member-auth.auth-open{display:block!important}
-body.qss-route-admin:not(.is-member):not(.is-admin) .home-feature-grid,
+body.qss-route-admin:not(.is-member):not(.is-admin) .home-feature-grid{display:none!important}
 body.qss-route-admin:not(.is-member):not(.is-admin) .home-trust-strip{display:grid!important}
 body.qss-route-admin:not(.is-member):not(.is-admin) footer{display:block!important}
 body.qss-route-admin:not(.is-member):not(.is-admin) .home-hero{display:block!important}
