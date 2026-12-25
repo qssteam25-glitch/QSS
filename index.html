@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b3b2e">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">\n<link rel="manifest" href="/manifest.webmanifest">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>প্রশ্নপত্র সমাধান সাইট | Question Solve Site (QSS)</title>
 <style>
 :root{--bg:#f3f6f4;--surface:#fff;--ink:#17231e;--muted:#697970;--line:#e1e9e4;--green:#087a50;--deep:#073e30;--mint:#e7f5ed;--gold:#d6a84b;--red:#c43c3c;--shadow:0 12px 35px #123b2410}
@@ -324,11 +327,120 @@ body.is-member>header{position:sticky!important;top:0!important;z-index:1200!imp
 .admin-account-card .account-meta{font-size:12px;color:var(--muted);margin:5px 0}
 @media(max-width:700px){.admin-permission-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+/* QSS homepage redesign — reference-inspired responsive layout */
+:root{--deep:#082f87;--green:#078b38;--mint:#e8f3ff;--bg:#f4f8fd;--line:#d9e5f3;--ink:#111827;--shadow:0 8px 24px #123b2414}
+body{background:#f4f8fd;color:#111827;font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif}
+.topbar{background:#07378d;color:#fff;padding:8px 3%;font-size:13px;font-weight:700}
+.topbar a{color:#fff}
+header{background:#fff;color:#082f87;padding:12px 2%;border-bottom:1px solid #dce7f5;overflow:visible;box-shadow:0 3px 14px #0b3b8210}
+header:after{display:none}
+.head-inner{max-width:1500px;gap:18px}
+.brand{gap:16px;min-width:0}
+.logo{width:88px;height:88px;flex-basis:88px;background:#fff;border:3px solid #16b8c1;box-shadow:0 3px 12px #0c4b9b30}
+.brand h1{color:#092f82;font-size:clamp(22px,2.6vw,36px);font-weight:900;line-height:1.2}
+.brand p{font-size:clamp(14px,1.7vw,22px);font-weight:850;color:#07378d}
+.home-head-nav{align-items:center;justify-content:flex-end;gap:7px}
+.head-link{display:inline-flex;align-items:center;gap:7px;text-decoration:none;color:#111827;padding:10px 12px;border-radius:10px;font-size:14px;font-weight:800;white-space:nowrap}
+.head-link:hover,.head-link.active{background:#073d9a;color:#fff}
+.theme-pill{border:1px solid #d3a73b;border-radius:30px;background:#fff2b7;color:#07378f;padding:7px 12px;font-size:17px;white-space:nowrap}
+.theme-pill span{margin-left:5px;background:#07378f;color:#fff;border-radius:50%;padding:3px 6px}
+nav{display:none}
+main{max-width:1500px;margin:0 auto;padding:0 2% 36px}
+.home-hero{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px;margin:0 0 16px;align-items:stretch}
+.hero-copy{position:relative;overflow:hidden;display:flex;align-items:center;gap:26px;min-height:320px;padding:28px 30px;border-radius:0 0 22px 22px;border:1px solid #c6e7fb;background:linear-gradient(110deg,#d9f5ff 0%,#fff 52%,#b9e9ff 100%);box-shadow:var(--shadow)}
+.hero-copy:before{content:"";position:absolute;left:-90px;bottom:-125px;width:330px;height:250px;border-radius:50%;border:22px solid #1cbf89;box-shadow:0 0 0 18px #1676d9,0 0 0 34px #8fe8dc;opacity:.8}
+.hero-brand-mark{position:relative;z-index:1;flex:0 0 245px;display:grid;place-items:center}
+.hero-qss-logo{width:220px;height:220px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 45% 35%,#fff 0,#dff7ff 52%,#9db8fa 70%,#0768b5 72%,#18c5aa 84%,#0751aa 100%);border:8px solid #148fcb;box-shadow:0 10px 22px #063c8850,inset 0 0 0 5px #a3eaf1;color:#0751bd;text-align:center;transform:rotate(-5deg)}
+.hero-qss-logo strong{font-family:Arial,sans-serif;font-size:76px;line-height:.95;font-weight:1000;letter-spacing:-5px;color:#0758c8;text-shadow:3px 3px 0 #b7ec19,-2px -2px 0 #b7ec19}
+.hero-qss-logo small{font-size:15px;line-height:1.05;font-weight:900;color:#0872b8;margin-top:8px}
+.hero-qss-logo small b{color:#078d3b}
+.hero-message{position:relative;z-index:2;max-width:700px}
+.hero-message .eyebrow{font-size:clamp(26px,4vw,52px);font-weight:950;letter-spacing:-1px;color:#092d8a}
+.hero-message h2{font-size:clamp(20px,2vw,27px);margin:5px 0 10px;color:#078b38;background:#078b38;color:white;border-radius:30px;padding:7px 18px;line-height:1.35}
+.hero-message p{font-size:15px;color:#172033;font-weight:650;line-height:1.7;margin:10px 0 18px}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap}
+.hero-cta .btn{border-radius:28px;padding:12px 22px;font-size:15px}
+.btn-primary{background:#0753bd;color:#fff}
+.btn-green{background:#07943b;color:#fff;border-radius:10px;padding:10px 15px;font-weight:800;text-decoration:none;display:inline-flex;align-items:center}
+#home #admin{width:100%;max-width:none;align-self:stretch;margin:16px 0 0;padding:0 0 14px;border:1px solid #d5e2f2;border-radius:17px;background:#fff;box-shadow:0 8px 22px #0b3b8218;overflow:hidden}
+#home #admin .panel-head{background:#073d9c;color:#fff;padding:13px 15px;margin:0 0 10px}
+#home #admin .panel-head h2,#home #admin .panel-head .sub{color:#fff}
+#home #admin form{padding:0 14px}
+#home #admin .field{margin:8px 0}
+#home #admin .field input{padding:9px 10px}
+#home #admin .btn-primary{width:100%;background:#073d9c}
+#home #admin .panel-head h2{font-size:17px}
+.home-feature-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;align-items:stretch}
+.home-feature-grid>.panel{margin:0;padding:16px;border-radius:16px;box-shadow:0 5px 18px #143c7010;min-width:0}
+.home-feature-grid>.panel:nth-child(1){background:linear-gradient(150deg,#fff,#edf7ff);border-top:4px solid #1689e8}
+.home-feature-grid>.panel:nth-child(2){background:linear-gradient(150deg,#fff,#e8fff1);border-top:4px solid #12a85c}
+.home-feature-grid>.panel:nth-child(3){background:linear-gradient(150deg,#fff,#f6edff);border-top:4px solid #9c36d6}
+.home-feature-grid>.panel:nth-child(4){background:linear-gradient(150deg,#fff,#e7fff5);border-top:4px solid #18b89b}
+.home-feature-grid .panel-head{align-items:flex-start}
+.home-feature-grid .panel h2{font-size:17px;line-height:1.4}
+.home-feature-grid .sub{font-size:12px}
+.home-feature-grid .grid-2{grid-template-columns:1fr}
+.home-feature-grid .toolbar{display:block}
+.home-feature-grid .toolbar input,.home-feature-grid .toolbar select{max-width:100%;margin:4px 0}
+.home-feature-grid .field{margin:7px 0}
+.home-feature-grid .field input,.home-feature-grid .field select,.home-feature-grid .field textarea{background:#ffffffde}
+.home-feature-grid .btn{width:100%;justify-content:center}
+.home-feature-grid #public-questions{max-height:260px;overflow:auto}
+#contact{margin-top:16px}
+footer{background:#07378d}
+body.dark header{background:#15263f;color:#fff}
+body.dark .brand h1,body.dark .brand p{color:#eaf3ff}
+body.dark .home-hero .hero-copy{background:linear-gradient(110deg,#152a50,#203d69)}
+body.dark .hero-message p{color:#eef5ff}
+body.dark .home-feature-grid>.panel{background:var(--surface)}
+body.dark .head-link{color:#e9f2ff}
+body.dark .head-link.active{background:#2461bd;color:#fff}
+@media(max-width:1100px){
+ .home-hero{grid-template-columns:minmax(0,1fr) 250px}
+ .hero-brand-mark{flex-basis:180px}.hero-qss-logo{width:170px;height:170px}.hero-qss-logo strong{font-size:60px}
+ .home-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .head-inner{align-items:flex-start}.home-head-nav{flex-wrap:wrap}
+}
+@media(max-width:760px){
+ .topbar{padding:7px 12px;font-size:10px}
+ header{padding:10px 12px}
+ .head-inner{display:block}
+ .brand{gap:10px}.logo{width:64px;height:64px;flex-basis:64px}
+ .brand h1{font-size:20px}.brand p{font-size:13px}
+ .home-head-nav{display:flex;justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap;margin-top:10px;padding-bottom:3px}
+ .head-link{font-size:11px;padding:8px 9px}
+ .theme-pill{font-size:14px;padding:5px 8px}
+ main{padding:0 10px 28px}
+ .home-hero{grid-template-columns:1fr;gap:10px}
+ .hero-copy{min-height:0;padding:24px 16px;gap:14px;border-radius:0 0 16px 16px;align-items:center}
+ .hero-brand-mark{flex-basis:105px}.hero-qss-logo{width:100px;height:100px;border-width:5px}.hero-qss-logo strong{font-size:39px;letter-spacing:-3px}.hero-qss-logo small{font-size:8px;margin-top:4px}
+ .hero-message .eyebrow{font-size:25px}.hero-message h2{font-size:15px;padding:6px 10px}.hero-message p{font-size:12px;line-height:1.5;margin:7px 0 12px}
+ .hero-cta{gap:7px}.hero-cta .btn{font-size:11px;padding:9px 12px}
+ #home #admin{margin:0}
+ .home-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .home-feature-grid>.panel{padding:11px;border-radius:13px}
+ .home-feature-grid .panel h2{font-size:14px}
+ .home-feature-grid .sub{font-size:10px}
+ .home-feature-grid .btn{font-size:11px;padding:8px}
+}
+@media(max-width:420px){
+ .hero-copy{gap:9px;padding:18px 10px}
+ .hero-brand-mark{flex-basis:82px}.hero-qss-logo{width:80px;height:80px}.hero-qss-logo strong{font-size:31px}.hero-qss-logo small{font-size:7px}
+ .hero-message .eyebrow{font-size:20px}.hero-message h2{font-size:13px}.hero-message p{font-size:11px}
+ .home-feature-grid{grid-template-columns:1fr}
+}
+body.is-admin main> :not(#admin-area):not(#admin):not(#home){display:none!important}
+body.is-admin #home{display:block!important;background:transparent;border:0;box-shadow:none;padding:0;margin:8px auto}
+body.is-admin #home>.hero-copy{display:none!important}
+body.is-admin #home #admin{display:block!important;max-width:480px;margin:0 auto 18px}
+body.is-admin #home #admin>.panel-head,body.is-admin #home #admin #admin-login{display:none!important}
+
 </style>
 </head>
 <body>
 <div class="topbar"><span>📚 জ্ঞানচর্চা • শিক্ষা • সমাধান</span><span><a href="#contact">যোগাযোগ</a>　|　বাংলা সংস্করণ</span></div>
-<header><div class="head-inner"><div class="brand"><div class="logo" aria-label="QSS logo"><svg viewBox="0 0 100 100" role="img" aria-label="QSS"><defs><radialGradient id="qssg"><stop offset="0" stop-color="#fff"/><stop offset=".72" stop-color="#dff4ff"/><stop offset="1" stop-color="#8c83e8"/></radialGradient><linearGradient id="qssr" x2="0" y2="1"><stop stop-color="#42e4b2"/><stop offset="1" stop-color="#087bb8"/></linearGradient></defs><circle cx="50" cy="50" r="47" fill="url(#qssr)"/><circle cx="50" cy="47" r="39" fill="url(#qssg)" stroke="#a7ec18" stroke-width="2"/><text x="50" y="57" text-anchor="middle" font-family="Arial,sans-serif" font-size="32" font-weight="900" fill="#0875c9" stroke="#a7ec18" stroke-width="1.2" paint-order="stroke">QSS</text><text x="50" y="70" text-anchor="middle" font-size="6.5" font-weight="700" fill="#1687a9">Questions</text><text x="50" y="78" text-anchor="middle" font-size="6.5" font-weight="700" fill="#16a36b">solve Site</text></svg></div><div><h1>প্রশ্নপত্র সমাধান সাইট</h1><p>Question Solve Site (QSS)</p></div></div><div class="head-actions"><button class="btn btn-ghost" id="theme-toggle">◐ থিম</button><button class="btn btn-light" id="pwa-install" type="button" hidden>অ্যাপ ইনস্টল</button><a class="btn btn-light" href="#ask" style="text-decoration:none">প্রশ্ন করুন ↗</a></div></div></header>
+<header><div class="head-inner"><div class="brand"><div class="logo" aria-label="QSS logo"><svg viewBox="0 0 100 100" role="img" aria-label="QSS"><defs><radialGradient id="qssg"><stop offset="0" stop-color="#fff"/><stop offset=".72" stop-color="#dff4ff"/><stop offset="1" stop-color="#8c83e8"/></radialGradient><linearGradient id="qssr" x2="0" y2="1"><stop stop-color="#42e4b2"/><stop offset="1" stop-color="#087bb8"/></linearGradient></defs><circle cx="50" cy="50" r="47" fill="url(#qssr)"/><circle cx="50" cy="47" r="39" fill="url(#qssg)" stroke="#a7ec18" stroke-width="2"/><text x="50" y="57" text-anchor="middle" font-family="Arial,sans-serif" font-size="32" font-weight="900" fill="#0875c9" stroke="#a7ec18" stroke-width="1.2" paint-order="stroke">QSS</text><text x="50" y="70" text-anchor="middle" font-size="6.5" font-weight="700" fill="#1687a9">Questions</text><text x="50" y="78" text-anchor="middle" font-size="6.5" font-weight="700" fill="#16a36b">solve Site</text></svg></div><div><h1>প্রশ্নপত্র সমাধান সাইট</h1><p>Question Solve Site (QSS)</p></div></div><div class="head-actions home-head-nav"><a class="head-link active" href="#home">⌂ <span>হোম</span></a><a class="head-link" href="#member-register">♟ <span>সদস্য নিবন্ধন</span></a><a class="head-link" href="#member-login">⇥ <span>সদস্য লগইন</span></a><a class="head-link" href="#admin">⬟ <span>এডমিন লগইন</span></a><button class="theme-pill" id="theme-toggle" aria-label="থিম পরিবর্তন">☀️ <span>🌙</span></button><button class="btn btn-light" id="pwa-install" type="button" hidden>অ্যাপ ইনস্টল</button></div></div></header>
 <nav><div class="nav-inner"><a href="#home">হোম</a><a href="#member-register">সদস্য নিবন্ধন</a><a href="#member-login">সদস্য লগইন</a><a href="#admin">এডমিন লগইন</a><a class="member-nav" href="#resources">বই ও রিসোর্স</a><a class="member-nav" href="#ask">প্রশ্নোত্তর</a><a class="member-nav" href="#contact">যোগাযোগ</a><a class="admin-nav hidden" href="#admin">অ্যাডমিন</a></div></nav>
 <main>
 <section class="panel member-auth" id="member-auth">
@@ -380,13 +492,13 @@ body.is-member>header{position:sticky!important;top:0!important;z-index:1200!imp
  <section class="paper-order-box" id="member-downloads"><h3>⬇️ আমার ডাউনলোড ইতিহাস</h3><div id="member-download-history"></div></section>
  <section class="paper-order-box" id="member-practice"><h3>📝 পরীক্ষার প্রস্তুতি ও অনুশীলন</h3><div class="field"><label>বিষয় নির্বাচন</label><select id="practice-subject"><option value="">বিষয় নির্বাচন করুন</option></select></div><button type="button" class="btn btn-primary" id="practice-start">১০টি অনুশীলনী প্রশ্ন শুরু করুন</button><div id="practice-quiz"></div><button type="button" class="btn btn-primary" id="practice-submit" hidden>উত্তর জমা ও ফলাফল দেখুন</button><div id="practice-result" class="status"></div><h4>আমার অনুশীলনের ফলাফল</h4><div id="practice-history"></div></section>
 </section>
-<section class="hero" id="home"><div><div class="eyebrow">WELCOME TO QSS</div><h2>জ্ঞান অর্জন হোক সহজ, সুন্দর ও সবার জন্য</h2><p>প্রয়োজনীয় বই, শিক্ষাসামগ্রী এবং প্রশ্নের নির্ভরযোগ্য সমাধান—একটি সহজ প্ল্যাটফর্মে। আপনার প্রশ্ন জমা দিন, প্রকাশিত উত্তর পড়ুন এবং শেখার যাত্রা এগিয়ে নিন।</p><div class="head-actions"><a class="btn btn-primary" href="#resources" style="text-decoration:none">বই দেখুন</a><a class="btn btn-soft" href="#ask" style="text-decoration:none">প্রশ্ন জমা দিন</a></div></div><div class="hero-art">📖</div></section>
-<section class="panel public-feature" id="resources"><div class="panel-head"><div><h2>📚 বই ও শিক্ষাসামগ্রী</h2><p class="sub">প্রকাশিত ও সক্রিয় রিসোর্সসমূহ</p></div><span class="badge ok" id="book-total">লোড হচ্ছে</span></div><div class="toolbar"><input id="public-book-search" placeholder="বইয়ের নাম দিয়ে খুঁজুন"><select id="public-marhala"><option value="">সকল মারহালা</option></select></div><div id="public-books" class="grid-2"></div></section>
+<section class="home-hero" id="home"><div class="hero-copy"><div class="hero-brand-mark"><div class="hero-qss-logo"><strong>QSS</strong><small>Questions<br><b>solve Site</b></small></div></div><div class="hero-message"><div class="eyebrow">WELCOME TO QSS</div><h2>জ্ঞান অর্জন হোক সহজ, সুন্দর ও সবার জন্য</h2><p>প্রয়োজনীয় বই, শিক্ষাসামগ্রী এবং প্রশ্নের নির্ভরযোগ্য সমাধান—একটি সহজ প্ল্যাটফর্মে। আপনার প্রশ্ন জমা দিন, প্রকাশিত উত্তর পড়ুন এবং শেখার যাত্রা এগিয়ে নিন।</p><div class="hero-cta"><a class="btn btn-primary" href="#resources">▣ বই দেখুন　→</a><a class="btn btn-green" href="#ask">❔ প্রশ্ন জমা দিন　→</a></div></div><div class="hero-mosque" aria-hidden="true">🕌</div></div><section class="login-wrap panel" id="admin"><div class="panel-head"><div><h2>🔐 Admin Access</h2><p class="sub">শুধুমাত্র অনুমোদিত Super Admin</p></div></div><form id="admin-login"><div class="field"><label>ইমেইল</label><input type="email" id="admin-email" autocomplete="username" required></div><div class="field"><label>পাসওয়ার্ড</label><div class="password-wrap"><input type="password" id="admin-password" autocomplete="current-password" required><button class="password-toggle" type="button" data-toggle-password="admin-password" aria-label="পাসওয়ার্ড দেখুন" title="পাসওয়ার্ড দেখুন">👁</button></div></div><button class="btn btn-primary" type="submit">নিরাপদে প্রবেশ করুন</button></form><div class="toolbar"><button class="btn btn-danger btn-small hidden" id="admin-logout">লগআউট</button><span id="admin-status" class="status">লগইন করা নেই</span></div></section></section>
+<div class="home-feature-grid"><section class="panel public-feature" id="resources"><div class="panel-head"><div><h2>📚 বই ও শিক্ষাসামগ্রী</h2><p class="sub">প্রকাশিত ও সক্রিয় রিসোর্সসমূহ</p></div><span class="badge ok" id="book-total">লোড হচ্ছে</span></div><div class="toolbar"><input id="public-book-search" placeholder="বইয়ের নাম দিয়ে খুঁজুন"><select id="public-marhala"><option value="">সকল মারহালা</option></select></div><div id="public-books" class="grid-2"></div></section>
 <section class="panel public-feature" id="digital-library"><div class="panel-head"><div><h2>📖 ডিজিটাল কিতাব লাইব্রেরি</h2><p class="sub">প্রকাশিত কিতাব, PDF, প্রবন্ধ ও শিক্ষাসামগ্রী</p></div></div><div class="toolbar"><input id="library-search" placeholder="কিতাব, লেখক বা বিষয় দিয়ে খুঁজুন..."></div><div id="public-library-resources" class="grid-2"><div class="empty">লাইব্রেরি লোড হচ্ছে...</div></div></section>
 <section class="panel public-feature" id="ask"><div class="panel-head"><div><h2>✍️ আপনার প্রশ্ন জমা দিন</h2><p class="sub">প্রশ্ন যাচাইয়ের পর উত্তর প্রকাশ করা হবে।</p></div></div><form id="question-form"><div class="form-row"><div class="field"><label>আপনার নাম (ঐচ্ছিক)</label><input id="q-name" maxlength="80" placeholder="নাম"></div><div class="field"><label>মারহালা</label><select id="q-marhala"><option value="">নির্বাচন করুন</option></select></div></div><div class="field"><label>প্রশ্ন লিখুন *</label><textarea id="q-text" required maxlength="5000" placeholder="আপনার প্রশ্নটি বিস্তারিত লিখুন..."></textarea></div><button class="btn btn-primary" type="submit">প্রশ্ন জমা দিন</button><span id="question-status" class="status"></span></form></section>
 <section class="panel public-feature"><div class="panel-head"><div><h2>💡 প্রকাশিত প্রশ্নোত্তর</h2><p class="sub">অনুমোদিত প্রশ্ন ও সমাধান</p></div><span id="answer-count" class="badge">০টি</span></div><div id="public-questions"></div></section>
-<section class="panel public-feature" id="contact"><h2>যোগাযোগ</h2><p class="sub" id="contact-info">যোগাযোগের তথ্য শীঘ্রই যুক্ত করা হবে।</p></section>
-<section class="login-wrap panel" id="admin"><div class="panel-head"><div><h2>🔐 Admin Access</h2><p class="sub">শুধুমাত্র অনুমোদিত Super Admin</p></div></div><form id="admin-login"><div class="field"><label>ইমেইল</label><input type="email" id="admin-email" autocomplete="username" required></div><div class="field"><label>পাসওয়ার্ড</label><div class="password-wrap"><input type="password" id="admin-password" autocomplete="current-password" required><button class="password-toggle" type="button" data-toggle-password="admin-password" aria-label="পাসওয়ার্ড দেখুন" title="পাসওয়ার্ড দেখুন">👁</button></div></div><button class="btn btn-primary" type="submit">নিরাপদে প্রবেশ করুন</button></form><div class="toolbar"><button class="btn btn-danger btn-small hidden" id="admin-logout">লগআউট</button><span id="admin-status" class="status">লগইন করা নেই</span></div></section>
+</div><section class="panel public-feature" id="contact"><h2>যোগাযোগ</h2><p class="sub" id="contact-info">যোগাযোগের তথ্য শীঘ্রই যুক্ত করা হবে।</p></section>
+
 <div id="admin-area" class="hidden">
 <section class="panel admin-overview admin-panel" id="admin-summary"><div class="panel-head"><div><span class="eyebrow">QSS CONTROL CENTER</span><h2>📊 অ্যাডমিন ড্যাশবোর্ড</h2><p class="sub">এক জায়গা থেকে সদস্য, কনটেন্ট, অর্ডার ও সাইট পরিচালনা করুন।</p></div><button class="btn btn-soft btn-small" id="refresh">↻ রিফ্রেশ</button></div><div class="stats" id="stats"></div><div id="sync-status" class="status" style="margin-top:12px"></div></section>
 <section class="panel admin-navigation"><div class="admin-nav-heading"><div><h3>এডমিন মেনু</h3></div></div><div class="admin-shortcuts"><a href="#admin-summary"><b>📊 ড্যাশবোর্ড সারাংশ</b></a><a href="#manage-users"><span>👥</span><b>সদস্য ও অনুমোদন</b><small>নতুন আবেদন যাচাই</small></a><a href="#manage-questions"><span>💬</span><b>প্রশ্নোত্তর</b><small>উত্তর ও প্রকাশনা</small></a><a href="#manage-books"><span>📚</span><b>বই ব্যবস্থাপনা</b><small>বই যোগ ও সম্পাদনা</small></a><a href="#manage-paper-boards"><span>🏛️</span><b>বোর্ড ব্যবস্থাপনা</b><small>বোর্ড যোগ, সম্পাদনা ও মুছুন</small></a><a href="#manage-paper-classes"><span>🎓</span><b>শ্রেণি / মারহালা</b><small>বোর্ডভিত্তিক শ্রেণি পরিচালনা</small></a><a href="#manage-paper-subjects"><span>📝</span><b>কিতাব / বিষয়</b><small>ধরন, শ্রেণি, মূল্য ও বিষয়</small></a><a href="#manage-answer-submissions"><span>🖊️</span><b>উত্তরপত্র তৈরি ও জমা</b><small>সদস্যদের জমা যাচাই</small></a><a href="#manage-answer-sales"><span>🛍️</span><b>তৈরি উত্তরপত্র বিক্রয়</b><small>মার্কেটপ্লেস ও বিক্রয় নিয়ন্ত্রণ</small></a><a href="#manage-paper-orders"><span>📑</span><b>প্রশ্নপত্র অর্ডার</b><small>কোড যাচাই ও PDF অনুমোদন</small></a><a href="#manage-paper-payments"><span>💰</span><b>পেমেন্ট নির্দেশনা</b><small>পেমেন্ট নম্বর ও ব্যাংক তথ্য</small></a><a href="#manage-orders"><span>📦</span><b>অর্ডার</b><small>অর্ডার ও ডেলিভারি</small></a><a href="#manage-payments"><span>💳</span><b>পেমেন্ট</b><small>লেনদেন যাচাই</small></a><a href="#manage-marhala"><span>🎓</span><b>মারহালা</b><small>শিক্ষাস্তর পরিচালনা</small></a><a href="#manage-categories"><span>🗂️</span><b>ক্যাটাগরি</b><small>বইয়ের বিভাগ</small></a><a href="#manage-promo"><span>🏷️</span><b>প্রোমো কোড</b><small>ডিসকাউন্ট পরিচালনা</small></a><a href="#manage-settings"><span>⚙️</span><b>সাইট সেটিংস</b><small>যোগাযোগ ও তথ্য</small></a><a href="#manage-practice"><span>📝</span><b>অনুশীলনী প্রশ্ন ব্যাংক</b><small>প্রশ্ন তৈরি ও প্রকাশ</small></a><a href="#manage-notifications"><span>🔔</span><b>নোটিফিকেশন পাঠান</b><small>সদস্যদের ঘোষণা</small></a><a href="#manage-audit"><span>🧾</span><b>অডিট লগ</b><small>অ্যাডমিন কার্যক্রমের ইতিহাস</small></a><a href="#manage-support"><span>🎧</span><b>সহায়তা ও অভিযোগ</b><small>সদস্যদের টিকিট</small></a><a href="#manage-library"><span>📖</span><b>ডিজিটাল লাইব্রেরি</b><small>কিতাব ও রিসোর্স প্রকাশ</small></a><a href="#manage-reports"><span>📊</span><b>রিপোর্ট ও পরিসংখ্যান</b><small>সদস্য, অর্ডার ও ডাউনলোড</small></a><a href="#manage-admins" data-super-admin-only><span>🛡️</span><b>অ্যাডমিন ও পারমিশন</b><small>অ্যাডমিন তৈরি ও নিয়ন্ত্রণ</small></a></div></section>
