@@ -1104,6 +1104,13 @@ body.is-member>header .brand-tagline{
 #member-question-volumes .qvol-subject-choice{padding:1px 0!important;line-height:1.25!important}
 
 
+
+/* Compact controls for searchable member tables */
+.qss-table-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 9px;padding:7px 8px;background:var(--surface);border:1px solid var(--line);border-radius:9px;font-size:12px}
+.qss-table-tools>input{flex:1 1 180px;min-width:150px;max-width:320px;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink);font:inherit}
+.qss-table-tools label{display:flex;align-items:center;gap:5px;color:var(--muted)}.qss-table-tools select{padding:5px 7px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink)}
+.qss-table-tools [data-qss-table-info]{margin-left:auto;font-size:11px}.qss-table-pages{display:flex;align-items:center;gap:7px}.qss-table-pages button:disabled{opacity:.45;cursor:not-allowed}.qss-sortable-head{cursor:pointer;white-space:nowrap}.qss-sortable-head:hover{background:var(--surface)}.qss-volume-table tr[hidden]{display:none!important}
+@media(max-width:600px){.qss-table-tools>input{flex-basis:100%;max-width:none}.qss-table-tools [data-qss-table-info]{margin-left:0}}
 /* Shared compact table layout for member paper workflows */
 .qss-table-note{display:block;color:var(--muted);margin-top:4px;white-space:normal;max-width:220px}
 .qss-inline-purchase{display:flex;align-items:center;gap:5px;min-width:260px}
@@ -1550,6 +1557,28 @@ $("ans-mode").addEventListener("change",()=>{syncAnswerSubmissionMode();if($("an
 $("ans-items").addEventListener("change",e=>{if(e.target.classList.contains("ans-juz"))checkAnswerSubmissionMatch(e.target.value.trim())});
 $("ans-items").addEventListener("blur",e=>{if(e.target.classList.contains("ans-juz"))checkAnswerSubmissionMatch(e.target.value.trim())},true);
 $("ans-add").addEventListener("click",()=>{let d=document.createElement("div");d.className="question ans-item";d.innerHTML='<div class="form-row"><div class="field"><label>প্রশ্ন নম্বর *</label><input class="ans-qno" required></div><div class="field"><label>প্রশ্নের জুজ *</label><input class="ans-juz" required></div></div><div class="field"><label>উত্তর *</label><textarea class="ans-text" required></textarea></div><div class="field"><label>রেফারেন্স পৃষ্ঠা</label><input class="ans-page"></div><button type="button" class="btn btn-danger btn-small" onclick="this.parentElement.remove()">বাদ দিন</button>';$("ans-items").appendChild(d)});
+// Member table search, sorting and pagination
+let qssTableSequence=0;
+function qssUpdateTable(table){
+ const body=table&&table.tBodies[0],tools=table&&table.parentElement.querySelector('[data-qss-table-controls]');if(!body||!tools)return;
+ const term=(tools.querySelector('[data-qss-table-search]').value||'').trim().toLocaleLowerCase(),size=Number(tools.querySelector('[data-qss-table-size]').value||10),rows=[...body.rows];
+ const matched=rows.filter(r=>!term||r.innerText.toLocaleLowerCase().includes(term)),idx=Number(table.dataset.qssSortIndex||-1),dir=table.dataset.qssSortDirection||'asc';
+ if(idx>=0){const c=new Intl.Collator('bn',{numeric:true,sensitivity:'base'});matched.sort((a,b)=>c.compare(a.cells[idx]?.innerText||'',b.cells[idx]?.innerText||'')*(dir==='asc'?1:-1))}
+ const pages=Math.max(1,Math.ceil(matched.length/size)),page=Math.max(1,Math.min(Number(table.dataset.qssPage||1),pages)),start=(page-1)*size;table.dataset.qssPage=String(page);
+ rows.forEach(r=>r.hidden=true);matched.slice(start,start+size).forEach(r=>r.hidden=false);
+ tools.querySelector('[data-qss-table-info]').textContent=matched.length?(String(start+1)+'–'+String(Math.min(start+size,matched.length))+' / '+matched.length+'টি'):'কোনো ফলাফল নেই';
+ tools.querySelector('[data-qss-page-label]').textContent=page+' / '+pages;tools.querySelector('[data-qss-page=prev]').disabled=page<=1;tools.querySelector('[data-qss-page=next]').disabled=page>=pages;
+}
+function qssEnhanceTables(root){
+ const scope=typeof root==='string'?$(root):root||document;if(!scope)return;
+ scope.querySelectorAll('table.qss-volume-table').forEach(table=>{const body=table.tBodies[0],wrap=table.parentElement;if(!body||!wrap)return;wrap.querySelector('[data-qss-table-controls]')?.remove();table.classList.add('qss-enhanced');table.dataset.qssPage='1';table.dataset.qssTableId='qss-table-'+(++qssTableSequence);
+ [...(table.tHead?.rows?.[0]?.cells||[])].forEach((th,i)=>{th.dataset.qssSortIndex=String(i);th.title='সাজাতে ক্লিক করুন';th.classList.add('qss-sortable-head')});
+ const tools=document.createElement('div');tools.className='qss-table-tools';tools.setAttribute('data-qss-table-controls','');tools.innerHTML='<input type="search" data-qss-table-search placeholder="এই টেবিলে খুঁজুন..." aria-label="টেবিলে অনুসন্ধান"><label>প্রতি পৃষ্ঠা <select data-qss-table-size><option value="10">১০</option><option value="20">২০</option><option value="50">৫০</option></select></label><span data-qss-table-info class="sub"></span><div class="qss-table-pages"><button type="button" class="btn btn-soft btn-small" data-qss-page="prev" disabled>আগের</button><span data-qss-page-label>1 / 1</span><button type="button" class="btn btn-soft btn-small" data-qss-page="next" disabled>পরের</button></div>';wrap.insertBefore(tools,table);qssUpdateTable(table);
+ });
+}
+document.addEventListener('input',e=>{if(e.target.matches('[data-qss-table-search]')){const t=e.target.closest('[data-qss-table-controls]')?.nextElementSibling;if(t?.matches('table.qss-enhanced')){t.dataset.qssPage='1';qssUpdateTable(t)}}});
+document.addEventListener('change',e=>{if(e.target.matches('[data-qss-table-size]')){const t=e.target.closest('[data-qss-table-controls]')?.nextElementSibling;if(t?.matches('table.qss-enhanced')){t.dataset.qssPage='1';qssUpdateTable(t)}}});
+document.addEventListener('click',e=>{const p=e.target.closest('[data-qss-page]');if(p){const t=p.closest('[data-qss-table-controls]')?.nextElementSibling;if(t?.matches('table.qss-enhanced')){t.dataset.qssPage=String(Math.max(1,Number(t.dataset.qssPage||1)+(p.dataset.qssPage==='next'?1:-1)));qssUpdateTable(t)}return}const h=e.target.closest('th[data-qss-sort-index]');if(h){const t=h.closest('table.qss-enhanced');if(!t)return;const i=h.dataset.qssSortIndex;t.dataset.qssSortDirection=t.dataset.qssSortIndex===i&&t.dataset.qssSortDirection==='asc'?'desc':'asc';t.dataset.qssSortIndex=i;t.dataset.qssPage='1';qssUpdateTable(t)}});
 function renderMyAnswerSubmissions(){
  const el=$("my-answer-submissions");if(!el)return;
  const rows=cache.answer_submissions||[];
