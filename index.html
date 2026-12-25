@@ -1027,6 +1027,19 @@ body.qss-route-admin #home #admin{display:block!important;visibility:visible!imp
 body.qss-route-feature #home #about-us.qss-active-feature,
 #home #about-us.qss-active-feature{display:block!important;visibility:visible!important;opacity:1!important;position:relative!important;width:min(100%,1100px)!important;max-width:100%!important;margin:12px auto 28px!important;}
 body.qss-route-feature #home #about-us.qss-active-feature *{visibility:visible!important;}
+
+/* FIX: route isolation must not hide ancestors of the selected feature. */
+body.qss-route-feature #home .qss-home-layout:not(.qss-active-feature):not(.qss-active-feature *){display:block!important;visibility:visible!important}
+body.qss-route-feature #home .qss-home-layout>.qss-home-sidebar:not(.qss-active-feature):not(.qss-active-feature *),
+body.qss-route-feature #home .qss-home-layout>.qss-home-main:not(.qss-active-feature):not(.qss-active-feature *),
+body.qss-route-feature #home .qss-home-layout>.qss-home-rightbar:not(.qss-active-feature):not(.qss-active-feature *){display:contents!important;visibility:visible!important}
+body.qss-route-feature #home #about-us.qss-active-feature{display:block!important;visibility:visible!important;opacity:1!important;position:relative!important;min-height:180px!important}
+body.qss-route-feature #home #about-us.qss-active-feature .panel-head,
+body.qss-route-feature #home #about-us.qss-active-feature p,
+body.qss-route-feature #home #about-us.qss-active-feature .qss-about-grid,
+body.qss-route-feature #home #about-us.qss-active-feature .qss-about-grid article,
+body.qss-route-feature #home #about-us.qss-active-feature .qss-about-grid article b,
+body.qss-route-feature #home #about-us.qss-active-feature .qss-about-grid article p{display:block!important;visibility:visible!important;opacity:1!important}
 </style>
 </head>
 <body>
