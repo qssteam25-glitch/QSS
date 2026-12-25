@@ -947,6 +947,15 @@ body.qss-route-feature #home .qss-home-layout .qss-home-sidebar>:not(.public-fea
 body.qss-route-feature #home .qss-home-layout .public-feature:not(.qss-active-feature){display:none!important}
 body.qss-route-feature #home .qss-home-layout .qss-active-feature{display:block!important;width:min(100%,1100px);margin:12px auto 28px}
 body.qss-route-feature #home .qss-home-layout .qss-active-feature .qss-home-chart{max-width:100%}
+/* Strict single-feature routing: only the selected public feature remains visible. */
+body.qss-route-feature #home .qss-slider,
+body.qss-route-feature #home .qss-home-layout>.qss-home-sidebar,
+body.qss-route-feature #home .qss-home-layout>.qss-home-main,
+body.qss-route-feature #home .qss-home-layout>.qss-home-rightbar{display:contents!important}
+body.qss-route-feature #home .qss-home-layout *:not(.qss-active-feature):not(.qss-active-feature *){display:none!important}
+body.qss-route-feature #home .qss-home-layout .qss-active-feature{display:block!important;visibility:visible!important;opacity:1!important;width:min(calc(100% - 28px),1100px)!important;max-width:1100px!important;margin:14px auto 28px!important;grid-column:1/-1!important}
+body.qss-route-feature #home .qss-home-layout .qss-active-feature *{visibility:visible}
+body.qss-route-feature #home .qss-home-layout{display:block!important;min-height:50vh}
 /* Right-side notice archive and curated links */
 .qss-home-layout{grid-template-columns:minmax(270px,320px) minmax(0,1fr) minmax(220px,270px);gap:18px}
 .qss-home-rightbar{display:grid;align-content:start;gap:13px;min-width:0}
