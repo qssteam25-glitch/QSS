@@ -1220,7 +1220,7 @@ function renderPastPaperList(){
 }
 function renderPastVolumes(){
  const el=$("past-volume-list");if(!el)return;
- el.innerHTML=qssPastVolumes.length?qssPastVolumes.filter(v=>v.is_published).map(v=>'<article class="paper-order-admin"><b>'+(v.volume_type==="question"?"প্রশ্নপত্র":"উত্তরপত্র")+' ভলিউম — '+esc(v.title)+'</b><p>সন: '+esc(v.exam_year)+' • শ্রেণি: '+esc(v.class_name)+'</p><p>এই ভলিউমে সংশ্লিষ্ট সন ও শ্রেণির অনুমোদিত ফাইলগুলো একত্রে তালিকাভুক্ত থাকবে।</p></article>').join(""):'<div class="empty">এখনো কোনো ভলিউম প্রকাশিত হয়নি।</div>';
+ el.innerHTML=qssPastVolumes.length?qssPastVolumes.filter(v=>v.is_published).map(v=>'<article class="paper-order-admin"><b>'+(v.volume_type==="question"?"প্রশ্নপত্র":"উত্তরপত্র")+' ভলিউম — '+esc(v.title)+'</b><p>সন: '+esc(v.exam_year)+' • শ্রেণি: '+esc(v.class_name)+' • মূল্য: ৳'+esc(v.price)+'</p>'+(Number(v.price)>0?'<div class="form-row"><div class="field"><select data-vol-method="'+v.volume_id+'"><option value="">পেমেন্ট মাধ্যম</option><option>bKash</option><option>Nagad</option><option>Rocket</option><option>Bank</option></select></div><div class="field"><input data-vol-trx="'+v.volume_id+'" placeholder="ট্রানজেকশন আইডি"></div></div><button class="btn btn-primary btn-small" data-volume-buy="'+v.volume_id+'">ভলিউম ক্রয়</button>':'<span class="badge">ফ্রি সংগ্রহ</span>')+'</article>').join(""):'<div class="empty">এখনো কোনো ভলিউম প্রকাশিত হয়নি।</div>';
 }
 async function loadPastPapers(){
  try{
@@ -1231,15 +1231,17 @@ async function loadPastPapers(){
 }
 async function loadAdminPastPapers(){
  if(!hasAdminPermission("past_papers"))return;
- const [papers,purchases,volumes]=await Promise.all([
+ const [papers,purchases,volumes,volumePurchases]=await Promise.all([
   api("qss_past_papers","GET","select=*&order=created_at.desc"),
   api("qss_paper_purchases","GET","select=*&order=created_at.desc"),
-  api("qss_paper_volumes","GET","select=*&order=exam_year.desc,class_name.asc")
+  api("qss_paper_volumes","GET","select=*&order=exam_year.desc,class_name.asc"),
+  api("qss_volume_purchases","GET","select=*&order=created_at.desc")
  ]);
  qssPastPapers=papers;qssPastVolumes=volumes;
  $("admin-past-paper-list").innerHTML=papers.length?papers.map(p=>'<article class="paper-order-admin"><b>'+esc(p.exam_year)+' • '+esc(p.class_name)+' • '+esc(p.subject_name)+'</b><p>মূল্য: ৳'+esc(p.price)+' • '+(p.is_published?'প্রকাশিত':'অপ্রকাশিত')+' • '+(p.price>0?'ওয়াটারমার্ক নেই':'QSS ওয়াটারমার্ক')+'</p><button class="btn btn-soft btn-small" data-past-publish="'+p.paper_id+'" data-state="'+(!p.is_published)+'">'+(p.is_published?'অপ্রকাশ করুন':'প্রকাশ করুন')+'</button> <button class="btn btn-danger btn-small" data-past-delete="'+p.paper_id+'">মুছুন</button></article>').join(""):'<div class="empty">কোনো প্রশ্নপত্র আপলোড হয়নি।</div>';
  $("admin-past-purchase-list").innerHTML=purchases.length?purchases.map(p=>'<article class="paper-order-admin"><b>'+esc(p.paper_id)+'</b><p>সদস্য: '+esc(p.user_id)+' • ৳'+esc(p.amount)+' • '+esc(p.payment_method)+' • '+esc(p.transaction_id)+' • '+esc(p.status)+'</p>'+(p.status==="pending"?'<button class="btn btn-primary btn-small" data-purchase-status="'+p.purchase_id+'" data-state="approved">অনুমোদন</button> <button class="btn btn-danger btn-small" data-purchase-status="'+p.purchase_id+'" data-state="rejected">বাতিল</button>':'')+'</article>').join(""):'<div class="empty">কোনো ক্রয় অনুরোধ নেই।</div>';
  $("admin-past-volume-list").innerHTML=volumes.length?volumes.map(v=>'<article class="paper-order-admin"><b>'+esc(v.title)+'</b><p>'+esc(v.volume_type)+' • '+esc(v.exam_year)+' • '+esc(v.class_name)+' • ৳'+esc(v.price)+' • '+(v.is_published?'প্রকাশিত':'অপ্রকাশিত')+'</p><button class="btn btn-soft btn-small" data-volume-publish="'+v.volume_id+'" data-state="'+(!v.is_published)+'">'+(v.is_published?'অপ্রকাশ করুন':'প্রকাশ করুন')+'</button></article>').join(""):'<div class="empty">ভলিউম তৈরি হয়নি।</div>';
+ $("admin-past-volume-list").insertAdjacentHTML("beforeend",'<h4>ভলিউম ক্রয় অনুরোধ</h4>'+(volumePurchases.length?volumePurchases.map(p=>'<article class="paper-order-admin"><p>সদস্য: '+esc(p.user_id)+' • ভলিউম: '+esc(p.volume_id)+' • ৳'+esc(p.amount)+' • '+esc(p.payment_method)+' • '+esc(p.transaction_id)+' • '+esc(p.status)+'</p>'+(p.status==="pending"?'<button class="btn btn-primary btn-small" data-volume-purchase-status="'+p.purchase_id+'" data-state="approved">অনুমোদন</button> <button class="btn btn-danger btn-small" data-volume-purchase-status="'+p.purchase_id+'" data-state="rejected">বাতিল</button>':'')+'</article>').join(""):'<div class="empty">কোনো ভলিউম ক্রয় অনুরোধ নেই।</div>'));
  const b=$("past-admin-board");if(b&&b.options.length===1){const boards=await api("paper_boards","GET","select=board_name&is_active=eq.true&order=sort_order.asc");b.innerHTML='<option value="">বোর্ড নির্বাচন করুন</option>'+boards.map(x=>'<option>'+esc(x.board_name)+'</option>').join("")}
 }
 document.addEventListener("change",e=>{if(["past-year","past-class","past-subject"].includes(e.target.id))renderPastPaperList()});
@@ -1250,6 +1252,8 @@ document.addEventListener("click",async e=>{
  const del=e.target.closest("[data-past-delete]");if(del&&confirm("প্রশ্নপত্রটি মুছে ফেলবেন?")){await api("qss_past_papers","DELETE","paper_id=eq."+del.dataset.pastDelete);await loadAdminPastPapers()}
  const ps=e.target.closest("[data-purchase-status]");if(ps){await api("qss_paper_purchases","PATCH","purchase_id=eq."+ps.dataset.purchaseStatus,{status:ps.dataset.state});await loadAdminPastPapers()}
  const vp=e.target.closest("[data-volume-publish]");if(vp){await api("qss_paper_volumes","PATCH","volume_id=eq."+vp.dataset.volumePublish,{is_published:vp.dataset.state==="true"});await loadAdminPastPapers();await loadPastPapers()}
+ const vb=e.target.closest("[data-volume-buy]");if(vb){const id=vb.dataset.volumeBuy,method=document.querySelector('[data-vol-method="'+id+'"]')?.value,trx=document.querySelector('[data-vol-trx="'+id+'"]')?.value;if(!method||!trx){alert("পেমেন্ট মাধ্যম ও ট্রানজেকশন আইডি দিন");return}try{await qssPastPaperAction({action:"volume-purchase-request",volume_id:id,payment_method:method,transaction_id:trx});alert("ভলিউম ক্রয় অনুরোধ জমা হয়েছে। অনুমোদনের পর সদস্য অ্যাকাউন্টে যুক্ত হবে।")}catch(err){alert(err.message)}}
+ const vps=e.target.closest("[data-volume-purchase-status]");if(vps){await api("qss_volume_purchases","PATCH","purchase_id=eq."+vps.dataset.volumePurchaseStatus,{status:vps.dataset.state});await loadAdminPastPapers()}
 });
 $("past-paper-upload-form")?.addEventListener("submit",async e=>{
  e.preventDefault();const status=$("past-admin-upload-status"),file=$("past-admin-file").files[0];if(!file)return;
