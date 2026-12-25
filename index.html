@@ -675,12 +675,12 @@ body :where(th,td){vertical-align:top}
 /* QSS public route views: keep auth/admin screens free from homepage content */
 body.qss-route-auth:not(.is-member):not(.is-admin) .home-hero,
 body.qss-route-auth:not(.is-member):not(.is-admin) .home-feature-grid,
-body.qss-route-auth:not(.is-member):not(.is-admin) .home-trust-strip,
-body.qss-route-auth:not(.is-member):not(.is-admin) footer{display:none!important}
+body.qss-route-auth:not(.is-member):not(.is-admin) .home-trust-strip{display:grid!important}
+body.qss-route-auth:not(.is-member):not(.is-admin) footer{display:block!important}
 body.qss-route-auth:not(.is-member):not(.is-admin) #member-auth.auth-open{display:block!important}
 body.qss-route-admin:not(.is-member):not(.is-admin) .home-feature-grid,
-body.qss-route-admin:not(.is-member):not(.is-admin) .home-trust-strip,
-body.qss-route-admin:not(.is-member):not(.is-admin) footer{display:none!important}
+body.qss-route-admin:not(.is-member):not(.is-admin) .home-trust-strip{display:grid!important}
+body.qss-route-admin:not(.is-member):not(.is-admin) footer{display:block!important}
 body.qss-route-admin:not(.is-member):not(.is-admin) .home-hero{display:block!important}
 body.qss-route-admin:not(.is-member):not(.is-admin) .home-hero .hero-copy{display:block!important;min-height:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
 body.qss-route-admin:not(.is-member):not(.is-admin) .home-hero .hero-copy>*:not(#admin){display:none!important}
@@ -691,6 +691,16 @@ body.qss-route-admin:not(.is-member):not(.is-admin) #member-auth{display:none!im
  body.qss-route-auth:not(.is-member):not(.is-admin) #member-auth.auth-open{margin:12px auto!important}
  body.qss-route-admin:not(.is-member):not(.is-admin) #admin{width:calc(100% - 24px)!important;margin:14px auto!important}
 }
+
+
+/* Keep the shared contact and trust information in the footer on every public route */
+body.qss-route-auth:not(.is-member):not(.is-admin) .home-trust-strip,
+body.qss-route-admin:not(.is-member):not(.is-admin) .home-trust-strip{display:grid!important}
+body.qss-route-auth:not(.is-member):not(.is-admin) footer,
+body.qss-route-admin:not(.is-member):not(.is-admin) footer{display:block!important}
+.home-trust-strip{margin-top:24px}
+.home-trust-strip>div{min-width:0}
+@media(max-width:760px){.home-trust-strip{grid-template-columns:1fr!important;gap:10px!important;margin:16px 12px!important}.home-trust-strip>div{padding:12px!important}}
 
 </style>
 </head>
