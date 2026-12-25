@@ -663,6 +663,14 @@ body:not(.is-admin):not(.is-member) .home-head-nav .head-link+.head-link:before{
  body:not(.is-admin):not(.is-member) .home-head-nav .head-link+.head-link:before{margin:0 5px 0 0}
 }
 
+
+/* QSS typography standard: compact single line-height and justified Bengali text */
+body,body *{line-height:1!important}
+body :where(p,h1,h2,h3,h4,h5,h6,div,span,small,strong,em,label,li,td,th,blockquote,a,figcaption,legend,summary){text-align:justify!important}
+body :where(button,[role="button"],.btn,.head-link,.nav-inner a){text-align:center!important}
+body :where(input,select,textarea){text-align:start!important}
+body :where(th,td){vertical-align:top}
+
 </style>
 </head>
 <body>
