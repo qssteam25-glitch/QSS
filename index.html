@@ -97,6 +97,12 @@ body.is-admin .member-feature,body.is-admin .member-auth,body.is-admin .member-n
 /* Stable site header and fixed-in-view dashboard navigation */
 header{position:sticky!important;top:0!important;z-index:1200!important}
 nav{position:sticky!important;top:var(--qss-header-height,78px)!important;z-index:1100!important}
+.qss-notice-ticker{position:sticky!important;top:calc(var(--qss-header-height,78px) + var(--qss-nav-height,52px))!important;z-index:1050!important;box-shadow:0 3px 10px #142b3518}
+.qss-home-chart{min-height:230px!important;align-items:stretch!important;padding-top:16px!important}
+.qss-chart-bar{height:100%;justify-content:flex-end!important;min-width:0!important}
+.qss-chart-bar i{flex:0 0 auto;height:var(--bar-height,12%)!important;min-height:12px!important;transition:height .35s ease}
+.qss-chart-bar span{max-width:100%;line-height:1.25;overflow-wrap:anywhere}
+@media(max-width:700px){.qss-home-chart{gap:5px!important;padding-left:2px!important;padding-right:2px!important}.qss-chart-bar span{font-size:9px}.qss-chart-bar b{font-size:10px}}
 body.is-admin>.topbar{display:none!important}body.is-admin>header{display:block!important;position:sticky!important;top:0!important;z-index:1200!important}body.is-admin>nav,body.is-admin>footer{display:none!important}
 body.is-admin>header .head-inner{padding-top:0;padding-bottom:0}body.is-admin>header{padding-top:12px!important;padding-bottom:12px!important;min-height:78px}body.is-admin>header .brand .logo{width:44px;height:44px;border-radius:13px}body.is-admin>header .brand h1{font-size:22px}body.is-admin>header .brand p{font-size:11px}
 
@@ -951,6 +957,9 @@ body:not(.is-admin):not(.is-member)>nav.qss-main-nav .nav-inner>a.member-nav{dis
 <header><div class="head-inner"><div class="brand"><div class="logo" aria-label="QSS logo"><svg viewBox="0 0 100 100" role="img" aria-label="QSS"><defs><radialGradient id="qssg"><stop offset="0" stop-color="#fff"/><stop offset=".72" stop-color="#dff4ff"/><stop offset="1" stop-color="#8c83e8"/></radialGradient><linearGradient id="qssr" x2="0" y2="1"><stop stop-color="#42e4b2"/><stop offset="1" stop-color="#087bb8"/></linearGradient></defs><circle cx="50" cy="50" r="47" fill="url(#qssr)"/><circle cx="50" cy="47" r="39" fill="url(#qssg)" stroke="#a7ec18" stroke-width="2"/><text x="50" y="57" text-anchor="middle" font-family="Arial,sans-serif" font-size="32" font-weight="900" fill="#0875c9" stroke="#a7ec18" stroke-width="1.2" paint-order="stroke">QSS</text><text x="50" y="70" text-anchor="middle" font-size="6.5" font-weight="700" fill="#1687a9">Questions</text><text x="50" y="78" text-anchor="middle" font-size="6.5" font-weight="700" fill="#16a36b">solve Site</text></svg></div><div class="brand-copy"><h1>প্রশ্নপত্র সমাধান সাইট</h1><div class="brand-english"><span>QUESTION</span><span><i>SOLVE</i> SITE</span></div><p class="brand-tagline">আমাদের সবটুকু দিয়ে সর্বোচ্চ মান সম্পন্ন উত্তরপত্র তৈরি করতে চেষ্টা করি।</p></div></div></div></header>
 <nav class="qss-main-nav" aria-label="প্রধান মেনু"><div class="nav-inner"><a class="active" href="#home">⌂ <span>হোম</span></a><i class="nav-separator">│</i><a href="#member-register">✍ <span>সদস্য নিবন্ধন</span></a><i class="nav-separator">│</i><a href="#member-login">↪ <span>সদস্য লগইন</span></a><i class="nav-separator">│</i><a href="#admin">🔐 <span>এডমিন লগইন</span></a><span class="nav-spacer"></span><button class="theme-pill" id="theme-toggle" aria-label="থিম পরিবর্তন">☀️ <span>🌙</span></button><button class="btn btn-light qss-install-btn" id="pwa-install" type="button" hidden>⬇ অ্যাপ ইনস্টল</button></div></nav>
 <div class="qss-notice-ticker" aria-label="চলমান নোটিশ"><strong>📢 নোটিশ</strong><div class="ticker-window"><div id="qss-ticker-track">QSS-এর সকল শিক্ষামূলক আপডেট ও ঘোষণা এখানে প্রকাশিত হবে।</div></div></div>
+<script>
+(()=>{const sync=()=>{const h=document.querySelector("body>header"),n=document.querySelector("body>nav");if(h)document.documentElement.style.setProperty("--qss-header-height",h.getBoundingClientRect().height+"px");if(n)document.documentElement.style.setProperty("--qss-nav-height",n.getBoundingClientRect().height+"px")};sync();if("ResizeObserver" in window){const ro=new ResizeObserver(sync);const h=document.querySelector("body>header"),n=document.querySelector("body>nav");if(h)ro.observe(h);if(n)ro.observe(n)}window.addEventListener("resize",sync,{passive:true});})();
+</script>
 <button type="button" class="qss-sidebar-toggle" data-sidebar-toggle aria-expanded="false">☰ মেনু ও নোটিশ</button>
 <main>
 <section class="panel member-auth" id="member-auth">
@@ -1139,9 +1148,9 @@ function renderHomepageContent(){
  if(linkBox){const valid=links.filter(x=>/^https?:\/\//i.test(x.link_url||""));linkBox.innerHTML=valid.length?valid.map(x=>'<a class="qss-important-link" href="'+esc(x.link_url)+'" target="_blank" rel="noopener noreferrer"><b>↗ '+esc(x.title)+'</b>'+(x.body?'<small>'+esc(x.body)+'</small>':'')+'</a>').join(""):'<p class="sub">এখনো কোনো গুরুত্বপূর্ণ লিংক যোগ করা হয়নি।</p>';}
  const totals=cache.qss_homepage_stats||{};
  const fallback=[{title:"মোট সদস্য",value:Number(totals.members)||0},{title:"জমা প্রশ্ন",value:Number(totals.questions)||0},{title:"জমা উত্তরপত্র",value:Number(totals.answers)||0},{title:"প্রকাশিত প্রশ্নোত্তর",value:Number(totals.published_questions)||0},{title:"সক্রিয় বই",value:Number(totals.books)||0},{title:"ডিজিটাল কিতাব",value:Number(totals.library)||0},{title:"প্রশ্নপত্র অর্ডার",value:Number(totals.paper_orders)||0}];
- const data=stats.length?stats.map(x=>({title:x.title,value:Number(x.metric_value)||0})):fallback;
+ const customStats=stats.filter(x=>x.title&&x.metric_value!==null&&x.metric_value!==undefined&&x.metric_value!=="");const data=customStats.length?customStats.map(x=>({title:x.title,value:Math.max(0,Number(x.metric_value)||0)})):fallback;
  const statBox=$("qss-home-stats");if(statBox)statBox.innerHTML=data.map(x=>'<div class="qss-stat-tile"><strong>'+Number(x.value).toLocaleString("bn-BD")+'</strong><span>'+esc(x.title)+'</span></div>').join("");
- const chart=$("qss-home-chart");if(chart){const max=Math.max(1,...data.map(x=>x.value));chart.innerHTML=data.map(x=>'<div class="qss-chart-bar"><b>'+Number(x.value).toLocaleString("bn-BD")+'</b><i style="height:'+Math.max(5,Math.round(x.value/max*100))+'%"></i><span>'+esc(x.title)+'</span></div>').join("")}
+ const chart=$("qss-home-chart");if(chart){const max=Math.max(1,...data.map(x=>x.value));chart.innerHTML=data.map(x=>{const h=x.value>0?Math.max(14,Math.round(x.value/max*100)):10;return '<div class="qss-chart-bar"><b>'+Number(x.value).toLocaleString("bn-BD")+'</b><i style="--bar-height:'+h+'%"></i><span>'+esc(x.title)+'</span></div>'}).join("")}
 }
 function renderAdminHomepageContent(){
  const box=$("qss-admin-home-content");if(!box)return;const rows=cache.qss_homepage_content||[];
