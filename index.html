@@ -1023,6 +1023,10 @@ body.qss-route-admin main> :not(#home){display:none!important}
 body.qss-route-admin #home{display:block!important}
 body.qss-route-admin #home>*:not(#admin){display:none!important}
 body.qss-route-admin #home #admin{display:block!important;visibility:visible!important}
+/* ABOUT TAB VISIBILITY FIX: override the legacy hidden-by-default rule only on its active route. */
+body.qss-route-feature #home #about-us.qss-active-feature,
+#home #about-us.qss-active-feature{display:block!important;visibility:visible!important;opacity:1!important;position:relative!important;width:min(100%,1100px)!important;max-width:100%!important;margin:12px auto 28px!important;}
+body.qss-route-feature #home #about-us.qss-active-feature *{visibility:visible!important;}
 </style>
 </head>
 <body>
