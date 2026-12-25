@@ -1456,9 +1456,11 @@ document.querySelectorAll("[data-volume-create]").forEach(form=>form.addEventLis
   if(type==="question"){records=await api("qss_past_papers","GET","select=paper_id,exam_year,class_name,board_name,madrasa_gender,is_published&exam_year=eq."+encodeURIComponent(year)+"&class_name=eq."+encodeURIComponent(klass)+"&board_name=eq."+encodeURIComponent(board)+"&order=subject_name.asc");records=records.filter(x=>!gender||x.madrasa_gender===gender);}
   else{records=(cache.answer_submissions||[]).filter(x=>x.status==="approved"&&x.exam_year===year&&x.class_name===klass&&x.board_name===board&&(!gender||x.madrasa_gender===gender));}
   if(!records.length)throw Error(type==="question"?"এই সন ও জামাতের কোনো প্রশ্নপত্র পাওয়া যায়নি।":"এই সন ও জামাতের কোনো অনুমোদিত PDF উত্তরপত্র পাওয়া যায়নি।");
-  await api("qss_paper_volumes","POST","",{volume_type:type,exam_year:year,class_name:klass,board_name:board,madrasa_gender:gender,title:year+" • "+klass+" "+(type==="question"?"প্রশ্নপত্র":"উত্তরপত্র")+" ভলিউম",price,is_published:false});
   const lookup="volume_type=eq."+type+"&exam_year=eq."+encodeURIComponent(year)+"&class_name=eq."+encodeURIComponent(klass)+"&board_name=eq."+encodeURIComponent(board)+"&"+(gender?"madrasa_gender=eq."+encodeURIComponent(gender):"madrasa_gender=is.null");
-  const created=(await api("qss_paper_volumes","GET","select=volume_id&"+lookup+"&limit=1"))[0];if(!created)throw Error("ভলিউম তৈরি হয়েছে, কিন্তু শনাক্ত করা যায়নি।");
+  let created=(await api("qss_paper_volumes","GET","select=volume_id&"+lookup+"&limit=1"))[0];
+  if(!created){try{await api("qss_paper_volumes","POST","",{volume_type:type,exam_year:year,class_name:klass,board_name:board,madrasa_gender:gender,title:year+" • "+klass+" "+(type==="question"?"প্রশ্নপত্র":"উত্তরপত্র")+" ভলিউম",price,is_published:false});}catch(err){if(!String(err.message).includes("duplicate")&&!String(err.message).includes("409"))throw err;}created=(await api("qss_paper_volumes","GET","select=volume_id&"+lookup+"&limit=1"))[0];}
+  if(!created)throw Error("ভলিউম তৈরি হয়েছে, কিন্তু শনাক্ত করা যায়নি।");
+  await api("qss_paper_volumes","PATCH","volume_id=eq."+created.volume_id,{price});
   const table=type==="question"?"qss_paper_volume_items":"qss_answer_volume_items",key=type==="question"?"paper_id":"submission_id";
   for(const r of records){try{await api(table,"POST","",{volume_id:created.volume_id,[key]:type==="question"?r.paper_id:r.submission_id});}catch(err){if(!String(err.message).includes("duplicate")&&!String(err.message).includes("409"))throw err;}}
   alert((type==="question"?"প্রশ্নপত্র":"উত্তরপত্র")+" ভলিউম তৈরি হয়েছে। "+records.length+"টি কিতাব যুক্ত হয়েছে। ভলিউমটি এখন অপ্রকাশিত; তালিকা থেকে প্রকাশ করতে পারবেন।");
