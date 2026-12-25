@@ -943,6 +943,8 @@ body:not(.is-admin):not(.is-member)>nav.qss-main-nav .nav-inner>a.member-nav{dis
 /* Public feature focus: show only the selected content panel. */
 body.qss-route-feature #home .qss-slider,body.qss-route-feature #home .qss-welcome-panel{display:none!important}
 body.qss-route-feature #home .qss-home-layout{display:block!important}
+body.qss-route-feature #home .qss-home-layout>:not(.qss-active-feature){display:none!important}
+body.qss-route-feature #home .qss-home-layout>.qss-active-feature{display:block!important;width:min(100%,1100px);margin:12px auto 28px}
 body.qss-route-feature #home .qss-home-layout>.qss-home-sidebar,body.qss-route-feature #home .qss-home-layout>.qss-home-main,body.qss-route-feature #home .qss-home-layout>.qss-home-rightbar{display:contents!important}
 body.qss-route-feature #home .qss-home-layout .qss-home-sidebar>:not(.public-feature),body.qss-route-feature #home .qss-home-layout .qss-home-main>:not(.public-feature),body.qss-route-feature #home .qss-home-layout .qss-home-rightbar>:not(.public-feature){display:none!important}
 body.qss-route-feature #home .qss-home-layout .public-feature:not(.qss-active-feature){display:none!important}
