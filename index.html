@@ -671,6 +671,27 @@ body :where(button,[role="button"],.btn,.head-link,.nav-inner a){text-align:cent
 body :where(input,select,textarea){text-align:start!important}
 body :where(th,td){vertical-align:top}
 
+
+/* QSS public route views: keep auth/admin screens free from homepage content */
+body.qss-route-auth:not(.is-member):not(.is-admin) .home-hero,
+body.qss-route-auth:not(.is-member):not(.is-admin) .home-feature-grid,
+body.qss-route-auth:not(.is-member):not(.is-admin) .home-trust-strip,
+body.qss-route-auth:not(.is-member):not(.is-admin) footer{display:none!important}
+body.qss-route-auth:not(.is-member):not(.is-admin) #member-auth.auth-open{display:block!important}
+body.qss-route-admin:not(.is-member):not(.is-admin) .home-feature-grid,
+body.qss-route-admin:not(.is-member):not(.is-admin) .home-trust-strip,
+body.qss-route-admin:not(.is-member):not(.is-admin) footer{display:none!important}
+body.qss-route-admin:not(.is-member):not(.is-admin) .home-hero{display:block!important}
+body.qss-route-admin:not(.is-member):not(.is-admin) .home-hero .hero-copy{display:block!important;min-height:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+body.qss-route-admin:not(.is-member):not(.is-admin) .home-hero .hero-copy>*:not(#admin){display:none!important}
+body.qss-route-admin:not(.is-member):not(.is-admin) #admin{display:block!important;width:min(100% - 24px,480px)!important;max-width:480px!important;margin:20px auto!important}
+body.qss-route-admin:not(.is-member):not(.is-admin) #admin.hidden{display:block!important}
+body.qss-route-admin:not(.is-member):not(.is-admin) #member-auth{display:none!important}
+@media(max-width:760px){
+ body.qss-route-auth:not(.is-member):not(.is-admin) #member-auth.auth-open{margin:12px auto!important}
+ body.qss-route-admin:not(.is-member):not(.is-admin) #admin{width:calc(100% - 24px)!important;margin:14px auto!important}
+}
+
 </style>
 </head>
 <body>
@@ -1129,4 +1150,23 @@ document.addEventListener("DOMContentLoaded",()=>{const b=document.getElementByI
  document.addEventListener("DOMContentLoaded",controls);window.addEventListener("focus",()=>{if(memberSession?.user?.id)poll();});setInterval(tick,18000);setTimeout(tick,1800);
 })();
 </script>
+
+<script>
+/* Treat member registration, member login and admin login as focused page views. */
+(()=>{
+ const sync=()=>{
+  const body=document.body,hash=location.hash;
+  body.classList.remove("qss-route-auth","qss-route-admin");
+  if(body.classList.contains("is-member")||body.classList.contains("is-admin"))return;
+  if(hash==="#member-register"||hash==="#member-login"||hash==="#member-auth")body.classList.add("qss-route-auth");
+  else if(hash==="#admin")body.classList.add("qss-route-admin");
+ };
+ window.addEventListener("hashchange",sync);
+ window.addEventListener("pageshow",sync);
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",sync,{once:true});else sync();
+ const observer=new MutationObserver(sync);
+ observer.observe(document.body,{attributes:true,attributeFilter:["class"]});
+})();
+</script>
+
 </body></html>
