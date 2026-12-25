@@ -1164,8 +1164,6 @@ document.addEventListener("DOMContentLoaded",()=>{const b=document.getElementByI
  window.addEventListener("hashchange",sync);
  window.addEventListener("pageshow",sync);
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",sync,{once:true});else sync();
- const observer=new MutationObserver(sync);
- observer.observe(document.body,{attributes:true,attributeFilter:["class"]});
 })();
 </script>
 
