@@ -963,6 +963,10 @@ body.qss-route-feature #home .qss-home-layout .qss-active-feature .qss-home-char
 @media(max-width:1100px){.qss-home-layout{grid-template-columns:minmax(250px,300px) minmax(0,1fr)}.qss-home-rightbar{grid-column:1/-1;grid-template-columns:1fr 1fr}.qss-notice-archive-card #qss-notice-archive{max-height:150px}}
 @media(max-width:700px){.qss-home-layout{grid-template-columns:1fr}.qss-home-rightbar{grid-column:auto;grid-template-columns:1fr}.qss-home-main{grid-row:1}.qss-home-sidebar{grid-row:2}.qss-home-rightbar{grid-row:3}}
 
+
+/* QSS About tab visibility: keep the section hidden on the home dashboard. */
+#home #about-us{display:none!important}
+body.qss-route-feature #home #about-us.qss-active-feature{display:block!important;width:min(100%,1100px);margin:12px auto 28px}
 </style>
 </head>
 <body>
