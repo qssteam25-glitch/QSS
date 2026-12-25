@@ -905,6 +905,7 @@ body:not(.is-admin):not(.is-member)>nav.qss-main-nav .nav-inner>a.member-nav{dis
 @media(max-width:700px){.qss-sidebar-toggle{display:block;margin:10px 12px 0;border:0;border-radius:9px;background:#0b5c80;color:#fff;padding:9px 13px}.qss-home-layout{grid-template-columns:1fr}.qss-home-sidebar{display:none}.qss-home-sidebar.open{display:grid}.qss-slider{min-height:260px;padding:22px 20px 62px}.qss-slide-copy p{font-size:13px}.qss-home-shell{width:calc(100% - 20px);margin:14px auto 22px}.qss-notice-ticker{min-height:38px;gap:8px;padding:6px 10px}.qss-notice-ticker>strong{font-size:11px}.qss-home-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){#qss-ticker-track{animation:none;white-space:normal}}
 
+.qss-slide-copy{position:relative;z-index:1}.qss-slide-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.22;z-index:-1;border-radius:14px}.qss-slider-controls{z-index:2}
 </style>
 </head>
 <body>
@@ -1081,7 +1082,7 @@ function renderHomepageContent(){
   const slide=slides.length?slides[qssSlideIndex%slides.length]:null;
   const title=slide?.title||"জ্ঞান অর্জন হোক সহজ, সুন্দর ও সবার জন্য";
   const body=slide?.body||"প্রয়োজনীয় বই, শিক্ষাসামগ্রী এবং প্রশ্নের নির্ভরযোগ্য সমাধান—একটি সহজ প্ল্যাটফর্মে।";
-  const image=slide?.media_url&&/^https?:\\/\\//i.test(slide.media_url)?'<img class="qss-slide-bg" src="'+esc(slide.media_url)+'" alt="">':"";
+  const image=slide?.media_url&&(slide.media_url.startsWith("https://")||slide.media_url.startsWith("http://"))?'<img class="qss-slide-bg" src="'+esc(slide.media_url)+'" alt="">':"";
   const copy=slider.querySelector(".qss-slide-copy");
   if(copy)copy.innerHTML=image+'<span class="eyebrow">WELCOME TO QSS</span><h2>'+esc(title)+'</h2><p>'+esc(body)+'</p><div class="hero-cta"><a class="btn btn-primary" href="#resources">📚 বই ও রিসোর্স দেখুন</a><a class="btn btn-green" href="#ask">💬 প্রশ্ন জমা দিন</a></div>';
   const dots=$("qss-slide-dots");if(dots)dots.innerHTML=slides.map((x,i)=>'<button type="button" class="'+(i===qssSlideIndex?"active":"")+'" data-slide-index="'+i+'" aria-label="স্লাইড '+(i+1)+'"></button>').join("");
