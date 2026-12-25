@@ -1162,18 +1162,39 @@ document.addEventListener("DOMContentLoaded",()=>{const b=document.getElementByI
 </script>
 
 <script>
-/* Treat member registration, member login and admin login as focused page views. */
-(()=>{
- const sync=()=>{
-  const body=document.body,hash=location.hash;
-  body.classList.remove("qss-route-auth","qss-route-admin");
-  if(body.classList.contains("is-member")||body.classList.contains("is-admin"))return;
-  if(hash==="#member-register"||hash==="#member-login"||hash==="#member-auth")body.classList.add("qss-route-auth");
-  else if(hash==="#admin")body.classList.add("qss-route-admin");
+/* QSS route visibility recovery: keep public pages and auth forms visible even if the main app script is delayed. */
+(()=> {
+ const apply=()=>{
+  const b=document.body,hash=location.hash;
+  const auth=document.getElementById("member-auth");
+  const admin=document.getElementById("admin");
+  b.classList.remove("qss-route-auth","qss-route-admin");
+  if(b.classList.contains("is-member")||b.classList.contains("is-admin"))return;
+  if(hash==="#member-register"||hash==="#member-login"||hash==="#member-auth"){
+   b.classList.add("qss-route-auth");
+   if(auth){
+    auth.classList.add("auth-open");
+    auth.classList.toggle("auth-register",hash==="#member-register");
+    auth.classList.toggle("auth-login",hash!=="#member-register");
+   }
+   if(admin)admin.classList.add("hidden");
+  }else if(hash==="#admin"){
+   b.classList.add("qss-route-admin");
+   if(admin){admin.classList.remove("hidden");admin.style.setProperty("display","block","important");}
+   if(auth)auth.classList.remove("auth-open","auth-register","auth-login");
+  }else{
+   if(auth)auth.classList.remove("auth-open","auth-register","auth-login");
+   if(admin){admin.classList.add("hidden");admin.style.removeProperty("display");}
+   const home=document.getElementById("home");
+   if(home)home.style.setProperty("display","grid","important");
+   const features=document.querySelector(".home-feature-grid");
+   if(features)features.style.setProperty("display","grid","important");
+  }
  };
- window.addEventListener("hashchange",sync);
- window.addEventListener("pageshow",sync);
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",sync,{once:true});else sync();
+ window.addEventListener("hashchange",apply);
+ window.addEventListener("pageshow",apply);
+ document.addEventListener("DOMContentLoaded",apply,{once:true});
+ if(document.readyState!=="loading")apply();
 })();
 </script>
 
