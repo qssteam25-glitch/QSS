@@ -978,6 +978,25 @@ body.qss-route-admin:not(.is-member):not(.is-admin) footer,
 body.qss-route-admin:not(.is-member):not(.is-admin) #member-auth{display:none!important}
 body.qss-route-admin:not(.is-member):not(.is-admin) #admin{display:block!important;width:min(calc(100% - 24px),480px)!important;max-width:480px!important;margin:20px auto!important}
 body.qss-route-admin:not(.is-member):not(.is-admin) #admin #admin-area{display:none!important}
+
+/* Strict standalone page views: auth, admin login and each public feature are isolated. */
+body.qss-route-auth main> :not(#member-auth){display:none!important}
+body.qss-route-auth #member-auth{display:block!important}
+body.qss-route-auth #home{display:none!important}
+body.qss-route-admin main> :not(#home){display:none!important}
+body.qss-route-admin #home{display:block!important}
+body.qss-route-admin #home>*:not(#admin){display:none!important}
+body.qss-route-admin #home #admin{display:block!important;visibility:visible!important}
+body.qss-route-admin #home #admin>*{visibility:visible}
+body.qss-route-feature #home>*:not(.qss-home-layout){display:none!important}
+body.qss-route-feature #home .qss-home-layout{display:block!important}
+body.qss-route-feature #home .qss-home-layout *:not(.qss-active-feature):not(.qss-active-feature *){display:none!important}
+body.qss-route-feature #home .qss-home-layout .qss-active-feature{display:block!important;visibility:visible!important}
+body.qss-route-feature #home .qss-home-layout .qss-active-feature *{display:revert!important;visibility:visible!important}
+body.qss-route-feature #home .qss-home-layout>.qss-home-sidebar,
+body.qss-route-feature #home .qss-home-layout>.qss-home-main,
+body.qss-route-feature #home .qss-home-layout>.qss-home-rightbar{display:contents!important}
+
 /* QSS About tab visibility: keep the section hidden on the home dashboard. */
 #home #about-us{display:none!important}
 body.qss-route-feature #home #about-us.qss-active-feature{display:block!important;width:min(100%,1100px);margin:12px auto 28px}
