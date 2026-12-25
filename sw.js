@@ -1,8 +1,12 @@
-const CACHE_NAME="qss-shell-v2";
+const CACHE_NAME="qss-shell-v3";
 const APP_SHELL=["/","/index.html","/favicon.svg","/manifest.webmanifest","/offline.html"];
 const API_PREFIXES=["/rest/","/auth/","/functions/","/storage/"];
 self.addEventListener("install",event=>{
- event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(APP_SHELL)).then(()=>self.skipWaiting()));
+ event.waitUntil((async()=>{
+  const cache=await caches.open(CACHE_NAME);
+  await Promise.all(APP_SHELL.map(async path=>{try{const response=await fetch(path,{cache:"reload"});if(response.ok)await cache.put(path,response);}catch(e){}}));
+  await self.skipWaiting();
+ })());
 });
 self.addEventListener("activate",event=>{
  event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith("qss-shell-")&&key!==CACHE_NAME).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));
@@ -13,20 +17,23 @@ self.addEventListener("fetch",event=>{
  const url=new URL(request.url);
  if(url.origin!==self.location.origin||API_PREFIXES.some(prefix=>url.pathname.startsWith(prefix)))return;
  if(request.mode==="navigate"){
-  event.respondWith(fetch(request).then(response=>{
-   if(response.ok){const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put("/index.html",copy));}
-   return response;
-  }).catch(async()=>{
-   const cached=await caches.match("/index.html");
-   return cached||await caches.match("/offline.html");
-  }));
+  event.respondWith((async()=>{
+   try{
+    const response=await fetch(request,{cache:"no-store"});
+    if(response.ok){const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put("/index.html",copy));}
+    return response;
+   }catch(e){return await caches.match("/index.html")||await caches.match("/offline.html")||Response.error();}
+  })());
   return;
  }
  if(["style","script","image","font"].includes(request.destination)||url.pathname==="/manifest.webmanifest"){
-  event.respondWith(caches.match(request).then(cached=>cached||fetch(request).then(response=>{
-   if(response.ok){const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put(request,copy));}
-   return response;
-  })));
+  event.respondWith((async()=>{
+   try{
+    const response=await fetch(request,{cache:"no-cache"});
+    if(response.ok){const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put(request,copy));}
+    return response;
+   }catch(e){return await caches.match(request)||Response.error();}
+  })());
  }
 });
 self.addEventListener("push",event=>{
