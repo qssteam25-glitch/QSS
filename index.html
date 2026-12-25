@@ -726,6 +726,17 @@ body:not(.is-admin):not(.is-member) header .brand-copy .brand-tagline{margin:5px
  body:not(.is-admin):not(.is-member) header .brand-copy .brand-english{font-size:clamp(16px,4.1vw,22px)!important;line-height:1!important}
 }
 
+/* QSS typography/footer correction: natural text alignment and a single contact item */
+body:not(.is-admin):not(.is-member) header .brand-copy h1,
+body:not(.is-admin):not(.is-member) header .brand-copy .brand-english{
+  text-align:left!important;
+  text-align-last:auto!important;
+}
+.home-trust-strip{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.home-trust-strip>.trust-contact{grid-template-columns:38px minmax(0,1fr);grid-template-rows:auto auto auto}
+.home-trust-strip>.trust-contact span{grid-row:1/4}
+.home-trust-strip>.trust-contact small+small{margin-top:3px}
+@media(max-width:760px){.home-trust-strip{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 </style>
 </head>
 <body>
@@ -825,7 +836,7 @@ body:not(.is-admin):not(.is-member) header .brand-copy .brand-tagline{margin:5px
 </section>
 </div>
 </main>
-<section class="home-trust-strip" aria-label="QSS সেবার বৈশিষ্ট্য"><div><span>☎️</span><b>যোগাযোগ</b><small>যোগাযোগের তথ্য শীঘ্রই যুক্ত করা হবে।</small></div><div><span>🎧</span><b>যোগাযোগ</b><small>যোগাযোগের তথ্য সাইটেই যুক্ত করা হবে।</small></div><div><span>🛡️</span><b>নিরাপদ ও নির্ভরযোগ্য প্ল্যাটফর্ম</b><small>আপনার শিক্ষার সঙ্গী QSS</small></div><div><span>🎓</span><b>ইসলামিক শিক্ষা ও জ্ঞানচর্চার জন্য</b><small>একটি আধুনিক ওয়েব প্ল্যাটফর্ম</small></div></section>
+<section class="home-trust-strip" aria-label="QSS সেবার বৈশিষ্ট্য"><div class="trust-contact"><span>☎️</span><b>যোগাযোগ</b><small>যোগাযোগের তথ্য শীঘ্রই যুক্ত করা হবে।</small><small>🎧 যোগাযোগের তথ্য সাইটেই যুক্ত করা হবে।</small></div><div><span>🛡️</span><b>নিরাপদ ও নির্ভরযোগ্য প্ল্যাটফর্ম</b><small>আপনার শিক্ষার সঙ্গী QSS</small></div><div><span>🎓</span><b>ইসলামিক শিক্ষা ও জ্ঞানচর্চার জন্য</b><small>একটি আধুনিক ওয়েব প্ল্যাটফর্ম</small></div></section>
 <footer><strong>প্রশ্নপত্র সমাধান সাইট — Question Solve Site (QSS)</strong><br>প্রশ্নপত্রের নির্ভরযোগ্য সমাধান ও শিক্ষাসহায়তার প্ল্যাটফর্ম</footer>
 <div class="modal" id="editor-modal"><div class="modal-box"><div class="modal-head"><h2 id="editor-title">তথ্য সম্পাদনা</h2><button class="x" id="editor-close">✕</button></div><form id="editor-form"><div id="editor-fields"></div><div class="toolbar" style="justify-content:flex-end"><button type="button" class="btn btn-soft" id="editor-cancel">বাতিল</button><button class="btn btn-primary" type="submit">সংরক্ষণ করুন</button></div></form></div></div>
 <script>
