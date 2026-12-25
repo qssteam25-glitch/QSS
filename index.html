@@ -143,6 +143,12 @@ body.is-admin #admin-status{display:none!important}
 .public-feature{display:block!important}.public-feature>.panel-head{display:flex}
 body.is-admin main>.public-feature{display:none!important}
 
+/* Admin isolation fix: public homepage panels may be nested inside wrappers, so hide them at every depth for admins. */
+body.is-admin main .public-feature,
+body.is-admin main .home-feature-grid{display:none!important}
+body.is-admin main>#admin-area,
+body.is-admin main>#admin{display:block}
+ 
 /* Authenticated member workspace is isolated from the public homepage and admin login. */
 body.is-member>.topbar,body.is-member>nav,body.is-member>footer{display:none!important}
 body.is-member>main> :not(#member-dashboard):not(#member-auth){display:none!important}
