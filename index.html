@@ -576,6 +576,31 @@ body.is-admin #home #admin{display:none!important}
  body:not(.is-admin):not(.is-member) .brand-english{font-size:21px}
 }
 
+
+/* Equal visual hierarchy for Bengali and English QSS names */
+body:not(.is-admin):not(.is-member) .brand-copy{gap:4px}
+body:not(.is-admin):not(.is-member) .brand-copy h1{font-size:clamp(19px,2.2vw,30px)!important;line-height:1.22!important;font-weight:950}
+body:not(.is-admin):not(.is-member) .brand-english{display:block!important;font-family:Arial,"Noto Sans",sans-serif!important;font-size:clamp(19px,2.2vw,30px)!important;font-weight:950!important;line-height:1.22!important;letter-spacing:0!important;white-space:normal!important;color:#a8e91c;-webkit-text-stroke:.35px #254d0b;text-shadow:1px 2px 0 #052f56}
+body:not(.is-admin):not(.is-member) .brand-english span{display:inline!important;white-space:normal!important}
+body:not(.is-admin):not(.is-member) .brand-english span+span:before{content:" ";white-space:pre}
+body:not(.is-admin):not(.is-member) .brand-english i{font-style:normal;color:#ed3c89;-webkit-text-stroke:.35px #76214a}
+body:not(.is-admin):not(.is-member) .home-head-nav{background:linear-gradient(100deg,#e8f3ff,#f4f8ff);border:1px solid #c9def5;border-radius:14px;padding:7px 9px;box-shadow:0 3px 12px #061f4218;gap:6px}
+body:not(.is-admin):not(.is-member) .home-head-nav .head-link{color:#123d73;border:1px solid transparent;border-radius:9px}
+body:not(.is-admin):not(.is-member) .home-head-nav .head-link:hover{background:#d7eaff;color:#073d87;border-color:#b7d3f4}
+body:not(.is-admin):not(.is-member) .home-head-nav .head-link.active{background:#0d55a4;color:#fff;box-shadow:0 2px 7px #0d55a433}
+body:not(.is-admin):not(.is-member) .home-head-nav .theme-pill{background:#fff;border-color:#c5d9f0}
+@media(max-width:1050px){
+ body:not(.is-admin):not(.is-member) .brand-copy h1,
+ body:not(.is-admin):not(.is-member) .brand-english{font-size:clamp(18px,2.3vw,26px)!important}
+}
+@media(max-width:760px){
+ body:not(.is-admin):not(.is-member) .brand-copy h1,
+ body:not(.is-admin):not(.is-member) .brand-english{font-size:clamp(16px,4.1vw,21px)!important}
+ body:not(.is-admin):not(.is-member) .home-head-nav{background:linear-gradient(100deg,#e8f3ff,#f4f8ff)!important;border:1px solid #c9def5!important;border-radius:12px!important;padding:6px!important;box-shadow:0 3px 10px #061f4218!important}
+ body:not(.is-admin):not(.is-member) .home-head-nav .head-link{color:#123d73!important}
+ body:not(.is-admin):not(.is-member) .home-head-nav .head-link.active{color:#fff!important}
+}
+
 </style>
 </head>
 <body>
