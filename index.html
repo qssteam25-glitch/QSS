@@ -1071,7 +1071,7 @@ function renderUserApprovals(){
 function renderAdminQuestions(){
  $("admin-questions").innerHTML=cache.questions.length?cache.questions.map(q=>'<article class="question"><h3>'+esc(q.question)+'</h3><p>'+esc(q.name||"নাম নেই")+' • '+esc(q.marhala||"মারহালা নেই")+' • '+new Date(q.created_at).toLocaleString("bn-BD")+'</p><div class="field"><label>উত্তর</label><textarea id="answer-'+q.id+'">'+esc(q.answer||"")+'</textarea></div><div class="toolbar"><select id="qstatus-'+q.id+'"><option value="pending" '+(q.status==="pending"?"selected":"")+'>Pending</option><option value="answered" '+(q.status==="answered"?"selected":"")+'>Answered / প্রকাশ</option></select><button class="btn btn-primary btn-small" data-answer="'+q.id+'">উত্তর সংরক্ষণ</button><button class="btn btn-danger btn-small" data-qdelete="'+q.id+'">মুছুন</button></div></article>').join(''):'<div class="empty">কোনো প্রশ্ন নেই।</div>';
 }
-let qssSlideIndex=0;
+let qssSlideIndex=0,qssSlideTimer=null;
 function renderHomepageContent(){
  const rows=(cache.qss_homepage_content||[]).filter(x=>x.is_active);
  const slides=rows.filter(x=>x.content_type==="slide").sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));
@@ -1087,6 +1087,8 @@ function renderHomepageContent(){
   if(copy)copy.innerHTML=image+'<span class="eyebrow">WELCOME TO QSS</span><h2>'+esc(title)+'</h2><p>'+esc(body)+'</p><div class="hero-cta"><a class="btn btn-primary" href="#resources">📚 বই ও রিসোর্স দেখুন</a><a class="btn btn-green" href="#ask">💬 প্রশ্ন জমা দিন</a></div>';
   const dots=$("qss-slide-dots");if(dots)dots.innerHTML=slides.map((x,i)=>'<button type="button" class="'+(i===qssSlideIndex?"active":"")+'" data-slide-index="'+i+'" aria-label="স্লাইড '+(i+1)+'"></button>').join("");
   slider.querySelectorAll("[data-slide-prev],[data-slide-next]").forEach(b=>b.hidden=slides.length<2);
+  if(qssSlideTimer)clearInterval(qssSlideTimer);qssSlideTimer=null;
+  if(slides.length>1)qssSlideTimer=setInterval(()=>{qssSlideIndex=(qssSlideIndex+1)%slides.length;renderHomepageContent()},6000);
  }
  const ticker=$("qss-ticker-track");if(ticker)ticker.textContent=notices.length?notices.map(x=>x.title+" — "+(x.body||"")).join("　 ✦　 "):"QSS-এর সকল শিক্ষামূলক আপডেট ও ঘোষণা এখানে প্রকাশিত হবে।";
  const archive=$("qss-notice-archive");if(archive)archive.innerHTML=notices.length?notices.slice(0,8).map(n=>'<article class="qss-notice-item"><b>'+esc(n.title)+'</b><p>'+esc(n.body||"")+'</p><time>'+new Date(n.created_at).toLocaleDateString("bn-BD")+'</time></article>').join(""):'<p class="sub">এখনো কোনো নোটিশ প্রকাশ করা হয়নি।</p>';
