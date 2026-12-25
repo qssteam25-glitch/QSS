@@ -961,6 +961,13 @@ body.qss-route-feature #home .qss-home-layout .qss-active-feature .qss-home-char
 @media(max-width:700px){.qss-home-layout{grid-template-columns:1fr}.qss-home-rightbar{grid-column:auto;grid-template-columns:1fr}.qss-home-main{grid-row:1}.qss-home-sidebar{grid-row:2}.qss-home-rightbar{grid-row:3}}
 
 
+/* Admin login route: show only the admin sign-in panel before authentication. */
+body.qss-route-admin:not(.is-member):not(.is-admin) #home,
+body.qss-route-admin:not(.is-member):not(.is-admin) .home-trust-strip,
+body.qss-route-admin:not(.is-member):not(.is-admin) footer,
+body.qss-route-admin:not(.is-member):not(.is-admin) #member-auth{display:none!important}
+body.qss-route-admin:not(.is-member):not(.is-admin) #admin{display:block!important;width:min(calc(100% - 24px),480px)!important;max-width:480px!important;margin:20px auto!important}
+body.qss-route-admin:not(.is-member):not(.is-admin) #admin #admin-area{display:none!important}
 /* QSS About tab visibility: keep the section hidden on the home dashboard. */
 #home #about-us{display:none!important}
 body.qss-route-feature #home #about-us.qss-active-feature{display:block!important;width:min(100%,1100px);margin:12px auto 28px}
