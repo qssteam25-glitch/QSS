@@ -1000,6 +1000,29 @@ body.qss-route-feature #home .qss-home-layout>.qss-home-rightbar{display:content
 /* QSS About tab visibility: keep the section hidden on the home dashboard. */
 #home #about-us{display:none!important}
 body.qss-route-feature #home #about-us.qss-active-feature{display:block!important;visibility:visible!important;opacity:1!important;width:min(100%,1100px)!important;margin:12px auto 28px!important}
+
+/* FINAL ROUTE ISOLATION: never show content from a second feature. */
+body.qss-route-feature #home{display:block!important}
+body.qss-route-feature #home>.qss-slider,
+body.qss-route-feature #home>.qss-welcome-panel{display:none!important}
+body.qss-route-feature #home>.qss-home-layout{display:block!important}
+body.qss-route-feature #home .qss-home-layout>.qss-home-sidebar,
+body.qss-route-feature #home .qss-home-layout>.qss-home-main,
+body.qss-route-feature #home .qss-home-layout>.qss-home-rightbar{display:contents!important}
+body.qss-route-feature #home .qss-home-layout .public-feature:not(.qss-active-feature){display:none!important;visibility:hidden!important}
+body.qss-route-feature #home .qss-home-layout .qss-active-feature{display:block!important;visibility:visible!important;opacity:1!important;width:min(100%,1100px)!important;max-width:100%!important;margin:12px auto 28px!important}
+body.qss-route-feature #home #about-us.qss-active-feature{display:block!important;visibility:visible!important;opacity:1!important}
+body.qss-route-feature #home .qss-home-layout>.qss-home-sidebar> :not(.public-feature),
+body.qss-route-feature #home .qss-home-layout>.qss-home-main> :not(.public-feature),
+body.qss-route-feature #home .qss-home-layout>.qss-home-rightbar> :not(.public-feature){display:none!important}
+body.qss-route-feature main> :not(#home){display:none!important}
+body.qss-route-auth main> :not(#member-auth){display:none!important}
+body.qss-route-auth #member-auth{display:block!important}
+body.qss-route-auth #home{display:none!important}
+body.qss-route-admin main> :not(#home){display:none!important}
+body.qss-route-admin #home{display:block!important}
+body.qss-route-admin #home>*:not(#admin){display:none!important}
+body.qss-route-admin #home #admin{display:block!important;visibility:visible!important}
 </style>
 </head>
 <body>
@@ -1533,39 +1556,32 @@ document.addEventListener("DOMContentLoaded",()=>{const b=document.getElementByI
 </script>
 
 <script>
-/* QSS route visibility recovery: keep public pages and auth forms visible even if the main app script is delayed. */
-(()=> {
+/* QSS route controller: one route, one visible feature at a time. */
+(()=>{
  const apply=()=>{
-  const b=document.body,hash=location.hash;
-  const auth=document.getElementById("member-auth");
-  const admin=document.getElementById("admin");
-  const home=document.getElementById("home");
+  const b=document.body,hash=decodeURIComponent(location.hash||"");
+  const auth=document.getElementById("member-auth"),admin=document.getElementById("admin"),home=document.getElementById("home");
   b.classList.remove("qss-route-auth","qss-route-admin","qss-route-feature");
   document.querySelectorAll("#home .qss-active-feature").forEach(el=>el.classList.remove("qss-active-feature"));
   if(b.classList.contains("is-member")||b.classList.contains("is-admin"))return;
-  if(hash==="#member-register"||hash==="#member-login"||hash==="#member-auth"){
+  if(["#member-register","#member-login","#member-auth"].includes(hash)){
    b.classList.add("qss-route-auth");
-   if(auth){
-    auth.classList.add("auth-open");
-    auth.classList.toggle("auth-register",hash==="#member-register");
-    auth.classList.toggle("auth-login",hash!=="#member-register");
-   }
+   if(auth){auth.classList.add("auth-open");auth.classList.toggle("auth-register",hash==="#member-register");auth.classList.toggle("auth-login",hash!=="#member-register");}
    if(admin)admin.classList.add("hidden");
-  }else if(hash==="#admin"){
+   return;
+  }
+  if(hash==="#admin"){
    b.classList.add("qss-route-admin");
    if(admin){admin.classList.remove("hidden");admin.style.setProperty("display","block","important");}
    if(auth)auth.classList.remove("auth-open","auth-register","auth-login");
-  }else{
-   const feature=hash.length>1?document.getElementById(decodeURIComponent(hash.slice(1))):null;
-   if(feature&&home&&home.contains(feature)&&feature.classList.contains("public-feature")){
-    b.classList.add("qss-route-feature");
-    feature.classList.add("qss-active-feature");
-   }
-   if(auth)auth.classList.remove("auth-open","auth-register","auth-login");
-   if(admin){admin.classList.add("hidden");admin.style.removeProperty("display");}
-   if(home)home.style.setProperty("display","grid","important");
-   const features=document.querySelector(".home-feature-grid");
-   if(features)features.style.setProperty("display","grid","important");
+   return;
+  }
+  if(auth)auth.classList.remove("auth-open","auth-register","auth-login");
+  if(admin){admin.classList.add("hidden");admin.style.removeProperty("display");}
+  const feature=hash.length>1?document.getElementById(hash.slice(1)):null;
+  if(feature&&home&&home.contains(feature)&&feature.classList.contains("public-feature")){
+   b.classList.add("qss-route-feature");
+   feature.classList.add("qss-active-feature");
   }
  };
  window.addEventListener("hashchange",apply);
