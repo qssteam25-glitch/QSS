@@ -664,11 +664,10 @@ body:not(.is-admin):not(.is-member) .home-head-nav .head-link+.head-link:before{
 }
 
 
-/* QSS typography standard: compact single line-height and justified Bengali text */
-body,body *{line-height:1!important}
-body :where(p,h1,h2,h3,h4,h5,h6,div,span,small,strong,em,label,li,td,th,blockquote,a,figcaption,legend,summary){text-align:justify!important}
-body :where(button,[role="button"],.btn,.head-link,.nav-inner a){text-align:center!important}
-body :where(input,select,textarea){text-align:start!important}
+/* Keep readable natural text alignment and inherited line-height throughout the site */
+body :where(p,h1,h2,h3,h4,h5,h6,div,span,small,strong,em,label,li,td,th,blockquote,a,figcaption,legend,summary){text-align:start}
+body :where(button,[role="button"],.btn,.head-link,.nav-inner a){text-align:center}
+body :where(input,select,textarea){text-align:start}
 body :where(th,td){vertical-align:top}
 
 
@@ -737,6 +736,76 @@ body:not(.is-admin):not(.is-member) header .brand-copy .brand-english{
 .home-trust-strip>.trust-contact span{grid-row:1/4}
 .home-trust-strip>.trust-contact small+small{margin-top:3px}
 @media(max-width:760px){.home-trust-strip{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+/* QSS mobile-first fit and polish */
+html,body{width:100%;max-width:100%;min-width:0;overflow-x:clip}
+body{line-height:1.5}
+body:not(.is-admin):not(.is-member)>main{width:100%;max-width:1500px;min-width:0;margin:0 auto;padding:18px clamp(12px,2.5vw,30px) 30px}
+body:not(.is-admin):not(.is-member)>header{width:100%;min-width:0}
+body:not(.is-admin):not(.is-member) .head-inner,body:not(.is-admin):not(.is-member) .brand,body:not(.is-admin):not(.is-member) .brand-copy{min-width:0;max-width:100%}
+body:not(.is-admin):not(.is-member) .brand-copy h1,body:not(.is-admin):not(.is-member) .brand-copy .brand-english{overflow-wrap:anywhere;word-break:normal;text-align:left!important;text-align-last:auto!important}
+.home-hero,.hero-copy,.home-feature-grid,.home-feature-grid>.panel,.home-trust-strip{min-width:0;max-width:100%}
+.hero-copy{overflow:hidden}.hero-message,.hero-brand-mark{min-width:0}
+.hero-message .eyebrow,.hero-message h2,.hero-message p{overflow-wrap:anywhere}
+.home-feature-grid>.panel{overflow:hidden}
+.home-feature-grid .panel-head{min-width:0;flex-wrap:wrap;align-items:flex-start}
+.home-feature-grid .panel-head>div{min-width:0;max-width:100%}
+.home-feature-grid .toolbar,.home-feature-grid .toolbar>*{min-width:0;max-width:100%}
+.home-feature-grid .field input,.home-feature-grid .field select,.home-feature-grid .field textarea{min-width:0;max-width:100%}
+.home-trust-strip{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.home-trust-strip>div{min-width:0;overflow-wrap:anywhere}
+.home-trust-strip b,.home-trust-strip small{overflow-wrap:anywhere}
+footer{width:100%;overflow-wrap:anywhere}
+@media(max-width:760px){
+ body:not(.is-admin):not(.is-member)>header{padding:10px 12px 9px!important}
+ body:not(.is-admin):not(.is-member) .head-inner{width:100%;gap:9px!important}
+ body:not(.is-admin):not(.is-member) .brand{display:flex;align-items:center;gap:10px!important}
+ body:not(.is-admin):not(.is-member) .brand .logo{width:58px;height:58px;flex:0 0 58px}
+ body:not(.is-admin):not(.is-member) .brand-copy{flex:1;gap:2px!important}
+ body:not(.is-admin):not(.is-member) .brand-copy h1{font-size:clamp(16px,4.6vw,21px)!important;line-height:1.25!important}
+ body:not(.is-admin):not(.is-member) .brand-english{font-size:clamp(16px,4.2vw,20px)!important;line-height:1.2!important}
+ body:not(.is-admin):not(.is-member) .brand-tagline{font-size:9px!important;line-height:1.35!important;margin-top:2px!important}
+ body:not(.is-admin):not(.is-member) .home-head-nav{width:100%;max-width:100%;height:42px!important;min-height:42px!important;max-height:42px!important;margin-top:7px!important;gap:3px!important;padding:3px 5px!important}
+ body:not(.is-admin):not(.is-member) .home-head-nav .head-link{height:32px!important;min-height:32px!important;max-height:32px!important;font-size:10px!important;padding:4px 6px!important}
+ body:not(.is-admin):not(.is-member)>main{padding:12px 10px 24px!important;margin:0!important}
+ .home-hero{margin:0 0 12px!important}
+ .hero-copy{grid-template-columns:68px minmax(0,1fr)!important;gap:10px!important;min-height:0!important;padding:14px 11px!important;border-radius:0 0 15px 15px!important}
+ .hero-qss-logo{width:64px!important;height:64px!important;border-width:4px!important}
+ .hero-qss-logo strong{font-size:25px!important;letter-spacing:-1.5px!important}
+ .hero-qss-logo small{font-size:6px!important}
+ .hero-message .eyebrow{font-size:clamp(18px,5.5vw,24px)!important;line-height:1.15!important;letter-spacing:.5px}
+ .hero-message h2{font-size:13px!important;line-height:1.4!important;padding:5px 7px!important;margin:5px 0!important}
+ .hero-message p{font-size:11px!important;line-height:1.5!important;margin:5px 0 8px!important}
+ .hero-cta{display:grid!important;grid-template-columns:1fr 1fr;gap:6px!important}
+ .hero-cta .btn{width:100%;min-width:0;white-space:normal;font-size:10px!important;line-height:1.35!important;padding:8px 5px!important}
+ .home-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin-top:10px!important}
+ .home-feature-grid>.panel{padding:10px!important;margin:0!important;border-radius:12px!important}
+ .home-feature-grid .panel h2{font-size:12px!important;line-height:1.4!important;overflow-wrap:anywhere}
+ .home-feature-grid .panel-head{margin-bottom:8px!important}
+ .home-feature-grid .sub{font-size:10px!important;line-height:1.4!important}
+ .home-feature-grid .btn{font-size:10px!important;line-height:1.35!important;padding:7px 6px!important;white-space:normal}
+ .home-feature-grid .field label{font-size:10px!important}
+ .home-feature-grid .field input,.home-feature-grid .field select,.home-feature-grid .field textarea{font-size:12px!important;padding:8px!important}
+ .home-trust-strip{grid-template-columns:1fr!important;gap:0!important;margin:12px 0!important;padding:8px!important;border-radius:13px!important}
+ .home-trust-strip>div{display:grid;grid-template-columns:32px minmax(0,1fr);grid-template-rows:auto auto auto;padding:9px 7px!important;border-right:0!important;border-bottom:1px solid #ffffff44!important}
+ .home-trust-strip>div:last-child{border-bottom:0!important}
+ .home-trust-strip>div span{grid-row:1/4;font-size:23px}
+ .home-trust-strip b{font-size:12px!important;line-height:1.4!important}
+ .home-trust-strip small{font-size:10px!important;line-height:1.45!important}
+ footer{padding:18px 12px!important;font-size:10px!important;line-height:1.5!important}
+ .panel{min-width:0;max-width:100%}.table-wrap{max-width:100%}
+}
+@media(max-width:380px){
+ body:not(.is-admin):not(.is-member) .brand .logo{width:52px;height:52px;flex-basis:52px}
+ body:not(.is-admin):not(.is-member) .brand-copy h1{font-size:15px!important}
+ body:not(.is-admin):not(.is-member) .brand-english{font-size:15px!important}
+ body:not(.is-admin):not(.is-member) .brand-tagline{font-size:8px!important}
+ .hero-copy{grid-template-columns:58px minmax(0,1fr)!important;gap:8px!important;padding:12px 9px!important}
+ .hero-qss-logo{width:54px!important;height:54px!important}
+ .hero-qss-logo strong{font-size:21px!important}
+ .hero-message .eyebrow{font-size:17px!important}
+ .home-feature-grid{grid-template-columns:1fr!important}
+}
 </style>
 </head>
 <body>
