@@ -1041,6 +1041,57 @@ body.qss-route-feature #home #about-us.qss-active-feature .qss-about-grid,
 body.qss-route-feature #home #about-us.qss-active-feature .qss-about-grid article,
 body.qss-route-feature #home #about-us.qss-active-feature .qss-about-grid article b,
 body.qss-route-feature #home #about-us.qss-active-feature .qss-about-grid article p{display:block!important;visibility:visible!important;opacity:1!important}
+
+/* Member dashboard chrome: retain the colored QSS brand header, hide public navigation. */
+body.is-member>.topbar,
+body.is-member>nav.qss-main-nav,
+body.is-member>.qss-notice-ticker{display:none!important}
+body.is-member>header{
+  display:block!important;
+  position:sticky!important;top:0!important;z-index:1200!important;
+  overflow:visible!important;
+  padding:14px clamp(14px,3vw,42px)!important;
+  color:#fff!important;
+  background:linear-gradient(112deg,#07378d 0%,#075b86 52%,#087a50 100%)!important;
+  border:0!important;
+  border-bottom:3px solid #a8e91c!important;
+  box-shadow:0 5px 18px #062b5630!important;
+}
+body.is-member>header:after{display:none!important}
+body.is-member>header .head-inner{max-width:1500px!important;min-height:72px;display:flex!important;align-items:center!important}
+body.is-member>header .brand{display:flex!important;align-items:center!important;gap:16px!important;min-width:0}
+body.is-member>header .brand .logo{
+  width:82px!important;height:82px!important;flex:0 0 82px!important;
+  background:#fff!important;border:3px solid #a8e91c!important;
+  box-shadow:0 4px 14px #001d4a55!important;
+}
+body.is-member>header .brand-copy{display:flex!important;flex-direction:column!important;gap:4px!important;min-width:0}
+body.is-member>header .brand-copy h1{
+  margin:0!important;color:#fff!important;font-size:clamp(20px,2.3vw,31px)!important;
+  font-weight:950!important;line-height:1.22!important;text-shadow:0 2px 3px #001d4a55!important;
+}
+body.is-member>header .brand-english{
+  display:block!important;color:#a8e91c!important;
+  font-family:Arial,"Noto Sans",sans-serif!important;font-size:clamp(18px,2vw,27px)!important;
+  font-weight:950!important;line-height:1.2!important;letter-spacing:.2px!important;
+  -webkit-text-stroke:.35px #254d0b;text-shadow:1px 2px 0 #052f56!important;
+}
+body.is-member>header .brand-english span{display:inline!important;white-space:normal!important}
+body.is-member>header .brand-english span+span:before{content:" ";white-space:pre}
+body.is-member>header .brand-english i{font-style:normal!important;color:#ff75b1!important;-webkit-text-stroke:.35px #76214a}
+body.is-member>header .brand-tagline{
+  margin:3px 0 0!important;color:#eaf5ff!important;font-size:clamp(11px,1.2vw,15px)!important;
+  font-weight:750!important;line-height:1.45!important;
+}
+@media(max-width:600px){
+ body.is-member>header{padding:10px 12px!important}
+ body.is-member>header .brand{gap:10px!important}
+ body.is-member>header .brand .logo{width:54px!important;height:54px!important;flex-basis:54px!important}
+ body.is-member>header .brand-copy h1{font-size:17px!important}
+ body.is-member>header .brand-english{font-size:15px!important}
+ body.is-member>header .brand-tagline{font-size:10px!important}
+}
+
 </style>
 </head>
 <body>
