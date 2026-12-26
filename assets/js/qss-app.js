@@ -395,24 +395,24 @@ async function renderAdminAnswerSales(){
  renderAdminAnswerVolumes();
 }
 function renderAdminAnswerUploadOptions(){
- const board=$("admin-answer-volume-board"),klass=$("admin-answer-volume-class"),subject=$("admin-answer-volume-subject");
- if(!board||!klass||!subject)return;
+ const gender=$("admin-answer-volume-gender"),board=$("admin-answer-volume-board"),klass=$("admin-answer-volume-class"),subject=$("admin-answer-volume-subject");
+ if(!gender||!board||!klass||!subject)return;
  const fill=(el,placeholder,values,selected)=>{el.innerHTML='<option value="">'+placeholder+'</option>'+values.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join("");if(values.includes(selected))el.value=selected;};
- const boards=[...new Set((cache.paper_boards||[]).filter(x=>x.is_active!==false).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).map(x=>x.board_name).filter(Boolean))];
- const previousBoard=board.value;fill(board,"বোর্ড নির্বাচন করুন",boards,previousBoard);
- const renderSubjects=(preferred=subject.value)=>{const names=[...new Set((cache.paper_subjects||[]).filter(x=>x.is_active!==false&&x.board===board.value&&x.class_name===klass.value).map(x=>x.subject_name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn"));fill(subject,"বিষয় নির্বাচন করুন",names,preferred);subject.disabled=!board.value||!klass.value||!names.length;};
- const renderClasses=(preferred=klass.value)=>{const names=[...new Set((cache.paper_classes||[]).filter(x=>x.is_active!==false&&x.board_name===board.value).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).map(x=>x.class_name).filter(Boolean))];fill(klass,"শ্রেণী নির্বাচন করুন",names,preferred);klass.disabled=!board.value||!names.length;renderSubjects();};
- if(!board.dataset.qssBound){board.addEventListener("change",()=>{renderClasses("");renderSubjects("")});klass.addEventListener("change",()=>renderSubjects(""));board.dataset.qssBound="1";}
- renderClasses();
+ const renderBoards=(preferred=board.value)=>{const names=[...new Set((cache.paper_classes||[]).filter(x=>x.is_active!==false&&x.madrasa_gender===gender.value).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).map(x=>x.board_name).filter(Boolean))];fill(board,"বোর্ড নির্বাচন করুন",names,preferred);board.disabled=!gender.value||!names.length;};
+ const renderSubjects=(preferred=subject.value)=>{const names=[...new Set((cache.paper_subjects||[]).filter(x=>x.is_active!==false&&x.madrasa_gender===gender.value&&x.board===board.value&&x.class_name===klass.value).map(x=>x.subject_name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn"));fill(subject,"বিষয় নির্বাচন করুন",names,preferred);subject.disabled=!gender.value||!board.value||!klass.value||!names.length;};
+ const renderClasses=(preferred=klass.value)=>{const names=[...new Set((cache.paper_classes||[]).filter(x=>x.is_active!==false&&x.madrasa_gender===gender.value&&x.board_name===board.value).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).map(x=>x.class_name).filter(Boolean))];fill(klass,"শ্রেণী নির্বাচন করুন",names,preferred);klass.disabled=!gender.value||!board.value||!names.length;renderSubjects();};
+ if(!gender.dataset.qssBound){gender.addEventListener("change",()=>{renderBoards("");renderClasses("");renderSubjects("")});board.addEventListener("change",()=>{renderClasses("");renderSubjects("")});klass.addEventListener("change",()=>renderSubjects(""));gender.dataset.qssBound="1";}
+ if(!gender.value){renderBoards("");fill(klass,"আগে বোর্ড নির্বাচন করুন",[],"");fill(subject,"আগে শ্রেণী নির্বাচন করুন",[],"");klass.disabled=subject.disabled=true;return;}
+ renderBoards();renderClasses();
 }
 function renderAdminAnswerVolumes(){
  const host=$("admin-answer-sales-volume-list");if(!host)return;
  const rows=cache.qss_answer_volumes||[];
- host.innerHTML=rows.length?'<div class="qss-volume-table-wrap"><table class="qss-volume-table"><thead><tr><th>সন</th><th>বোর্ড</th><th>শ্রেণী</th><th>বিষয়</th><th>মূল্য</th><th>অবস্থা</th><th>কার্যক্রম</th></tr></thead><tbody>'+rows.map(v=>'<tr><td>'+esc(v.exam_year)+'</td><td>'+esc(v.board_name)+'</td><td>'+esc(v.class_name)+'</td><td>'+esc(v.subject_name)+'</td><td>৳'+Number(v.price||0).toLocaleString("bn-BD")+'</td><td><span class="qss-status-pill '+(v.is_published?"published":"unpublished")+'">'+(v.is_published?"প্রকাশিত":"অপ্রকাশিত")+'</span></td><td><button class="btn btn-soft btn-small" data-sales-volume-publish="'+v.volume_id+'" data-state="'+(!v.is_published)+'">'+(v.is_published?"অপ্রকাশ করুন":"প্রকাশ করুন")+'</button></td></tr>').join("")+'</tbody></table></div>':'<div class="empty">এখনো কোনো বিষয়ভিত্তিক উত্তরপত্র ভলিউম তৈরি হয়নি।</div>';
+ host.innerHTML=rows.length?'<div class="qss-volume-table-wrap"><table class="qss-volume-table"><thead><tr><th>সন</th><th>মাদরাসার ধরন</th><th>বোর্ড</th><th>শ্রেণী</th><th>বিষয়</th><th>মূল্য</th><th>অবস্থা</th><th>কার্যক্রম</th></tr></thead><tbody>'+rows.map(v=>'<tr><td>'+esc(v.exam_year)+'</td><td>'+(v.madrasa_gender==="male"?"পুরুষ":v.madrasa_gender==="female"?"মহিলা":"—")+'</td><td>'+esc(v.board_name)+'</td><td>'+esc(v.class_name)+'</td><td>'+esc(v.subject_name)+'</td><td>৳'+Number(v.price||0).toLocaleString("bn-BD")+'</td><td><span class="qss-status-pill '+(v.is_published?"published":"unpublished")+'">'+(v.is_published?"প্রকাশিত":"অপ্রকাশিত")+'</span></td><td><button class="btn btn-soft btn-small" data-sales-volume-publish="'+v.volume_id+'" data-state="'+(!v.is_published)+'">'+(v.is_published?"অপ্রকাশ করুন":"প্রকাশ করুন")+'</button></td></tr>').join("")+'</tbody></table></div>':'<div class="empty">এখনো কোনো বিষয়ভিত্তিক উত্তরপত্র ভলিউম তৈরি হয়নি।</div>';
 }
 
 if($("admin-answer-volume-upload-form"))$("admin-answer-volume-upload-form").addEventListener("submit",async e=>{
- e.preventDefault();const form=e.currentTarget,btn=e.submitter,status=$("admin-answer-volume-status"),file=$("admin-answer-volume-file").files[0],year=$("admin-answer-volume-year").value.trim(),board=$("admin-answer-volume-board").value,klass=$("admin-answer-volume-class").value,subject=$("admin-answer-volume-subject").value,price=Number($("admin-answer-volume-price").value),publish=$("admin-answer-volume-publish").checked;
+ e.preventDefault();const form=e.currentTarget,btn=e.submitter,status=$("admin-answer-volume-status"),file=$("admin-answer-volume-file").files[0],year=$("admin-answer-volume-year").value.trim(),gender=$("admin-answer-volume-gender").value,board=$("admin-answer-volume-board").value,klass=$("admin-answer-volume-class").value,subject=$("admin-answer-volume-subject").value,price=Number($("admin-answer-volume-price").value),publish=$("admin-answer-volume-publish").checked;
  let storagePath=null,submissionId=null,volumeId=null,listingId=null,submissionSaved=false,volumeCreated=false,listingCreated=false;
  try{
   if(!adminSession?.user?.id||!hasAdminPermission("sales"))throw Error("এই ফিচার ব্যবহারের অনুমতি নেই।");
@@ -420,21 +420,21 @@ if($("admin-answer-volume-upload-form"))$("admin-answer-volume-upload-form").add
   if(!file.name.toLowerCase().endsWith(".pdf")||(file.type&&file.type!=="application/pdf"))throw Error("শুধু PDF ফাইল আপলোড করা যাবে।");
   if(file.size>50*1024*1024)throw Error("PDF ফাইল ৫০ MB-এর বেশি হতে পারবে না।");
   btn.disabled=true;status.textContent="আগের ভলিউম যাচাই হচ্ছে...";
-  const existingVolumes=await api("qss_paper_volumes","GET","select=volume_id,title,exam_year,board_name,class_name,subject_name,is_published&volume_type=eq.answer&subject_name=not.is.null");
+  const existingVolumes=await api("qss_paper_volumes","GET","select=volume_id,title,exam_year,board_name,madrasa_gender,class_name,subject_name,is_published&volume_type=eq.answer&subject_name=not.is.null");
   const norm=v=>String(v||"").trim().toLocaleLowerCase();
-  const duplicate=existingVolumes.find(v=>norm(v.exam_year)===norm(year)&&norm(v.board_name)===norm(board)&&norm(v.class_name)===norm(klass)&&norm(v.subject_name)===norm(subject));
-  if(duplicate)throw Error("এই সন, বোর্ড, শ্রেণী ও বিষয়ের ভলিউম আগে থেকেই আছে: "+duplicate.title+"। একই তথ্য দিয়ে দ্বিতীয় ভলিউম তৈরি করা যাবে না।");
+  const duplicate=existingVolumes.find(v=>norm(v.exam_year)===norm(year)&&norm(v.madrasa_gender)===norm(gender)&&norm(v.board_name)===norm(board)&&norm(v.class_name)===norm(klass)&&norm(v.subject_name)===norm(subject));
+  if(duplicate)throw Error("এই সন, মাদরাসার ধরন, বোর্ড, শ্রেণী ও বিষয়ের ভলিউম আগে থেকেই আছে: "+duplicate.title+"। একই তথ্য দিয়ে দ্বিতীয় ভলিউম তৈরি করা যাবে না।");
   submissionId=crypto.randomUUID();const safeName=file.name.normalize("NFKD").replace(/[^\w.-]+/g,"_").slice(-100)||"answer.pdf";
   storagePath=adminSession.user.id+"/"+submissionId+"/"+crypto.randomUUID()+"-"+safeName;
   status.textContent="PDF আপলোড হচ্ছে...";
   const up=await fetch(SUPABASE_URL+"/storage/v1/object/answer-submissions/"+storagePath,{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+token(),"Content-Type":"application/pdf","x-upsert":"false"},body:file});
   if(!up.ok)throw Error("PDF আপলোড হয়নি: "+(await up.text()).slice(0,220));
   status.textContent="উত্তরপত্রের তথ্য সংরক্ষণ হচ্ছে...";
-  await api("answer_submissions","POST","",{submission_id:submissionId,user_id:adminSession.user.id,exam_year:year,class_name:klass,subject_name:subject,answer_type:"both",submission_mode:"files",pdf_path:storagePath,source_path:storagePath,status:"approved",board_name:board,madrasa_gender:null,reviewed_at:new Date().toISOString()});
+  await api("answer_submissions","POST","",{submission_id:submissionId,user_id:adminSession.user.id,exam_year:year,class_name:klass,subject_name:subject,answer_type:"both",submission_mode:"files",pdf_path:storagePath,source_path:storagePath,status:"approved",board_name:board,madrasa_gender:gender,reviewed_at:new Date().toISOString()});
   submissionSaved=true;
   status.textContent="বিষয়ভিত্তিক ভলিউম তৈরি হচ্ছে...";
   status.textContent="স্বয়ংক্রিয়ভাবে তৈরি বিষয়ভিত্তিক ভলিউম শনাক্ত হচ্ছে...";
-  const found=await api("qss_paper_volumes","GET","select=volume_id&volume_type=eq.answer&exam_year=eq."+encodeURIComponent(year)+"&board_name=eq."+encodeURIComponent(board)+"&class_name=eq."+encodeURIComponent(klass)+"&subject_name=eq."+encodeURIComponent(subject)+"&limit=1");
+  const found=await api("qss_paper_volumes","GET","select=volume_id&volume_type=eq.answer&exam_year=eq."+encodeURIComponent(year)+"&board_name=eq."+encodeURIComponent(board)+"&class_name=eq."+encodeURIComponent(klass)+"&madrasa_gender=eq."+encodeURIComponent(gender)+"&subject_name=eq."+encodeURIComponent(subject)+"&limit=1");
   volumeId=found?.[0]?.volume_id;if(!volumeId)throw Error("উত্তরপত্র জমা হয়েছে, কিন্তু স্বয়ংক্রিয় ভলিউম শনাক্ত করা যায়নি।");
   volumeCreated=true;
   await api("qss_paper_volumes","PATCH","volume_id=eq."+volumeId,{price,is_published:publish});
