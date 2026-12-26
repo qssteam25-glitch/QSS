@@ -440,20 +440,48 @@ function syncDashboardFeature(){
   admin.classList.toggle("admin-menu-collapsed",!!mobileFeature);
   let menuButton=admin.querySelector("#admin-mobile-menu-toggle");
   if(!menuButton){menuButton=document.createElement("button");menuButton.id="admin-mobile-menu-toggle";menuButton.type="button";menuButton.className="btn btn-soft btn-small";menuButton.textContent="☰ ফিচার মেনু";menuButton.addEventListener("click",()=>admin.classList.remove("admin-menu-collapsed"));}
-  if(chosen){if(menuButton.parentElement!==chosen)chosen.insertBefore(menuButton,chosen.firstChild);}
+  if(chosen&&menuButton.parentElement!==chosen)chosen.insertBefore(menuButton,chosen.firstChild);
   if(chosen&&location.hash!=="#"+chosen.id)history.replaceState(null,"","#"+chosen.id);
   return;
  }
- if(member&&document.body.classList.contains("is-member")){
-  const raw=location.hash?document.getElementById(decodeURIComponent(location.hash.slice(1))):null;
-  let chosen=raw?.closest("#member-dashboard > section")||raw;
-  if(!chosen||!member.contains(chosen)||chosen===member.querySelector("#member-summary"))chosen=member.querySelector("#member-overview");
-  [...member.children].filter(x=>(x.tagName==="SECTION"||x.tagName==="DIV")&&x.id&&x.id!=="member-summary").forEach(x=>x.classList.toggle("dashboard-section-hidden",x!==chosen));
-  member.querySelectorAll(".member-dashboard-nav a").forEach(a=>a.classList.toggle("active",!!chosen&&a.getAttribute("href")==="#"+chosen.id));
-  if(chosen&&location.hash!=="#"+chosen.id)history.replaceState(null,"","#"+chosen.id);
+ if(!member||!document.body.classList.contains("is-member"))return;
+ const home=member.querySelector("#member-feature-home");
+ const summary=member.querySelector("#member-summary");
+ const excluded=new Set(["member-summary","member-feature-home"]);
+ const features=[...member.children].filter(el=>(el.tagName==="SECTION"||el.id==="my-questions")&&!excluded.has(el.id));
+ const raw=location.hash?document.getElementById(decodeURIComponent(location.hash.slice(1))):null;
+ let chosen=null;
+ if(raw&&member.contains(raw)){
+  chosen=features.find(el=>el===raw||el.contains(raw))||null;
+ }
+ const isHome=!chosen;
+ member.classList.toggle("member-feature-active",!isHome);
+ if(home)home.classList.toggle("hidden",!isHome);
+ if(summary)summary.classList.toggle("hidden",!isHome);
+ features.forEach(el=>el.classList.toggle("hidden",!isHome&&el!==chosen));
+ member.querySelectorAll(".member-feature-tile").forEach(a=>{
+  const active=!!chosen&&a.getAttribute("href")==="#"+chosen.id;
+  a.classList.toggle("active",active);
+  a.setAttribute("aria-current",active?"page":"false");
+ });
+ if(chosen){
+  let back=chosen.querySelector(":scope > .member-feature-back");
+  if(!back){
+   back=document.createElement("button");
+   back.type="button";
+   back.className="btn btn-soft btn-small member-feature-back";
+   back.textContent="← ড্যাশবোর্ডে ফিরুন";
+   back.addEventListener("click",()=>{
+    history.pushState(null,"",location.pathname+location.search);
+    syncDashboardFeature();
+    window.scrollTo({top:0,behavior:"smooth"});
+   });
+   chosen.insertBefore(back,chosen.firstChild);
+  }
  }
 }
 window.addEventListener("hashchange",()=>setTimeout(syncDashboardFeature,0));
+window.addEventListener("popstate",()=>setTimeout(syncDashboardFeature,0));
 
 ;
 
