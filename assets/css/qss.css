@@ -1348,3 +1348,16 @@ body[data-qss-page="user-dashboard"] #member-dashboard{
 body[data-qss-page="user-dashboard"] #member-dashboard>.panel-head{
  margin-top:0!important;
 }
+
+
+/* Final member dashboard spacing and feature isolation */
+body[data-qss-page="user-dashboard"] main{padding:0!important;margin:0 auto!important}
+body[data-qss-page="user-dashboard"] #member-dashboard.panel{padding:0!important;margin:0!important;border-radius:0 0 17px 17px}
+body[data-qss-page="user-dashboard"] #member-dashboard .member-dashboard-sticky{padding-top:0!important;margin-top:0!important}
+body[data-qss-page="user-dashboard"] #member-dashboard .member-dashboard-sticky>.panel-head{margin-top:0!important;padding-top:0!important}
+#member-dashboard .member-feature-back{display:flex!important;position:sticky;top:184px;z-index:1200;float:right;margin:0 0 12px auto!important;clear:both;align-items:center;justify-content:center;min-height:38px;box-shadow:0 3px 10px rgba(10,35,65,.12)}
+#member-dashboard.member-feature-active>.member-dashboard-sticky{margin-bottom:8px!important}
+@media(max-width:600px){
+ body[data-qss-page="user-dashboard"] #member-dashboard.panel{padding:0!important}
+ #member-dashboard .member-feature-back{top:176px;margin-right:0!important}
+}
