@@ -15,14 +15,14 @@ async function loadTable(table,query){
 }
 async function loadData(){
  const specs=[
-  ["books","select=*&is_active=eq.true&order=book_name.asc","বই ও শিক্ষাসামগ্রী",x=>x.book_name,[x=>x.category,x=>x.marhala_id],"#resources"],
-  ["questions","select=*&status=eq.answered&order=created_at.desc","প্রকাশিত প্রশ্নোত্তর",x=>x.question,[x=>x.answer,x=>x.marhala],"#public-answers"],
-  ["qss_library_resources","select=*&is_active=eq.true&order=sort_order.asc","ডিজিটাল লাইব্রেরি",x=>x.title,[x=>x.author,x=>x.category,x=>x.description],"#digital-library"],
-  ["qss_past_papers","select=*&is_published=eq.true&order=exam_year.desc","বিগত বছরের প্রশ্ন",x=>x.subject_name||x.title,[x=>x.exam_year,x=>x.board_name,x=>x.class_name,x=>x.paper_type],"#member-past-papers"],
-  ["qss_paper_volumes","select=*&is_published=eq.true&order=exam_year.desc","প্রকাশিত ভলিউম",x=>x.title||x.volume_name||x.subject_name,[x=>x.exam_year,x=>x.board_name,x=>x.class_name,x=>x.volume_type],"#member-question-volumes"]
+  ["books","select=*&is_active=eq.true&order=book_name.asc","বই ও শিক্ষাসামগ্রী",x=>x.book_name,[x=>x.category,x=>x.marhala_id],"/index.html#resources"],
+  ["questions","select=*&status=eq.answered&order=created_at.desc","প্রকাশিত প্রশ্নোত্তর",x=>x.question,[x=>x.answer,x=>x.marhala],"/index.html#public-answers"],
+  ["qss_library_resources","select=*&is_active=eq.true&order=sort_order.asc","ডিজিটাল লাইব্রেরি",x=>x.title,[x=>x.author,x=>x.category,x=>x.description],"/index.html#digital-library"],
+  ["qss_past_papers","select=*&is_published=eq.true&order=exam_year.desc","বিগত বছরের প্রশ্ন",x=>x.subject_name||x.title,[x=>x.exam_year,x=>x.board_name,x=>x.class_name,x=>x.paper_type],"/user_dashboard.html#member-past-papers"],
+  ["qss_paper_volumes","select=*&is_published=eq.true&order=exam_year.desc","প্রকাশিত ভলিউম",x=>x.title||x.volume_name||x.subject_name,[x=>x.exam_year,x=>x.board_name,x=>x.class_name,x=>x.volume_type],"/user_dashboard.html#member-question-volumes"]
  ];
  const results=await Promise.all(specs.map(async s=>{try{return {spec:s,rows:await loadTable(s[0],s[1])}}catch(e){console.warn("QSS search source unavailable:",s[0],e);return {spec:s,rows:[]}}}));
- records=results.flatMap(({spec,rows})=>rows.map(row=>({type:spec[2],title:spec[3](row)||"শিরোনাম নেই",detail:spec[4].map(fn=>fn(row)).filter(Boolean).join(" • "),haystack:[spec[3](row),...spec[4].map(fn=>fn(row))].join(" "),href:spec[0]==="qss_paper_volumes"&&row.volume_type==="answer"?"#member-answer-volumes":spec[5]})));
+ records=results.flatMap(({spec,rows})=>rows.map(row=>({type:spec[2],title:spec[3](row)||"শিরোনাম নেই",detail:spec[4].map(fn=>fn(row)).filter(Boolean).join(" • "),haystack:[spec[3](row),...spec[4].map(fn=>fn(row))].join(" "),href:spec[0]==="qss_paper_volumes"&&row.volume_type==="answer"?"/user_dashboard.html#member-answer-volumes":spec[5]})));
 }
 function search(){
  const raw=$("qss-smart-query").value.trim(),out=$("qss-smart-results");
