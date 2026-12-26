@@ -1335,3 +1335,16 @@ body[data-qss-page="user-dashboard"] #member-dashboard{line-height:1!important}
  #member-dashboard .member-profile-meta{font-size:11px}
  #member-dashboard .member-feature-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 }
+
+
+/* Tighten member dashboard directly beneath the organization banner */
+body[data-qss-page="user-dashboard"] main{
+ margin:0 auto!important;
+ padding-top:0!important;
+}
+body[data-qss-page="user-dashboard"] #member-dashboard{
+ margin-top:0!important;
+}
+body[data-qss-page="user-dashboard"] #member-dashboard>.panel-head{
+ margin-top:0!important;
+}
