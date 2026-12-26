@@ -435,10 +435,22 @@ function renderAdminAnswerUploadOptions(){
  }
  renderClasses();
 }
-function renderAdminAnswerVolumes(){
+async function renderAdminAnswerVolumes(){
  const host=$("admin-answer-sales-volume-list");if(!host)return;
  const rows=cache.qss_answer_volumes||[];
- host.innerHTML=rows.length?'<div class="qss-volume-table-wrap"><table class="qss-volume-table"><thead><tr><th>সন</th><th>মাদরাসার ধরন</th><th>বোর্ড</th><th>শ্রেণী</th><th>বিষয়</th><th>মূল্য</th><th>অবস্থা</th><th>কার্যক্রম</th></tr></thead><tbody>'+rows.map(v=>'<tr><td>'+esc(v.exam_year)+'</td><td>'+(v.madrasa_gender==="male"?"পুরুষ":v.madrasa_gender==="female"?"মহিলা":"—")+'</td><td>'+esc(v.board_name)+'</td><td>'+esc(v.class_name)+'</td><td>'+esc(v.subject_name)+'</td><td>৳'+Number(v.price||0).toLocaleString("bn-BD")+'</td><td><span class="qss-status-pill '+(v.is_published?"published":"unpublished")+'">'+(v.is_published?"প্রকাশিত":"অপ্রকাশিত")+'</span></td><td><button class="btn btn-soft btn-small" data-sales-volume-publish="'+v.volume_id+'" data-state="'+(!v.is_published)+'">'+(v.is_published?"অপ্রকাশ করুন":"প্রকাশ করুন")+'</button></td></tr>').join("")+'</tbody></table></div>':'<div class="empty">এখনো কোনো বিষয়ভিত্তিক উত্তরপত্র ভলিউম তৈরি হয়নি।</div>';
+ if(!rows.length){host.innerHTML='<div class="empty">এখনো কোনো বিষয়ভিত্তিক উত্তরপত্র ভলিউম তৈরি হয়নি।</div>';return}
+ host.innerHTML='<div class="empty">ভলিউম ও PDF তথ্য লোড হচ্ছে...</div>';
+ const prepared=await Promise.all(rows.map(async v=>{
+  try{
+   const links=await api("qss_answer_volume_items","GET","select=submission_id&volume_id=eq."+encodeURIComponent(v.volume_id));
+   const submissions=(links||[]).map(x=>(cache.answer_submissions||[]).find(s=>s.submission_id===x.submission_id)).filter(Boolean);
+   return {volume:v,submissions};
+  }catch(_){return {volume:v,submissions:[]}}
+ }));
+ host.innerHTML='<div class="qss-volume-table-wrap"><table class="qss-volume-table"><thead><tr><th>সন</th><th>মাদরাসার ধরন</th><th>বোর্ড</th><th>শ্রেণী</th><th>বিষয়</th><th>মূল্য</th><th>অবস্থা</th><th>PDF / কার্যক্রম</th></tr></thead><tbody>'+prepared.map(({volume:v,submissions})=>{
+  const files=submissions.map(s=>'<div class="qss-volume-file-actions"><button type="button" class="btn btn-soft btn-small" data-sales-volume-preview="'+esc(s.submission_id)+'">👁️ প্রিভিউ</button>'+(s.user_id===adminSession?.user?.id?'<button type="button" class="btn btn-danger btn-small" data-sales-volume-delete="'+esc(s.submission_id)+'" data-volume-id="'+esc(v.volume_id)+'">🗑️ ডিলিট</button>':'')+'</div>').join("");
+  return '<tr><td>'+esc(v.exam_year)+'</td><td>'+(v.madrasa_gender==="male"?"পুরুষ":v.madrasa_gender==="female"?"মহিলা":"—")+'</td><td>'+esc(v.board_name)+'</td><td>'+esc(v.class_name)+'</td><td>'+esc(v.subject_name)+'</td><td>৳'+Number(v.price||0).toLocaleString("bn-BD")+'</td><td><span class="qss-status-pill '+(v.is_published?"published":"unpublished")+'">'+(v.is_published?"প্রকাশিত":"অপ্রকাশিত")+'</span></td><td>'+files+'<button type="button" class="btn btn-soft btn-small" data-sales-volume-publish="'+v.volume_id+'" data-state="'+(!v.is_published)+'">'+(v.is_published?"অপ্রকাশ করুন":"প্রকাশ করুন")+'</button></td></tr>';
+ }).join("")+'</tbody></table></div>';
 }
 
 if($("admin-answer-volume-upload-form"))$("admin-answer-volume-upload-form").addEventListener("submit",async e=>{
@@ -479,6 +491,53 @@ if($("admin-answer-volume-upload-form"))$("admin-answer-volume-upload-form").add
   if(storagePath){try{await fetch(SUPABASE_URL+"/storage/v1/object/answer-submissions/"+storagePath,{method:"DELETE",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+token()}})}catch(_){}}
   status.textContent="আপলোড সম্পন্ন হয়নি: "+err.message;
  }finally{btn.disabled=false}
+});
+document.addEventListener("click",async e=>{
+ const preview=e.target.closest("[data-sales-volume-preview]");
+ if(preview){
+  const win=window.open("about:blank","_blank");
+  try{
+   if(!hasAdminPermission("sales"))throw Error("অনুমতি নেই");
+   const rows=await api("answer_submissions","GET","select=pdf_path,submission_mode&submission_id=eq."+encodeURIComponent(preview.dataset.salesVolumePreview));
+   const path=rows?.[0]?.pdf_path;if(!path||rows[0].submission_mode!=="files")throw Error("এই উত্তরপত্রের PDF পাওয়া যায়নি");
+   const r=await fetch(SUPABASE_URL+"/storage/v1/object/sign/answer-submissions/"+path.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+adminSession.access_token,"Content-Type":"application/json"},body:JSON.stringify({expiresIn:600})});
+   const d=await r.json();if(!r.ok)throw Error(d.message||"প্রিভিউ লিংক তৈরি হয়নি");
+   const signed=d.signedURL||d.signedUrl||"";if(!signed)throw Error("প্রিভিউ লিংক পাওয়া যায়নি");
+   if(win)win.location.href=signed.startsWith("http")?signed:SUPABASE_URL+"/storage/v1"+signed;else throw Error("নতুন ট্যাব খোলা যায়নি");
+  }catch(err){if(win)win.close();alert("প্রিভিউ খোলা যায়নি: "+err.message)}
+  return;
+ }
+ const del=e.target.closest("[data-sales-volume-delete]");
+ if(del){
+  if(!hasAdminPermission("sales")){alert("এই কাজের অনুমতি নেই");return}
+  const submissionId=del.dataset.salesVolumeDelete,volumeId=del.dataset.volumeId;
+  if(!confirm("এই আপলোড করা উত্তরপত্রটি স্থায়ীভাবে ডিলিট করবেন? কোনো ক্রয় অনুরোধ/অনুমোদিত ক্রয়/বিক্রয় হিসাব থাকলে নিরাপত্তার জন্য ডিলিট বন্ধ থাকবে।"))return;
+  del.disabled=true;
+  try{
+   const subRows=await api("answer_submissions","GET","select=submission_id,user_id,pdf_path&submission_id=eq."+encodeURIComponent(submissionId));
+   const sub=subRows?.[0];if(!sub||sub.user_id!==adminSession?.user?.id)throw Error("শুধু এই অ্যাডমিনের সরাসরি আপলোড করা উত্তরপত্র ডিলিট করা যাবে");
+   const listings=await api("answer_marketplace_listings","GET","select=listing_id&submission_id=eq."+encodeURIComponent(submissionId));
+   for(const listing of listings||[]){
+    const [requests,access,earnings]=await Promise.all([
+     api("answer_purchase_requests","GET","select=request_id&listing_id=eq."+encodeURIComponent(listing.listing_id)),
+     api("answer_purchase_access","GET","select=listing_id&listing_id=eq."+encodeURIComponent(listing.listing_id)),
+     api("answer_seller_earnings","GET","select=earning_id&listing_id=eq."+encodeURIComponent(listing.listing_id))
+    ]);
+    if((requests||[]).length||(access||[]).length||(earnings||[]).length)throw Error("এই উত্তরপত্রের ক্রয় অনুরোধ বা বিক্রয় হিসাব রয়েছে। রেকর্ড অক্ষত রাখতে ডিলিট করা যাচ্ছে না; আগে বিক্রয় স্থগিত করুন।");
+   }
+   if(sub.pdf_path){
+    const rm=await fetch(SUPABASE_URL+"/storage/v1/object/answer-submissions/"+sub.pdf_path.split("/").map(encodeURIComponent).join("/"),{method:"DELETE",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+adminSession.access_token}});
+    if(!rm.ok)throw Error("PDF ফাইল মুছতে পারেনি: "+(await rm.text()).slice(0,180));
+   }
+   for(const listing of listings||[])await api("answer_marketplace_listings","DELETE","listing_id=eq."+encodeURIComponent(listing.listing_id));
+   await api("qss_answer_volume_items","DELETE","volume_id=eq."+encodeURIComponent(volumeId)+"&submission_id=eq."+encodeURIComponent(submissionId));
+   const remaining=await api("qss_answer_volume_items","GET","select=submission_id&volume_id=eq."+encodeURIComponent(volumeId));
+   if(!(remaining||[]).length)await api("qss_paper_volumes","DELETE","volume_id=eq."+encodeURIComponent(volumeId));
+   await api("answer_submissions","DELETE","submission_id=eq."+encodeURIComponent(submissionId));
+   alert("উত্তরপত্র ও PDF সফলভাবে ডিলিট হয়েছে।");await loadAdmin();
+  }catch(err){alert("ডিলিট করা যায়নি: "+err.message);del.disabled=false}
+  return;
+ }
 });
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-sales-volume-publish]");if(!b)return;try{if(!hasAdminPermission("sales"))throw Error("অনুমতি নেই");await api("qss_paper_volumes","PATCH","volume_id=eq."+b.dataset.salesVolumePublish,{is_published:b.dataset.state==="true"});const linked=await api("qss_answer_volume_items","GET","select=submission_id&volume_id=eq."+b.dataset.salesVolumePublish);for(const item of linked||[])await api("answer_marketplace_listings","PATCH","submission_id=eq."+item.submission_id,{status:b.dataset.state==="true"?"approved":"paused"});await loadAdmin()}catch(err){alert("ভলিউমের অবস্থা পরিবর্তন হয়নি: "+err.message)}});
 $("marketplace-listings").addEventListener("click",async e=>{
