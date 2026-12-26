@@ -117,8 +117,8 @@ async function loadPublic(){
   memberLoad("answer_purchase_requests","GET","select=*,answer_marketplace_listings(price,submission_id,answer_submissions(subject_name,exam_year,class_name))&buyer_id=eq."+uid+"&order=created_at.desc"),
   memberLoad("answer_purchase_access","GET","select=*,answer_submissions(subject_name,exam_year,class_name,submission_mode,pdf_path)&buyer_id=eq."+uid+"&order=granted_at.desc"),
   memberLoad("answer_seller_earnings","GET","select=*&seller_id=eq."+uid+"&order=created_at.desc"),
-  safeLoad(api("paper_boards","GET","select=*&order=sort_order.asc")),
-  safeLoad(api("paper_classes","GET","select=*&order=sort_order.asc")),
+  memberLoad("paper_boards","GET","select=*&order=sort_order.asc"),
+  memberLoad("paper_classes","GET","select=*&order=sort_order.asc"),
   memberLoad("qss_notifications","GET","select=*&order=created_at.desc&limit=100"),
   memberLoad("qss_support_tickets","GET","select=*&order=created_at.desc"),
   memberLoad("qss_favorites","GET","select=*&order=created_at.desc"),
@@ -126,7 +126,14 @@ async function loadPublic(){
   memberLoad("qss_download_logs","GET","select=*&order=created_at.desc&limit=100"),
   memberLoad("qss_practice_attempts","GET","select=*&order=created_at.desc&limit=50")
  ]);
- cache.books=b;cache.marhala=m;cache.questions=q;cache.settings=s;cache.paper_subjects=ps;cache.question_paper_orders=po;cache.answer_submissions=as;cache.answer_marketplace_listings=ml;cache.answer_purchase_requests=prq;cache.answer_purchase_access=acc;cache.answer_seller_earnings=earn;cache.paper_boards=pboards;cache.paper_classes=pclasses;cache.qss_notifications=notifications;cache.qss_support_tickets=tickets;cache.qss_favorites=favorites;cache.qss_library_resources=library;cache.qss_download_logs=downloads;cache.qss_practice_attempts=practiceAttempts;try{cache.qss_homepage_content=await api("qss_homepage_content","GET","select=*&is_active=eq.true&order=content_type.asc,sort_order.asc");}catch(e){cache.qss_homepage_content=[]}try{const r=await fetch(SUPABASE_URL+"/rest/v1/rpc/qss_homepage_stats",{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+token(),"Content-Type":"application/json"},body:"{}"});if(!r.ok)throw new Error((await r.text()).slice(0,300)||r.statusText);cache.qss_homepage_stats=await r.json();}catch(e){console.error("QSS homepage statistics failed:",e);cache.qss_homepage_stats={}}try{const tr=await fetch(SUPABASE_URL+"/rest/v1/rpc/qss_homepage_trends",{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+token(),"Content-Type":"application/json"},body:"{}"});if(!tr.ok)throw new Error((await tr.text()).slice(0,250)||tr.statusText);cache.qss_homepage_trends=await tr.json();}catch(e){console.error("QSS homepage trends failed:",e);cache.qss_homepage_trends=[]}renderHomepageContent();renderPracticeSubjects();renderPracticeHistory();renderAnswerSubmissionOptions();renderPublic();renderMyQuestions();renderMyAnswerSubmissions();renderPaperOrderForm();renderMemberNotifications();renderMemberSupport();renderMemberFavorites();renderMemberDownloadHistory();renderPublicLibrary();await renderMemberPaperOrders();await renderAnswerMarketplace();await loadPastPapers();
+ const [homepageContent,homepageStats,homepageTrends]=await Promise.all([
+  safeLoad(api("qss_homepage_content","GET","select=*&is_active=eq.true&order=content_type.asc,sort_order.asc")),
+  (async()=>{try{const r=await fetch(SUPABASE_URL+"/rest/v1/rpc/qss_homepage_stats",{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+token(),"Content-Type":"application/json"},body:"{}"});if(!r.ok)throw Error((await r.text()).slice(0,300)||r.statusText);return await r.json()}catch(e){console.error("QSS homepage statistics failed:",e);return {}}})(),
+  (async()=>{try{const r=await fetch(SUPABASE_URL+"/rest/v1/rpc/qss_homepage_trends",{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+token(),"Content-Type":"application/json"},body:"{}"});if(!r.ok)throw Error((await r.text()).slice(0,250)||r.statusText);return await r.json()}catch(e){console.error("QSS homepage trends failed:",e);return []}})()
+ ]);
+ cache.books=b;cache.marhala=m;cache.questions=q;cache.settings=s;cache.paper_subjects=ps;cache.question_paper_orders=po;cache.answer_submissions=as;cache.answer_marketplace_listings=ml;cache.answer_purchase_requests=prq;cache.answer_purchase_access=acc;cache.answer_seller_earnings=earn;cache.paper_boards=pboards;cache.paper_classes=pclasses;cache.qss_notifications=notifications;cache.qss_support_tickets=tickets;cache.qss_favorites=favorites;cache.qss_library_resources=library;cache.qss_download_logs=downloads;cache.qss_practice_attempts=practiceAttempts;cache.qss_homepage_content=homepageContent;cache.qss_homepage_stats=homepageStats;cache.qss_homepage_trends=homepageTrends;
+ renderHomepageContent();renderPublic();renderPublicLibrary();
+ if(uid){renderPracticeSubjects();renderPracticeHistory();renderAnswerSubmissionOptions();renderMyQuestions();renderMyAnswerSubmissions();renderPaperOrderForm();renderMemberNotifications();renderMemberSupport();renderMemberFavorites();renderMemberDownloadHistory();await renderMemberPaperOrders();await renderAnswerMarketplace();}
 }
 
 function renderAdminPracticeQuestions(){const el=$("admin-practice-questions");if(!el)return;const rows=cache.qss_practice_questions||[];el.innerHTML=rows.length?rows.map(q=>'<article class="paper-order-admin"><b>'+esc(q.subject)+'</b><p>'+esc(q.question_text)+'</p><p>'+esc((q.options||[]).join(" • "))+'</p><p>সঠিক উত্তর: '+["A","B","C","D"][q.correct_option]+' • '+(q.is_active?"প্রকাশিত":"খসড়া")+'</p><div class="toolbar"><button class="btn btn-soft btn-small" data-practice-toggle="'+q.question_id+'" data-active="'+(!q.is_active)+'">'+(q.is_active?"খসড়া করুন":"প্রকাশ করুন")+'</button><button class="btn btn-danger btn-small" data-practice-delete="'+q.question_id+'">মুছুন</button></div></article>').join(""):'<div class="empty">প্রশ্ন ব্যাংকে এখনো কোনো প্রশ্ন নেই।</div>'}
@@ -290,13 +297,13 @@ async function restore(){
  if(page==="admin-dashboard"||page==="admin"){
   if(await restoreAdmin()){if(page==="admin")go("/admin_dashboard.html");return}
   if(page==="admin-dashboard"){go("/admin_panel.html");return}
-  setAdmin(false);setMember(false);await loadPublic();return;
+  setAdmin(false);setMember(false);if(location.hash==="#home"||location.hash==="#about-us")await loadPublic();return;
  }
  if(page==="user-dashboard"||page==="user"){
   if(await restoreAdmin()){go("/admin_dashboard.html");return}
   if(await restoreMember()){if(page==="user")go("/user_dashboard.html");return}
   if(page==="user-dashboard"){go("/user.html");return}
-  setAdmin(false);setMember(false);await loadPublic();return;
+  setAdmin(false);setMember(false);return;
  }
  if(await restoreAdmin())return;
  if(await restoreMember())return;
@@ -776,6 +783,11 @@ async function loadPastPapers(){
   renderPastPaperFilters();renderPastPaperList();renderPastVolumes();renderAnswerSubmissionYears();
  }catch(e){$("past-paper-list").innerHTML='<div class="empty">প্রশ্নপত্র লোড হয়নি: '+esc(e.message)+'</div>'}
 }
+let qssPastPapersLoadPromise=null;
+function ensurePastPapersLoaded(){if(qssPastPapersLoadPromise)return qssPastPapersLoadPromise;qssPastPapersLoadPromise=loadPastPapers().finally(()=>{qssPastPapersLoadPromise=null});return qssPastPapersLoadPromise}
+window.addEventListener("hashchange",()=>{if(location.hash==="#member-past-papers")ensurePastPapersLoaded()});
+if(location.hash==="#member-past-papers")ensurePastPapersLoaded();
+
 async function loadAdminPastPapers(){
  if(!hasAdminPermission("past_papers"))return;
  const [papers,purchases,volumes,volumePurchases]=await Promise.all([
