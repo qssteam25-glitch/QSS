@@ -433,12 +433,11 @@ if($("admin-answer-volume-upload-form"))$("admin-answer-volume-upload-form").add
   await api("answer_submissions","POST","",{submission_id:submissionId,user_id:adminSession.user.id,exam_year:year,class_name:klass,subject_name:subject,answer_type:"both",submission_mode:"files",pdf_path:storagePath,source_path:storagePath,status:"approved",board_name:board,madrasa_gender:null,reviewed_at:new Date().toISOString()});
   submissionSaved=true;
   status.textContent="বিষয়ভিত্তিক ভলিউম তৈরি হচ্ছে...";
-  const title=year+" • "+board+" • "+klass+" • "+subject+" • উত্তরপত্র ভলিউম";
-  await api("qss_paper_volumes","POST","",{volume_type:"answer",exam_year:year,class_name:klass,board_name:board,subject_name:subject,madrasa_gender:null,title,price,is_published:publish});
-  volumeCreated=true;
+  status.textContent="স্বয়ংক্রিয়ভাবে তৈরি বিষয়ভিত্তিক ভলিউম শনাক্ত হচ্ছে...";
   const found=await api("qss_paper_volumes","GET","select=volume_id&volume_type=eq.answer&exam_year=eq."+encodeURIComponent(year)+"&board_name=eq."+encodeURIComponent(board)+"&class_name=eq."+encodeURIComponent(klass)+"&subject_name=eq."+encodeURIComponent(subject)+"&limit=1");
-  volumeId=found?.[0]?.volume_id;if(!volumeId)throw Error("ভলিউম তৈরি হয়েছে, কিন্তু শনাক্ত করা যায়নি।");
-  await api("qss_answer_volume_items","POST","",{volume_id:volumeId,submission_id:submissionId});
+  volumeId=found?.[0]?.volume_id;if(!volumeId)throw Error("উত্তরপত্র জমা হয়েছে, কিন্তু স্বয়ংক্রিয় ভলিউম শনাক্ত করা যায়নি।");
+  await api("qss_paper_volumes","PATCH","volume_id=eq."+volumeId,{price,is_published:publish});
+  volumeCreated=true;
   const listing=await api("answer_marketplace_listings","POST","",{submission_id:submissionId,seller_id:adminSession.user.id,price,status:publish?"approved":"paused"});listingCreated=true;listingId=listing?.listing_id||null;
   status.textContent="সফলভাবে PDF আপলোড, ভলিউম ও ক্রয় তালিকা তৈরি হয়েছে।";
   form.reset();renderAdminAnswerUploadOptions();
