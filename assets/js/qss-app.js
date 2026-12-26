@@ -476,9 +476,17 @@ function syncDashboardFeature(){
  }
  const isHome=!chosen;
  member.classList.toggle("member-feature-active",!isHome);
+ const sticky=member.querySelector(".member-dashboard-sticky");
+ if(sticky)sticky.classList.remove("hidden");
  if(home)home.classList.toggle("hidden",!isHome);
- if(summary)summary.classList.remove("hidden");const sticky=member.querySelector(".member-dashboard-sticky");if(sticky)sticky.classList.remove("hidden");
- features.forEach(el=>{const visible=!isHome&&el===chosen;el.classList.toggle("hidden",!visible);el.style.setProperty("display",visible?"block":"none","important")});
+ if(summary)summary.classList.toggle("hidden",!isHome);
+ // Hide every dashboard child except the fixed identity header, home grid, and the one selected feature.
+ [...member.children].forEach(el=>{
+  if(el===sticky||el===home)return;
+  const visible=!isHome&&el===chosen;
+  el.classList.toggle("hidden",!visible);
+  el.style.setProperty("display",visible?"block":"none","important");
+ });
  member.querySelectorAll(".member-feature-tile").forEach(a=>{
   const active=!!chosen&&a.getAttribute("href")==="#"+chosen.id;
   a.classList.toggle("active",active);
@@ -491,6 +499,7 @@ function syncDashboardFeature(){
    back.type="button";
    back.className="btn btn-soft btn-small member-feature-back";
    back.textContent="← ড্যাশবোর্ডে ফিরুন";
+   back.setAttribute("aria-label","ড্যাশবোর্ডে ফিরে যান");
    back.addEventListener("click",()=>{
     history.pushState(null,"",location.pathname+location.search);
     syncDashboardFeature();
