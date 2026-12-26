@@ -398,12 +398,35 @@ function renderAdminAnswerUploadOptions(){
  const gender=$("admin-answer-volume-gender"),board=$("admin-answer-volume-board"),klass=$("admin-answer-volume-class"),subject=$("admin-answer-volume-subject");
  if(!gender||!board||!klass||!subject)return;
  const fill=(el,placeholder,values,selected)=>{el.innerHTML='<option value="">'+placeholder+'</option>'+values.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join("");if(values.includes(selected))el.value=selected;};
- const renderBoards=(preferred=board.value)=>{const names=[...new Set((cache.paper_classes||[]).filter(x=>x.is_active!==false&&x.madrasa_gender===gender.value).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).map(x=>x.board_name).filter(Boolean))];fill(board,"বোর্ড নির্বাচন করুন",names,preferred);board.disabled=!gender.value||!names.length;};
- const renderSubjects=(preferred=subject.value)=>{const names=[...new Set((cache.paper_subjects||[]).filter(x=>x.is_active!==false&&x.madrasa_gender===gender.value&&x.board===board.value&&x.class_name===klass.value).map(x=>x.subject_name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn"));fill(subject,"বিষয় নির্বাচন করুন",names,preferred);subject.disabled=!gender.value||!board.value||!klass.value||!names.length;};
- const renderClasses=(preferred=klass.value)=>{const names=[...new Set((cache.paper_classes||[]).filter(x=>x.is_active!==false&&x.madrasa_gender===gender.value&&x.board_name===board.value).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).map(x=>x.class_name).filter(Boolean))];fill(klass,"শ্রেণী নির্বাচন করুন",names,preferred);klass.disabled=!gender.value||!board.value||!names.length;renderSubjects();};
- if(!gender.dataset.qssBound){gender.addEventListener("change",()=>{renderBoards("");renderClasses("");renderSubjects("")});board.addEventListener("change",()=>{renderClasses("");renderSubjects("")});klass.addEventListener("change",()=>renderSubjects(""));gender.dataset.qssBound="1";}
- if(!gender.value){renderBoards("");fill(klass,"আগে বোর্ড নির্বাচন করুন",[],"");fill(subject,"আগে শ্রেণী নির্বাচন করুন",[],"");klass.disabled=subject.disabled=true;return;}
- renderBoards();renderClasses();
+ const activeClasses=(cache.paper_classes||[]).filter(x=>x.is_active!==false);
+ const renderBoards=(preferred=board.value)=>{
+  const names=[...new Set(activeClasses.map(x=>x.board_name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn"));
+  fill(board,"বোর্ড নির্বাচন করুন",names,preferred);board.disabled=!names.length;
+  gender.disabled=!board.value;
+ };
+ const renderSubjects=(preferred=subject.value)=>{
+  const names=[...new Set((cache.paper_subjects||[]).filter(x=>x.is_active!==false&&x.madrasa_gender===gender.value&&x.board===board.value&&x.class_name===klass.value).map(x=>x.subject_name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn"));
+  fill(subject,"বিষয় নির্বাচন করুন",names,preferred);subject.disabled=!gender.value||!board.value||!klass.value||!names.length;
+ };
+ const renderClasses=(preferred=klass.value)=>{
+  const names=[...new Set(activeClasses.filter(x=>x.madrasa_gender===gender.value&&x.board_name===board.value).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).map(x=>x.class_name).filter(Boolean))];
+  fill(klass,"শ্রেণী নির্বাচন করুন",names,preferred);klass.disabled=!gender.value||!board.value||!names.length;renderSubjects();
+ };
+ if(!gender.dataset.qssBound){
+  board.addEventListener("change",()=>{renderClasses("");renderSubjects("");});
+  gender.addEventListener("change",()=>{renderClasses("");renderSubjects("");});
+  klass.addEventListener("change",()=>renderSubjects(""));
+  gender.dataset.qssBound="1";
+ }
+ renderBoards();
+ if(!board.value){
+  gender.value="";gender.disabled=true;fill(klass,"আগে বোর্ড নির্বাচন করুন",[],"");fill(subject,"আগে শ্রেণী নির্বাচন করুন",[],"");klass.disabled=subject.disabled=true;return;
+ }
+ gender.disabled=false;
+ if(!gender.value){
+  fill(klass,"আগে মাদরাসার ধরন নির্বাচন করুন",[],"");fill(subject,"আগে শ্রেণী নির্বাচন করুন",[],"");klass.disabled=subject.disabled=true;return;
+ }
+ renderClasses();
 }
 function renderAdminAnswerVolumes(){
  const host=$("admin-answer-sales-volume-list");if(!host)return;
