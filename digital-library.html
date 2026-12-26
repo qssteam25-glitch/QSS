@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b3b2e">
+<meta name="description" content="QSS ডিজিটাল লাইব্রেরি — ইসলামিক কিতাব, PDF, প্রবন্ধ ও অডিও রিসোর্স">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/assets/css/qss.css">
+<title>ডিজিটাল লাইব্রেরি | QSS</title>
+</head>
+<body data-qss-page="digital-library">
+<header><div class="head-inner"><a class="brand" href="/" aria-label="QSS হোম"><span class="logo">ق</span><span><strong>QSS</strong><small>Question Solve Site</small></span></a><nav class="qss-smart-nav"><a href="/">হোম</a><a href="/smart-search.html">স্মার্ট সার্চ</a><a href="/user_dashboard.html">ড্যাশবোর্ড</a></nav></div></header>
+<main class="qss-digital-page">
+<section class="qss-digital-hero panel"><span class="qss-smart-kicker">QSS DIGITAL LIBRARY</span><h1>📚 ডিজিটাল লাইব্রেরি</h1><p class="sub">ইসলামিক কিতাব, PDF, প্রবন্ধ, ই-বুক ও অডিও রিসোর্স এক জায়গায় পড়ুন ও সংগ্রহ করুন।</p>
+<div class="qss-digital-search"><input id="qdl-search" type="search" placeholder="কিতাবের নাম, লেখক বা বিষয় লিখুন..." aria-label="লাইব্রেরি অনুসন্ধান"><button id="qdl-clear" class="btn btn-soft" type="button">মুছুন</button></div>
+<div class="qss-digital-filters"><label>ক্যাটাগরি<select id="qdl-category"><option value="">সকল ক্যাটাগরি</option></select></label><label>রিসোর্সের ধরন<select id="qdl-type"><option value="">সকল ধরন</option><option value="pdf">PDF</option><option value="ebook">ই-বুক</option><option value="article">প্রবন্ধ</option><option value="audio">অডিও</option><option value="link">ওয়েব লিংক</option></select></label><label>ভাষা<select id="qdl-language"><option value="">সকল ভাষা</option><option value="bn">বাংলা</option><option value="ar">আরবি</option><option value="en">ইংরেজি</option><option value="ur">উর্দু</option></select></label></div>
+<div class="qss-digital-meta"><span id="qdl-count">লাইব্রেরি লোড হচ্ছে…</span><button id="qdl-saved-toggle" class="btn btn-soft btn-small" type="button">☆ সংরক্ষিত রিসোর্স</button></div>
+</section>
+<section class="qss-digital-content"><div id="qdl-list" class="qss-digital-grid"><div class="empty">রিসোর্স লোড হচ্ছে…</div></div>
+<aside id="qdl-reader" class="qss-digital-reader" hidden><div class="qss-digital-reader-head"><div><span class="qss-smart-kicker">RESOURCE READER</span><h2 id="qdl-reader-title">রিসোর্স</h2><p id="qdl-reader-meta" class="sub"></p></div><button id="qdl-reader-close" class="btn btn-soft btn-small" type="button">বন্ধ করুন ✕</button></div><div id="qdl-reader-body"></div></aside></section>
+<p class="qss-smart-footer"><a href="/">← QSS হোমপেজে ফিরে যান</a></p>
+</main>
+<script src="/assets/js/qss-digital-library.js" defer></script>
+</body></html>
