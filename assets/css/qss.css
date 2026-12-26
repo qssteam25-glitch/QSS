@@ -1300,3 +1300,38 @@ body[data-qss-page="user-dashboard"] main>section:not(#member-auth):not(#member-
  #member-dashboard .member-feature-label{font-size:11px;line-height:1.35}
  #member-dashboard .member-feature-arrow{right:6px;top:5px;font-size:17px}
 }
+
+
+/* Member dashboard final layout correction */
+body[data-qss-page="user-dashboard"]>.topbar,
+body[data-qss-page="user-dashboard"]>.qss-main-nav,
+body[data-qss-page="user-dashboard"]>.qss-notice-ticker,
+body[data-qss-page="user-dashboard"] #home,
+body[data-qss-page="user-dashboard"] #admin-area,
+body[data-qss-page="user-dashboard"] #admin{display:none!important}
+body[data-qss-page="user-dashboard"] main{margin-top:0!important;padding-top:0!important;line-height:1!important}
+body[data-qss-page="user-dashboard"] #member-dashboard{line-height:1!important}
+#member-dashboard .member-dashboard-sticky{position:sticky;top:124px;z-index:1100;background:var(--surface);padding:9px 0 8px;margin-bottom:12px;border-bottom:1px solid var(--line);box-shadow:0 5px 12px rgba(10,35,65,.06)}
+#member-dashboard .member-dashboard-sticky .panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;padding:0 3px;background:var(--surface)}
+#member-dashboard .member-dashboard-sticky .panel-head h2{margin:0 0 5px;line-height:1!important}
+#member-dashboard .member-dashboard-sticky .panel-head .sub{margin:0;line-height:1!important}
+#member-dashboard #member-summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 8px;padding:8px 10px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+#member-dashboard .member-profile-card{display:flex;align-items:center;gap:9px}
+#member-dashboard .member-avatar{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--green);background:#fff}
+#member-dashboard .member-profile-actions{display:flex;flex-direction:column;gap:5px}
+#member-dashboard .member-profile-actions small{font-size:10px;color:var(--muted)}
+#member-dashboard .member-profile-meta{display:flex;flex-direction:column;gap:5px;min-width:0}
+#member-dashboard .member-email{font-size:12px;overflow-wrap:anywhere}
+#member-dashboard .member-home-title{margin:6px 0 0}
+#member-dashboard .member-home-title h3{margin:0 0 5px;line-height:1!important}
+#member-dashboard .member-home-title .sub{margin:0;line-height:1!important}
+#member-dashboard>section[id].hidden{display:none!important}
+#member-dashboard>section[id]:not(.hidden){display:block!important}
+#member-dashboard .member-feature-back{line-height:1!important}
+@media(max-width:600px){
+ #member-dashboard .member-dashboard-sticky{top:176px;padding:7px 0 6px}
+ #member-dashboard .member-avatar{width:48px;height:48px}
+ #member-dashboard #member-summary{gap:8px;padding:7px}
+ #member-dashboard .member-profile-meta{font-size:11px}
+ #member-dashboard .member-feature-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
