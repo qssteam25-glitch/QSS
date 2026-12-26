@@ -1604,3 +1604,134 @@ body.is-admin #manage-answer-sales #admin-answer-purchases>h4{
  border-radius:9px!important;background:var(--surface-2,transparent)!important;
 }
 @media(max-width:760px){body.is-admin #manage-answer-sales .qss-answer-report-icon{flex-basis:38px!important;width:38px!important;height:38px!important;font-size:20px!important}}
+
+
+/* QSS admin dashboard: definitive mobile layout repair */
+@media screen and (max-width: 800px) {
+  html, body { max-width:100%; overflow-x:hidden!important; }
+  body.is-admin #admin-area {
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    box-sizing:border-box!important;
+    gap:12px!important;
+    margin:8px auto 24px!important;
+    padding:0 10px 22px!important;
+    overflow:visible!important;
+  }
+  body.is-admin #admin-area > .admin-navigation {
+    order:0!important;
+    display:block!important;
+    position:relative!important;
+    inset:auto!important;
+    float:none!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    height:auto!important;
+    max-height:none!important;
+    box-sizing:border-box!important;
+    overflow:visible!important;
+    margin:0!important;
+    padding:12px!important;
+  }
+  body.is-admin #admin-area > .admin-overview,
+  body.is-admin #admin-area > .admin-panel {
+    order:1!important;
+    display:block!important;
+    position:relative!important;
+    inset:auto!important;
+    float:none!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    box-sizing:border-box!important;
+    margin:0!important;
+    grid-column:auto!important;
+    grid-row:auto!important;
+  }
+  body.is-admin #admin-area > .admin-panel.dashboard-section-hidden {
+    display:none!important;
+  }
+  body.is-admin #admin-area .admin-shortcuts {
+    display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    grid-auto-flow:row!important;
+    align-items:stretch!important;
+    width:100%!important;
+    min-width:0!important;
+    gap:8px!important;
+    margin:0!important;
+  }
+  body.is-admin #admin-area .admin-shortcuts > a {
+    display:flex!important;
+    flex-direction:column!important;
+    justify-content:center!important;
+    align-items:center!important;
+    gap:6px!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:88px!important;
+    height:auto!important;
+    box-sizing:border-box!important;
+    padding:9px 5px!important;
+    margin:0!important;
+    border:1px solid var(--line)!important;
+    border-radius:11px!important;
+    white-space:normal!important;
+    text-align:center!important;
+    overflow:hidden!important;
+    overflow-wrap:anywhere!important;
+    line-height:1.35!important;
+  }
+  body.is-admin #admin-area .admin-shortcuts > a span {
+    display:grid!important;
+    place-items:center!important;
+    flex:0 0 34px!important;
+    width:34px!important;
+    height:34px!important;
+    margin:0!important;
+    font-size:20px!important;
+    grid-column:auto!important;
+    grid-row:auto!important;
+  }
+  body.is-admin #admin-area .admin-shortcuts > a b {
+    display:block!important;
+    width:100%!important;
+    min-width:0!important;
+    font-size:11px!important;
+    line-height:1.35!important;
+    overflow-wrap:anywhere!important;
+  }
+  body.is-admin #admin-area .admin-shortcuts > a small { display:none!important; }
+  body.is-admin #admin-area > #admin-summary {
+    padding:13px!important;
+  }
+  body.is-admin #admin-area > #admin-summary .panel-head {
+    display:flex!important;
+    flex-direction:row!important;
+    align-items:flex-start!important;
+    justify-content:space-between!important;
+    flex-wrap:wrap!important;
+    gap:8px!important;
+  }
+  body.is-admin #admin-area > #admin-summary .panel-head > div {
+    flex:1 1 180px!important;
+    min-width:0!important;
+  }
+  body.is-admin #admin-area > #admin-summary .stats {
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:8px!important;
+  }
+  body.is-admin #admin-area > #admin-summary .stat {
+    min-width:0!important;
+    padding:9px!important;
+  }
+}
+@media screen and (max-width:380px) {
+  body.is-admin #admin-area .admin-shortcuts { grid-template-columns:repeat(2,minmax(0,1fr))!important; }
+}
