@@ -1393,3 +1393,28 @@ body[data-qss-page="user-dashboard"] #member-dashboard>#my-questions{
  body[data-qss-page="user-dashboard"] #member-dashboard.panel{padding:0!important;margin:0!important}
  body[data-qss-page="user-dashboard"] #member-dashboard>.member-dashboard-sticky{padding:0!important;margin:0!important}
 }
+
+
+/* Smart admin dashboard: icon launcher and focused single-module workspace */
+body.is-admin #admin-area{margin:0 auto!important;padding-top:0!important;gap:14px!important}
+body.is-admin #admin-area>.admin-navigation{position:relative!important;top:auto!important;max-height:none!important;overflow:visible!important;border-radius:18px!important}
+body.is-admin #admin-area .admin-nav-heading{display:flex!important;align-items:center!important;justify-content:space-between!important}
+body.is-admin #admin-area .admin-shortcuts{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important}
+body.is-admin #admin-area .admin-shortcuts a{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:8px!important;min-height:116px!important;padding:12px 8px!important;text-align:center!important;border:1px solid var(--line)!important;border-radius:15px!important;background:var(--surface)!important;box-shadow:0 3px 12px rgba(10,35,65,.045)!important}
+body.is-admin #admin-area .admin-shortcuts a span{display:grid!important;place-items:center!important;width:48px!important;height:48px!important;border-radius:15px!important;font-size:25px!important;grid-row:auto!important}
+body.is-admin #admin-area .admin-shortcuts a b{font-size:12px!important;line-height:1.35!important;overflow-wrap:anywhere!important}
+body.is-admin #admin-area .admin-shortcuts a small{display:none!important}
+body.is-admin #admin-area .admin-shortcuts a.active{border-color:#1675c5!important;background:#edf6ff!important;box-shadow:0 0 0 2px #1675c51c!important}
+body.is-admin #admin-area>.admin-panel:not(#admin-summary){min-width:0!important;width:100%!important;margin:0!important;border-radius:16px!important}
+body.is-admin #admin-area>.admin-panel:not(#admin-summary)>.panel-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;flex-wrap:wrap!important}
+body.is-admin #admin-area .admin-feature-back{display:flex!important;float:right!important;position:sticky!important;top:8px!important;z-index:1500!important;margin:0 0 14px auto!important;clear:both!important;align-items:center!important;justify-content:center!important;min-height:38px!important;box-shadow:0 3px 12px rgba(10,35,65,.12)!important}
+body.is-admin #admin-area.admin-menu-collapsed>.admin-navigation{display:none!important}
+@media(max-width:800px){
+ body.is-admin #admin-area{grid-template-columns:minmax(0,1fr)!important;padding:0 10px 20px!important}
+ body.is-admin #admin-area>.admin-navigation,body.is-admin #admin-area>.admin-panel{grid-column:1!important;grid-row:auto!important}
+ body.is-admin #admin-area .admin-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+ body.is-admin #admin-area .admin-shortcuts a{min-height:100px!important;padding:9px 5px!important}
+ body.is-admin #admin-area .admin-shortcuts a span{width:42px!important;height:42px!important;font-size:22px!important}
+ body.is-admin #admin-area .admin-shortcuts a b{font-size:11px!important}
+}
+@media(max-width:380px){body.is-admin #admin-area .admin-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
