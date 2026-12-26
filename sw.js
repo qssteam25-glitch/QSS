@@ -1,4 +1,4 @@
-const CACHE_NAME="qss-shell-v7";
+const CACHE_NAME="qss-shell-v8";
 const APP_SHELL=["/","/index.html","/smart-search.html","/digital-library.html","/user.html","/user_dashboard.html","/admin_panel.html","/admin_dashboard.html","/assets/css/qss.css","/assets/js/qss-app.js","/assets/js/qss-smart-search.js","/assets/js/qss-digital-library.js","/favicon.svg","/manifest.webmanifest","/offline.html"];
 const API_PREFIXES=["/rest/","/auth/","/functions/","/storage/"];
 self.addEventListener("install",event=>{
