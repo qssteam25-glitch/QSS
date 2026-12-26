@@ -477,8 +477,8 @@ function syncDashboardFeature(){
  const isHome=!chosen;
  member.classList.toggle("member-feature-active",!isHome);
  if(home)home.classList.toggle("hidden",!isHome);
- if(summary)summary.classList.toggle("hidden",!isHome);const sticky=member.querySelector(".member-dashboard-sticky");if(sticky)sticky.classList.toggle("hidden",!isHome);
- features.forEach(el=>{const visible=isHome||el===chosen;el.classList.toggle("hidden",!visible);el.style.setProperty("display",visible?"block":"none","important")});
+ if(summary)summary.classList.remove("hidden");const sticky=member.querySelector(".member-dashboard-sticky");if(sticky)sticky.classList.remove("hidden");
+ features.forEach(el=>{const visible=!isHome&&el===chosen;el.classList.toggle("hidden",!visible);el.style.setProperty("display",visible?"block":"none","important")});
  member.querySelectorAll(".member-feature-tile").forEach(a=>{
   const active=!!chosen&&a.getAttribute("href")==="#"+chosen.id;
   a.classList.toggle("active",active);
