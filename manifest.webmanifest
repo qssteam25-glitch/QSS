@@ -37,6 +37,11 @@
       "name": "স্মার্ট সার্চ",
       "short_name": "সার্চ",
       "url": "/smart-search.html"
+    },
+    {
+      "name": "ডিজিটাল লাইব্রেরি",
+      "short_name": "লাইব্রেরি",
+      "url": "/digital-library.html"
     }
   ]
 }
