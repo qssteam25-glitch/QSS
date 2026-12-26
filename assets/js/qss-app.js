@@ -822,7 +822,7 @@ document.addEventListener("click",async e=>{
 });
 function updateQssVolumeClassOptions(form){const board=form?.elements?.board_name,gender=form?.elements?.madrasa_gender,cls=form?.elements?.class_name;if(!board||!cls)return;const old=cls.value,rows=qssPastUploadClasses.filter(x=>x.board_name===board.value&&x.is_active&&(!gender.value||x.madrasa_gender===gender.value)).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)),names=[...new Set(rows.map(x=>x.class_name))];cls.innerHTML='<option value="">'+(names.length?"জামাত নির্বাচন করুন":"এই বোর্ডে জামাত পাওয়া যায়নি")+'</option>'+names.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");cls.disabled=!board.value||!names.length;if(names.includes(old))cls.value=old;}
 document.querySelectorAll("[data-volume-create]").forEach(form=>{form.elements.board_name.addEventListener("change",()=>updateQssVolumeClassOptions(form));form.elements.madrasa_gender.addEventListener("change",()=>updateQssVolumeClassOptions(form));});
-async async function ensureQssVolumeForRecord(type,record){
+async function ensureQssVolumeForRecord(type,record){
  const board=record.board_name||null,gender=record.madrasa_gender||null,subject=type==="answer"?(record.subject_name||null):null;if(!record.exam_year||!record.class_name||!board)return null;
  const subjectScoped=type==="answer"&&!!subject;
  const base="volume_type=eq."+type+"&exam_year=eq."+encodeURIComponent(record.exam_year)+"&class_name=eq."+encodeURIComponent(record.class_name)+"&board_name=eq."+encodeURIComponent(board)+(subjectScoped?"&subject_name=eq."+encodeURIComponent(subject):"&"+(gender?"madrasa_gender=eq."+encodeURIComponent(gender):"madrasa_gender=is.null"));
