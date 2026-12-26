@@ -32,6 +32,11 @@
       "name": "সদস্য নিবন্ধন",
       "short_name": "নিবন্ধন",
       "url": "/user.html#member-register"
+    },
+    {
+      "name": "স্মার্ট সার্চ",
+      "short_name": "সার্চ",
+      "url": "/smart-search.html"
     }
   ]
 }
