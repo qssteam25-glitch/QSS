@@ -436,8 +436,8 @@ if($("admin-answer-volume-upload-form"))$("admin-answer-volume-upload-form").add
   status.textContent="স্বয়ংক্রিয়ভাবে তৈরি বিষয়ভিত্তিক ভলিউম শনাক্ত হচ্ছে...";
   const found=await api("qss_paper_volumes","GET","select=volume_id&volume_type=eq.answer&exam_year=eq."+encodeURIComponent(year)+"&board_name=eq."+encodeURIComponent(board)+"&class_name=eq."+encodeURIComponent(klass)+"&subject_name=eq."+encodeURIComponent(subject)+"&limit=1");
   volumeId=found?.[0]?.volume_id;if(!volumeId)throw Error("উত্তরপত্র জমা হয়েছে, কিন্তু স্বয়ংক্রিয় ভলিউম শনাক্ত করা যায়নি।");
-  await api("qss_paper_volumes","PATCH","volume_id=eq."+volumeId,{price,is_published:publish});
   volumeCreated=true;
+  await api("qss_paper_volumes","PATCH","volume_id=eq."+volumeId,{price,is_published:publish});
   const listing=await api("answer_marketplace_listings","POST","",{submission_id:submissionId,seller_id:adminSession.user.id,price,status:publish?"approved":"paused"});listingCreated=true;listingId=listing?.listing_id||null;
   status.textContent="সফলভাবে PDF আপলোড, ভলিউম ও ক্রয় তালিকা তৈরি হয়েছে।";
   form.reset();renderAdminAnswerUploadOptions();
