@@ -413,7 +413,14 @@ function renderAdminAnswerUploadOptions(){
   fill(klass,"শ্রেণী নির্বাচন করুন",names,preferred);klass.disabled=!gender.value||!board.value||!names.length;renderSubjects();
  };
  if(!gender.dataset.qssBound){
-  board.addEventListener("change",()=>{renderClasses("");renderSubjects("");});
+  board.addEventListener("change",()=>{
+   gender.disabled=!board.value;
+   gender.value="";
+   fill(klass,"আগে মাদরাসার ধরন নির্বাচন করুন",[],"");
+   fill(subject,"আগে শ্রেণী নির্বাচন করুন",[],"");
+   klass.disabled=subject.disabled=true;
+   if(!board.value)gender.value="";
+  });
   gender.addEventListener("change",()=>{renderClasses("");renderSubjects("");});
   klass.addEventListener("change",()=>renderSubjects(""));
   gender.dataset.qssBound="1";
