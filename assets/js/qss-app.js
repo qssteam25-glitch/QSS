@@ -477,7 +477,7 @@ function syncDashboardFeature(){
  const isHome=!chosen;
  member.classList.toggle("member-feature-active",!isHome);
  const sticky=member.querySelector(".member-dashboard-sticky");
- if(sticky)sticky.classList.remove("hidden");
+ if(sticky)sticky.classList.toggle("hidden",!isHome);
  if(home)home.classList.toggle("hidden",!isHome);
  if(summary)summary.classList.toggle("hidden",!isHome);
  // Hide every dashboard child except the fixed identity header, home grid, and the one selected feature.
