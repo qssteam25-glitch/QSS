@@ -1361,3 +1361,35 @@ body[data-qss-page="user-dashboard"] #member-dashboard .member-dashboard-sticky>
  body[data-qss-page="user-dashboard"] #member-dashboard.panel{padding:0!important}
  #member-dashboard .member-feature-back{top:176px;margin-right:0!important}
 }
+
+
+/* Definitive member dashboard layout: remove grid-induced whitespace */
+body[data-qss-page="user-dashboard"] main{
+ display:block!important;width:100%!important;max-width:100%!important;
+ margin:0!important;padding:0!important;
+}
+body[data-qss-page="user-dashboard"] #member-dashboard.panel{
+ display:block!important;grid-template:none!important;grid-column:auto!important;
+ width:100%!important;max-width:100%!important;
+ margin:0!important;padding:0!important;
+ border-radius:0 0 17px 17px!important;
+}
+body[data-qss-page="user-dashboard"] #member-dashboard>.member-dashboard-sticky{
+ position:relative!important;top:auto!important;margin:0!important;padding:0!important;
+ border:0!important;box-shadow:none!important;background:transparent!important;
+}
+body[data-qss-page="user-dashboard"] #member-dashboard>.member-dashboard-sticky.hidden{display:none!important}
+body[data-qss-page="user-dashboard"] #member-dashboard>.member-feature-home,
+body[data-qss-page="user-dashboard"] #member-dashboard>section[id],
+body[data-qss-page="user-dashboard"] #member-dashboard>#my-questions{
+ width:100%!important;margin:0!important;grid-column:auto!important;grid-row:auto!important;
+}
+#member-dashboard .member-feature-back{
+ position:sticky!important;top:8px!important;float:right!important;z-index:1500!important;
+ display:flex!important;margin:0 0 12px auto!important;clear:both!important;
+}
+@media(max-width:600px){
+ body[data-qss-page="user-dashboard"] main{padding:0!important;margin:0!important}
+ body[data-qss-page="user-dashboard"] #member-dashboard.panel{padding:0!important;margin:0!important}
+ body[data-qss-page="user-dashboard"] #member-dashboard>.member-dashboard-sticky{padding:0!important;margin:0!important}
+}
