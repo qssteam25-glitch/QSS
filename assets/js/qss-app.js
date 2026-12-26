@@ -403,11 +403,10 @@ function renderAdminAnswerUploadOptions(){
  if(!board||!klass||!subject)return;
  const fill=(el,placeholder,values,selected)=>{el.innerHTML='<option value="">'+placeholder+'</option>'+values.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join("");if(values.includes(selected))el.value=selected;};
  const boards=[...new Set((cache.paper_boards||[]).filter(x=>x.is_active!==false).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).map(x=>x.board_name).filter(Boolean))];
- const previousBoard=board.value,previousClass=klass.value,previousSubject=subject.value;
- fill(board,"বোর্ড নির্বাচন করুন",boards,previousBoard);
- const renderSubjects=()=>{const names=[...new Set((cache.paper_subjects||[]).filter(x=>x.is_active!==false&&x.board===board.value&&x.class_name===klass.value).map(x=>x.subject_name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn"));fill(subject,"বিষয় নির্বাচন করুন",names,previousSubject);subject.disabled=!board.value||!klass.value||!names.length;};
- const renderClasses=()=>{const names=[...new Set((cache.paper_classes||[]).filter(x=>x.is_active!==false&&x.board_name===board.value).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).map(x=>x.class_name).filter(Boolean))];fill(klass,"শ্রেণী নির্বাচন করুন",names,previousClass);klass.disabled=!board.value||!names.length;renderSubjects();};
- if(!board.dataset.qssBound){board.addEventListener("change",()=>{klass.value="";renderClasses()});klass.addEventListener("change",()=>{subject.value="";renderSubjects()});board.dataset.qssBound="1";}
+ const previousBoard=board.value;fill(board,"বোর্ড নির্বাচন করুন",boards,previousBoard);
+ const renderSubjects=(preferred=subject.value)=>{const names=[...new Set((cache.paper_subjects||[]).filter(x=>x.is_active!==false&&x.board===board.value&&x.class_name===klass.value).map(x=>x.subject_name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn"));fill(subject,"বিষয় নির্বাচন করুন",names,preferred);subject.disabled=!board.value||!klass.value||!names.length;};
+ const renderClasses=(preferred=klass.value)=>{const names=[...new Set((cache.paper_classes||[]).filter(x=>x.is_active!==false&&x.board_name===board.value).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).map(x=>x.class_name).filter(Boolean))];fill(klass,"শ্রেণী নির্বাচন করুন",names,preferred);klass.disabled=!board.value||!names.length;renderSubjects();};
+ if(!board.dataset.qssBound){board.addEventListener("change",()=>{renderClasses("");renderSubjects("")});klass.addEventListener("change",()=>renderSubjects(""));board.dataset.qssBound="1";}
  renderClasses();
 }
 function renderAdminAnswerVolumes(){
