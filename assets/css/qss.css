@@ -1503,3 +1503,6 @@ body.is-admin #admin-area.admin-menu-collapsed>.admin-navigation{display:none!im
 .qss-digital-open-link{text-align:center;padding:28px 10px}
 @media(max-width:760px){.qss-digital-grid{grid-template-columns:1fr}}
 @media(max-width:560px){.qss-digital-filters{grid-template-columns:1fr}.qss-digital-search{flex-direction:column}.qss-digital-meta{align-items:flex-start;flex-direction:column}.qss-digital-card{grid-template-columns:82px minmax(0,1fr);gap:9px;padding:9px}.qss-digital-cover,.qss-digital-cover img{min-height:112px}.qss-digital-actions .btn{font-size:11px;padding:7px 9px}.qss-digital-reader-head{flex-direction:column}}
+
+.qss-digital-home-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+@media(max-width:650px){.qss-digital-home-actions{width:100%}.qss-digital-home-actions .btn{flex:1;text-align:center}}
