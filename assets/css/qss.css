@@ -1287,3 +1287,16 @@ body.dark.is-admin #admin-area>#admin-summary .stat{border-color:var(--line)!imp
  #member-dashboard .member-feature-tile{min-height:102px}
  #member-dashboard .member-feature-label{font-size:11px}
 }
+
+
+/* Member dashboard cleanup: hide public homepage sections and redundant notice controls */
+body[data-qss-page="user-dashboard"]>.qss-notice-ticker,
+body[data-qss-page="user-dashboard"]>.qss-sidebar-toggle{display:none!important}
+body[data-qss-page="user-dashboard"] main>section:not(#member-auth):not(#member-dashboard):not(#admin){display:none!important}
+@media(max-width:600px){
+ #member-dashboard .member-feature-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important}
+ #member-dashboard .member-feature-tile{min-height:104px;padding:10px 5px;gap:7px}
+ #member-dashboard .member-feature-icon{width:42px;height:42px;border-radius:12px;font-size:23px}
+ #member-dashboard .member-feature-label{font-size:11px;line-height:1.35}
+ #member-dashboard .member-feature-arrow{right:6px;top:5px;font-size:17px}
+}
