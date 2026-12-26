@@ -598,11 +598,11 @@ function renderPastVolumes(){
  }
  const answerVolumes=qssPastVolumes.filter(v=>v.is_published&&v.volume_type==="answer");
  setOptions("avol-year",[...new Set(answerVolumes.map(v=>v.exam_year).filter(Boolean))].sort().reverse(),"সকল সন");
- const y=$("avol-year")?.value||"",yearRows=answerVolumes.filter(v=>!y||v.exam_year===y);
- setOptions("avol-board",[...new Set(yearRows.map(v=>v.board_name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn")),"সকল বোর্ড");
- const b=$("avol-board")?.value||"",boardRows=yearRows.filter(v=>!b||v.board_name===b);
- setOptions("avol-class",[...new Set(boardRows.map(v=>v.class_name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn")),"সকল জামাত");
- const c=$("avol-class")?.value||"",answerRows=boardRows.filter(v=>!c||v.class_name===c),answerEl=$("answer-volume-list");
+ const y=$("avol-year")?.value||"",answerYearRows=answerVolumes.filter(v=>!y||v.exam_year===y);
+ setOptions("avol-board",[...new Set(answerYearRows.map(v=>v.board_name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn")),"সকল বোর্ড");
+ const b=$("avol-board")?.value||"",answerBoardRows=answerYearRows.filter(v=>!b||v.board_name===b);
+ setOptions("avol-class",[...new Set(answerBoardRows.map(v=>v.class_name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn")),"সকল জামাত");
+ const c=$("avol-class")?.value||"",answerRows=answerBoardRows.filter(v=>!c||v.class_name===c),answerEl=$("answer-volume-list");
  if(answerEl)answerEl.innerHTML=answerRows.length?'<div class="qss-volume-table-wrap"><table class="qss-volume-table"><thead><tr><th>সন</th><th>বোর্ড</th><th>জামাত</th><th>ভলিউম</th><th>মূল্য</th><th>অবস্থা / কার্যক্রম</th></tr></thead><tbody>'+answerRows.map(v=>'<tr><td>'+esc(v.exam_year||"—")+'</td><td>'+esc(v.board_name||"—")+'</td><td>'+esc(v.class_name||"—")+'</td><td>'+esc(v.title||"উত্তরপত্র ভলিউম")+'</td><td>'+(Number(v.price)>0?'৳'+Number(v.price).toLocaleString("bn-BD"):'ফ্রি')+'</td><td>'+(Number(v.price)>0?'<div class="qss-inline-purchase"><select data-vol-method="'+v.volume_id+'"><option value="">পেমেন্ট মাধ্যম</option><option>bKash</option><option>Nagad</option><option>Rocket</option><option>Bank</option></select><input data-vol-trx="'+v.volume_id+'" placeholder="TrxID"><button class="btn btn-primary btn-small" data-volume-buy="'+v.volume_id+'">ক্রয়</button></div>':'<span class="qss-status-pill published">প্রকাশিত</span> <button class="qss-pdf-icon-btn" data-volume-open="'+v.volume_id+'">📄 ভলিউম খুলুন</button>')+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">নির্বাচিত তথ্যের কোনো উত্তরপত্র ভলিউম পাওয়া যায়নি।</div>';qssEnhanceTables(answerEl);
 }
 async function loadPastPapers(){
