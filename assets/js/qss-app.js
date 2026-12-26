@@ -456,11 +456,26 @@ function syncDashboardFeature(){
   if((needed&&!hasAdminPermission(needed))||(chosen?.hasAttribute("data-super-admin-only")&&!isSuperAdmin()))chosen=admin.querySelector("#admin-summary");
   admin.querySelectorAll(".admin-panel").forEach(x=>{const perm=adminPermissionForPanel[x.id],blocked=(perm&&!hasAdminPermission(perm))||(x.hasAttribute("data-super-admin-only")&&!isSuperAdmin()),selected=x===chosen&&!blocked;x.classList.toggle("hidden",!!blocked);x.classList.toggle("dashboard-section-hidden",!selected);x.style.setProperty("display",selected?"block":"none","important");});
   admin.querySelectorAll(".admin-shortcuts a").forEach(a=>{const id=(a.getAttribute("href")||"").slice(1),perm=adminPermissionForPanel[id],locked=(perm&&!hasAdminPermission(perm))||(a.hasAttribute("data-super-admin-only")&&!isSuperAdmin());a.classList.toggle("hidden",!!locked);a.classList.toggle("active",!!chosen&&a.getAttribute("href")==="#"+chosen.id)});
-  const mobileFeature=window.matchMedia("(max-width:800px)").matches&&chosen&&chosen.id!=="admin-summary";
-  admin.classList.toggle("admin-menu-collapsed",!!mobileFeature);
-  let menuButton=admin.querySelector("#admin-mobile-menu-toggle");
-  if(!menuButton){menuButton=document.createElement("button");menuButton.id="admin-mobile-menu-toggle";menuButton.type="button";menuButton.className="btn btn-soft btn-small";menuButton.textContent="☰ ফিচার মেনু";menuButton.addEventListener("click",()=>admin.classList.remove("admin-menu-collapsed"));}
-  if(chosen&&menuButton.parentElement!==chosen)chosen.insertBefore(menuButton,chosen.firstChild);
+  const nav=admin.querySelector(".admin-navigation");
+  const isOverview=chosen?.id==="admin-summary";
+  if(nav){nav.classList.toggle("hidden",!isOverview);nav.style.setProperty("display",isOverview?"block":"none","important");}
+  admin.classList.toggle("admin-menu-collapsed",!isOverview);
+  let back=chosen?.querySelector(":scope > .admin-feature-back");
+  if(!isOverview&&chosen){
+   if(!back){
+    back=document.createElement("button");
+    back.type="button";
+    back.className="btn btn-soft btn-small admin-feature-back";
+    back.textContent="← ড্যাশবোর্ডে ফিরুন";
+    back.setAttribute("aria-label","অ্যাডমিন ড্যাশবোর্ডে ফিরে যান");
+    back.addEventListener("click",()=>{
+     history.pushState(null,"",location.pathname+location.search+"#admin-summary");
+     syncDashboardFeature();
+     window.scrollTo({top:0,behavior:"smooth"});
+    });
+    chosen.insertBefore(back,chosen.firstChild);
+   }
+  }
   if(chosen&&location.hash!=="#"+chosen.id)history.replaceState(null,"","#"+chosen.id);
   return;
  }
