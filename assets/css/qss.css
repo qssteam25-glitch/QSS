@@ -1242,3 +1242,48 @@ body.dark.is-admin #admin-area>#admin-summary .stat{border-color:var(--line)!imp
  #member-dashboard .toolbar{flex-wrap:wrap}
  #member-dashboard .btn{max-width:100%;white-space:normal}
 }
+
+
+/* QSS member dashboard: icon home screen and one-feature-at-a-time navigation */
+#member-dashboard:not(.hidden){display:block!important;width:100%;max-width:100%;box-sizing:border-box}
+#member-dashboard>.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+#member-dashboard>#member-summary{margin:0 0 16px}
+#member-dashboard>.member-feature-home{display:block;width:100%;max-width:100%;box-sizing:border-box}
+#member-dashboard .member-home-title{display:flex;align-items:center;justify-content:space-between;margin:8px 0 16px}
+#member-dashboard .member-home-title h3{margin:0 0 5px;color:var(--deep)}
+#member-dashboard .member-home-title .sub{margin:0}
+#member-dashboard .member-feature-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;width:100%}
+#member-dashboard .member-feature-tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-width:0;min-height:132px;padding:16px 10px;border:1px solid var(--line);border-radius:15px;background:var(--surface);color:var(--ink);text-decoration:none;text-align:center;box-shadow:0 3px 12px rgba(20,60,40,.05);transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+#member-dashboard .member-feature-tile:hover,#member-dashboard .member-feature-tile:focus-visible{transform:translateY(-2px);border-color:var(--green);box-shadow:0 7px 18px rgba(20,60,40,.1);outline:none}
+#member-dashboard .member-feature-icon{display:grid;place-items:center;width:54px;height:54px;border-radius:16px;background:var(--mint);font-size:27px;line-height:1}
+#member-dashboard .member-feature-label{font-size:13px;font-weight:700;line-height:1.45;overflow-wrap:anywhere}
+#member-dashboard .member-feature-arrow{position:absolute;right:10px;top:8px;color:var(--muted);font-size:20px}
+#member-dashboard.member-feature-active>.panel-head{margin-bottom:12px}
+#member-dashboard.member-feature-active>#member-summary,#member-dashboard.member-feature-active>.member-feature-home{display:none!important}
+#member-dashboard>.hidden{display:none!important}
+#member-dashboard>section[id],#member-dashboard>#my-questions{width:100%;max-width:100%;min-width:0;margin:0;box-sizing:border-box}
+#member-dashboard .member-feature-back{display:inline-flex;margin:0 0 14px;align-items:center;gap:6px}
+#member-dashboard>section[id] .form-row{min-width:0}
+#member-dashboard>section[id] input,#member-dashboard>section[id] select,#member-dashboard>section[id] textarea{max-width:100%;min-width:0}
+@media(max-width:900px){
+ #member-dashboard .member-feature-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+ #member-dashboard .member-feature-tile{min-height:118px;padding:13px 8px}
+}
+@media(max-width:600px){
+ #member-dashboard{padding:12px!important}
+ #member-dashboard>.panel-head h2{font-size:19px}
+ #member-dashboard .member-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #member-dashboard .member-feature-tile{min-height:112px;padding:12px 7px;border-radius:13px;gap:8px}
+ #member-dashboard .member-feature-icon{width:48px;height:48px;border-radius:14px;font-size:25px}
+ #member-dashboard .member-feature-label{font-size:12px}
+ #member-dashboard>section[id]{padding:12px!important}
+ #member-dashboard>section[id] .panel-head{align-items:flex-start;flex-wrap:wrap}
+ #member-dashboard>section[id] .form-row{grid-template-columns:minmax(0,1fr)!important}
+ #member-dashboard>section[id] .table-wrap{max-width:100%;overflow-x:auto}
+}
+@media(max-width:360px){
+ #member-dashboard{padding:9px!important}
+ #member-dashboard .member-feature-grid{gap:8px}
+ #member-dashboard .member-feature-tile{min-height:102px}
+ #member-dashboard .member-feature-label{font-size:11px}
+}
