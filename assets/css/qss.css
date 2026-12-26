@@ -1582,3 +1582,25 @@ body.is-admin #manage-answer-sales .qss-answer-report-card .empty{
  body.is-admin #manage-answer-sales .qss-answer-sales-reports{grid-template-columns:1fr!important;gap:10px!important}
  body.is-admin #manage-answer-sales .qss-answer-report-card{padding:11px!important}
 }
+
+
+/* Answer sales reports: distinct standalone icon tiles */
+body.is-admin #manage-answer-sales .qss-answer-report-card>h3{
+ display:flex!important;align-items:center!important;gap:10px!important;
+}
+body.is-admin #manage-answer-sales .qss-answer-report-icon{
+ display:inline-grid!important;place-items:center!important;flex:0 0 42px!important;
+ width:42px!important;height:42px!important;border-radius:13px!important;
+ font-size:22px!important;line-height:1!important;
+ background:#eef5ff!important;border:1px solid #d9e8ff!important;
+ box-shadow:0 2px 7px rgba(25,75,130,.08)!important;
+}
+body.is-admin #manage-answer-sales .qss-icon-sales{background:#fff4e8!important;border-color:#ffe2c2!important}
+body.is-admin #manage-answer-sales .qss-icon-payment{background:#eaf8f4!important;border-color:#cceee3!important}
+body.is-admin #manage-answer-sales .qss-icon-earnings{background:#f2edff!important;border-color:#e2d8ff!important}
+body.is-admin #manage-answer-sales #admin-answer-purchases>h4{
+ display:flex!important;align-items:center!important;gap:8px!important;
+ padding:8px 10px!important;border:1px solid var(--line)!important;
+ border-radius:9px!important;background:var(--surface-2,transparent)!important;
+}
+@media(max-width:760px){body.is-admin #manage-answer-sales .qss-answer-report-icon{flex-basis:38px!important;width:38px!important;height:38px!important;font-size:20px!important}}
