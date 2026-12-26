@@ -26,12 +26,12 @@
     {
       "name": "সদস্য লগইন",
       "short_name": "লগইন",
-      "url": "/#member-login"
+      "url": "/user.html#member-login"
     },
     {
       "name": "সদস্য নিবন্ধন",
       "short_name": "নিবন্ধন",
-      "url": "/#member-register"
+      "url": "/user.html#member-register"
     }
   ]
 }

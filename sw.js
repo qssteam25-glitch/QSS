@@ -1,5 +1,5 @@
-const CACHE_NAME="qss-shell-v3";
-const APP_SHELL=["/","/index.html","/favicon.svg","/manifest.webmanifest","/offline.html"];
+const CACHE_NAME="qss-shell-v4";
+const APP_SHELL=["/","/index.html","/user.html","/user_dashboard.html","/admin_panel.html","/admin_dashboard.html","/assets/css/qss.css","/assets/js/qss-app.js","/favicon.svg","/manifest.webmanifest","/offline.html"];
 const API_PREFIXES=["/rest/","/auth/","/functions/","/storage/"];
 self.addEventListener("install",event=>{
  event.waitUntil((async()=>{
@@ -20,9 +20,9 @@ self.addEventListener("fetch",event=>{
   event.respondWith((async()=>{
    try{
     const response=await fetch(request,{cache:"no-store"});
-    if(response.ok){const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put("/index.html",copy));}
+    if(response.ok){const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put(url.pathname,copy));}
     return response;
-   }catch(e){return await caches.match("/index.html")||await caches.match("/offline.html")||Response.error();}
+   }catch(e){return await caches.match(url.pathname)||await caches.match("/index.html")||await caches.match("/offline.html")||Response.error();}
   })());
   return;
  }
