@@ -1533,3 +1533,52 @@ body.is-admin #manage-answer-sales .qss-answer-report-card table{min-width:620px
  body.is-admin #manage-answer-sales .qss-answer-sales-reports{grid-template-columns:1fr!important;gap:9px!important}
  body.is-admin #manage-answer-sales .qss-answer-report-card{padding:10px!important}
 }
+
+/* Answer sales admin: stop action overlap and organize the four work areas */
+body.is-admin #manage-answer-sales .qss-answer-upload-form>.check-row{
+ display:flex!important;align-items:center!important;justify-content:flex-start!important;
+ flex-wrap:nowrap!important;gap:9px!important;clear:both!important;
+ width:100%!important;box-sizing:border-box!important;margin:12px 0 10px!important;
+ padding:0!important;line-height:1.5!important;position:relative!important;
+}
+body.is-admin #manage-answer-sales .qss-answer-upload-form>.check-row input{
+ flex:0 0 auto!important;width:16px!important;height:16px!important;
+ margin:0!important;position:static!important;transform:none!important;
+}
+body.is-admin #manage-answer-sales .qss-answer-upload-form>button[type=submit]{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ position:static!important;float:none!important;clear:both!important;
+ width:auto!important;max-width:100%!important;margin:0 0 8px!important;
+ white-space:normal!important;line-height:1.4!important;
+}
+body.is-admin #manage-answer-sales .qss-answer-upload-form>.status{
+ display:block!important;clear:both!important;margin:5px 0 0!important;min-height:18px!important;
+}
+body.is-admin #manage-answer-sales .qss-answer-sales-reports{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:14px!important;margin-top:16px!important;align-items:stretch!important;
+}
+body.is-admin #manage-answer-sales .qss-answer-report-card{
+ display:flex!important;flex-direction:column!important;min-width:0!important;
+ padding:14px!important;border:1px solid var(--line)!important;border-radius:14px!important;
+ background:var(--surface)!important;box-shadow:0 3px 14px rgba(10,40,25,.045)!important;
+ overflow:hidden!important;
+}
+body.is-admin #manage-answer-sales .qss-answer-report-card>h3{
+ display:flex!important;align-items:center!important;gap:8px!important;
+ font-size:16px!important;line-height:1.45!important;margin:0 0 12px!important;
+ padding:0 0 9px!important;border-bottom:1px solid var(--line)!important;
+}
+body.is-admin #manage-answer-sales #admin-answer-purchases>h4{
+ font-size:13px!important;margin:10px 0 8px!important;line-height:1.5!important;
+}
+body.is-admin #manage-answer-sales #admin-answer-purchases>.divider{
+ margin:12px 0!important;
+}
+body.is-admin #manage-answer-sales .qss-answer-report-card .empty{
+ padding:18px 10px!important;border-radius:9px!important;background:var(--surface-2,transparent)!important;
+}
+@media(max-width:760px){
+ body.is-admin #manage-answer-sales .qss-answer-sales-reports{grid-template-columns:1fr!important;gap:10px!important}
+ body.is-admin #manage-answer-sales .qss-answer-report-card{padding:11px!important}
+}
