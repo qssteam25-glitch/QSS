@@ -1458,3 +1458,14 @@ body.is-admin #admin-area.admin-menu-collapsed>.admin-navigation{display:none!im
 .qss-smart-result small{font-size:12px;color:var(--muted)}
 .qss-smart-result-arrow{font-size:11px;font-weight:800;color:var(--green);align-self:flex-end}
 @media(max-width:620px){.qss-smart-search-bar{flex-direction:column}.qss-smart-search-bar .btn{width:100%}.qss-smart-results{grid-template-columns:1fr}}
+
+/* Dedicated QSS Smart Search page */
+.qss-smart-page{max-width:1100px;margin:clamp(22px,5vw,56px) auto;padding:0 16px}
+.qss-smart-search-entry{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:20px 0;padding:18px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(135deg,var(--surface),var(--mint))}
+.qss-smart-search-entry h2{margin:5px 0}
+.qss-smart-nav{display:flex;gap:18px;align-items:center}
+.qss-smart-nav a,.qss-smart-footer a{color:var(--green);text-decoration:none;font-weight:700;font-size:13px}
+.qss-smart-footer{text-align:center;margin:18px 0 40px}
+.qss-smart-page .qss-smart-search{margin:0}
+.qss-smart-page .qss-smart-search-heading h1{margin:6px 0;font-size:clamp(23px,4vw,34px)}
+@media(max-width:650px){.qss-smart-search-entry{align-items:flex-start;flex-direction:column}.qss-smart-nav{gap:10px;flex-wrap:wrap}.qss-smart-nav a{font-size:12px}}
