@@ -801,3 +801,34 @@ $("past-paper-upload-form")?.addEventListener("submit",async e=>{
 });
 window.addEventListener("hashchange",()=>{if(["#manage-past-papers","#manage-question-volumes","#manage-answer-volumes"].includes(location.hash))loadAdminPastPapers()});
 
+
+
+/* QSS Smart Search — phase 1 */
+function qssSmartNormalize(value){
+ return String(value||"").toLowerCase().replace(/[০-৯]/g,d=>"০১২৩৪৫৬৭৮৯".indexOf(d)).replace(/[অ-হড়ঢ়য়ৎংঃঁািীুূৃেৈোৌ্]/g,"$&").replace(/[.,!?;:()[\]{}"'“”‘’]/g," ").replace(/\\s+/g," ").trim();
+}
+function qssSmartSearch(){
+ const input=$("qss-smart-query"),out=$("qss-smart-results");if(!input||!out)return;
+ const raw=input.value.trim();if(!raw){out.innerHTML='<p class="sub">অনুসন্ধানের জন্য একটি শব্দ বা বাক্য লিখুন।</p>';return}
+ const normalized=qssSmartNormalize(raw);
+ const stop=new Set(["চাই","দরকার","দেখাও","দেখতে","খুঁজে","খুঁজুন","প্লিজ","আমাকে","এর","একটি","কোন","কোনো","এবং","সকল","সব","প্রশ্নপত্র","প্রশ্ন","কিতাব","বই","উত্তর","উত্তরপত্র"]);
+ const tokens=normalized.split(/\\s+/).filter(x=>x.length>1&&!stop.has(x));
+ const items=[];
+ const add=(type,title,detail,haystack,href,rank=0)=>{
+  const text=qssSmartNormalize(haystack);let score=rank;
+  for(const token of tokens)if(text.includes(token))score+=token.length>3?3:2;
+  if(score>0)items.push({type,title,detail,href,score});
+ };
+ (cache.books||[]).filter(x=>x.is_active).forEach(x=>add("বই ও শিক্ষাসামগ্রী",x.book_name,(x.category||"")+" • "+(x.marhala_id||""),[x.book_name,x.category,x.marhala_id].join(" "),"#resources"));
+ (cache.questions||[]).filter(x=>x.status==="answered"&&x.answer).forEach(x=>add("প্রকাশিত প্রশ্নোত্তর",x.question,(x.marhala||"")+" • যাচাইকৃত প্রকাশিত উত্তর",[x.question,x.answer,x.marhala].join(" "),"#public-answers"));
+ (cache.qss_library_resources||[]).forEach(x=>add("ডিজিটাল লাইব্রেরি",x.title,(x.author||"")+" • "+(x.category||""),[x.title,x.author,x.category,x.description].join(" "),"#digital-library"));
+ (qssPastPapers||[]).forEach(x=>add("বিগত বছরের প্রশ্ন",x.subject_name||x.title,[x.exam_year,x.board_name,x.class_name].filter(Boolean).join(" • "),[x.subject_name,x.title,x.exam_year,x.board_name,x.class_name,x.paper_type].join(" "),"#member-past-papers"));
+ (qssPastVolumes||[]).forEach(x=>add(x.volume_type==="answer"?"উত্তরপত্র ভলিউম":"প্রশ্নপত্র ভলিউম",x.title||x.volume_name||x.subject_name||"প্রকাশিত ভলিউম",[x.exam_year,x.board_name,x.class_name].filter(Boolean).join(" • "),[x.title,x.volume_name,x.subject_name,x.exam_year,x.board_name,x.class_name,x.volume_type].join(" "),x.volume_type==="answer"?"#member-answer-volumes":"#member-question-volumes"));
+ const unique=[...new Map(items.sort((a,b)=>b.score-a.score).map(x=>[x.type+"|"+x.title+"|"+x.detail,x])).values()].slice(0,30);
+ out.innerHTML=unique.length?'<div class="qss-smart-result-count">'+unique.length+'টি প্রাসঙ্গিক ফলাফল</div>'+unique.map(x=>'<a class="qss-smart-result" href="'+x.href+'"><span class="qss-smart-result-type">'+esc(x.type)+'</span><b>'+esc(x.title||"শিরোনাম নেই")+'</b><small>'+esc(x.detail||"")+'</small><span class="qss-smart-result-arrow">দেখুন →</span></a>').join(""):'<div class="empty">কোনো মিল পাওয়া যায়নি। বানান বা অনুসন্ধানের শব্দ পরিবর্তন করে আবার চেষ্টা করুন।</div>';
+}
+$("qss-smart-submit")?.addEventListener("click",qssSmartSearch);
+$("qss-smart-query")?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();qssSmartSearch()}});
+$("qss-smart-query")?.addEventListener("input",e=>{if(!e.target.value.trim())$("qss-smart-results").innerHTML='<p class="sub">আপনার প্রয়োজনীয় বিষয় লিখে অনুসন্ধান করুন।</p>'});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-smart-example]");if(!b)return;const input=$("qss-smart-query");if(input){input.value=b.dataset.smartExample;qssSmartSearch();input.focus()}});
+
