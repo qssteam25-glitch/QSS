@@ -389,7 +389,7 @@ async function renderAdminAnswerSales(){
   const action=status==="pending"?'<button class="btn btn-primary btn-small" data-purchase-review="'+r.request_id+'" data-state="approved">যাচাই ও অনুমোদন</button><button class="btn btn-danger btn-small" data-purchase-review="'+r.request_id+'" data-state="rejected">বাতিল</button>':'—';
   return '<tr><td><b>'+esc(s.subject_name||"উত্তরপত্র")+'</b><br>'+esc(s.class_name||"—")+' • '+esc(s.exam_year||"")+'</td><td>'+esc(u.name||u.code||"—")+'<br>'+esc(u.mobile||"—")+'</td><td>৳'+Number(r.amount||0).toLocaleString("bn-BD")+'</td><td>'+esc(r.payment_method||"—")+'<br>TrxID: <b>'+esc(r.transaction_id||"—")+'</b><br>প্রেরক: '+esc(r.sender_mobile||"—")+'</td><td>'+new Date(r.created_at).toLocaleString("bn-BD")+'</td><td><span class="badge '+(status==="approved"?"ok":status==="rejected"?"off":"wait")+'">'+(status==="approved"?"অনুমোদিত":status==="rejected"?"বাতিল":"পেন্ডিং")+'</span></td><td>'+action+'</td></tr>';
  }).join("")+'</tbody></table></div>':'<div class="empty">এই তালিকায় কোনো অর্ডার নেই।</div>';
- $("admin-answer-purchases").innerHTML='<h4>⏳ পেন্ডিং ক্রয় অনুরোধ ('+pending.length+')</h4>'+purchaseTable(pending)+'<div class="divider"></div><h4>📋 সকল ক্রয় অনুরোধ ('+requests.length+')</h4>'+purchaseTable(requests);
+ $("admin-answer-purchases").innerHTML='<h4><span class="qss-answer-report-icon qss-icon-payment" aria-hidden="true">⏳</span><span>পেন্ডিং ক্রয় অনুরোধ ('+pending.length+')</span></h4>'+purchaseTable(pending)+'<div class="divider"></div><h4><span class="qss-answer-report-icon qss-icon-library" aria-hidden="true">📋</span><span>সকল ক্রয় অনুরোধ ('+requests.length+')</span></h4>'+purchaseTable(requests);
  const earnings=cache.answer_seller_earnings||[];$("admin-answer-earnings").innerHTML=earnings.map(x=>{const seller=cache.users.find(u=>u.user_id===x.seller_id)||{},sub=cache.answer_submissions.find(s=>s.submission_id===x.submission_id)||{};return '<article class="paper-order-admin"><b>'+esc(sub.subject_name||"উত্তরপত্র")+'</b><p>বিক্রেতা: '+esc(seller.name||seller.code||x.seller_id)+' • পাওনা ৳'+Number(x.amount).toLocaleString("bn-BD")+' • '+(x.payout_status==="paid"?"পরিশোধিত":"অপেক্ষমাণ")+'</p>'+(x.payout_status==="pending"?'<button class="btn btn-primary btn-small" data-payout-paid="'+x.earning_id+'">পরিশোধ সম্পন্ন</button>':'')+'</article>'}).join("")||'<div class="empty">কোনো বিক্রয় আয় নেই।</div>';
  renderAdminAnswerUploadOptions();
  renderAdminAnswerVolumes();
@@ -413,7 +413,14 @@ function renderAdminAnswerUploadOptions(){
   fill(klass,"শ্রেণী নির্বাচন করুন",names,preferred);klass.disabled=!gender.value||!board.value||!names.length;renderSubjects();
  };
  if(!gender.dataset.qssBound){
-  board.addEventListener("change",()=>{renderClasses("");renderSubjects("");});
+  board.addEventListener("change",()=>{
+   gender.disabled=!board.value;
+   gender.value="";
+   fill(klass,"আগে মাদরাসার ধরন নির্বাচন করুন",[],"");
+   fill(subject,"আগে শ্রেণী নির্বাচন করুন",[],"");
+   klass.disabled=subject.disabled=true;
+   if(!board.value)gender.value="";
+  });
   gender.addEventListener("change",()=>{renderClasses("");renderSubjects("");});
   klass.addEventListener("change",()=>renderSubjects(""));
   gender.dataset.qssBound="1";
