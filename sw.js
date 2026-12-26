@@ -1,5 +1,5 @@
-const CACHE_NAME="qss-shell-v4";
-const APP_SHELL=["/","/index.html","/user.html","/user_dashboard.html","/admin_panel.html","/admin_dashboard.html","/assets/css/qss.css","/assets/js/qss-app.js","/favicon.svg","/manifest.webmanifest","/offline.html"];
+const CACHE_NAME="qss-shell-v5";
+const APP_SHELL=["/","/index.html","/smart-search.html","/user.html","/user_dashboard.html","/admin_panel.html","/admin_dashboard.html","/assets/css/qss.css","/assets/js/qss-app.js","/assets/js/qss-smart-search.js","/favicon.svg","/manifest.webmanifest","/offline.html"];
 const API_PREFIXES=["/rest/","/auth/","/functions/","/storage/"];
 self.addEventListener("install",event=>{
  event.waitUntil((async()=>{
