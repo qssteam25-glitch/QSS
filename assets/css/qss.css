@@ -1418,3 +1418,25 @@ body.is-admin #admin-area.admin-menu-collapsed>.admin-navigation{display:none!im
  body.is-admin #admin-area .admin-shortcuts a b{font-size:11px!important}
 }
 @media(max-width:380px){body.is-admin #admin-area .admin-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+
+
+/* Enforce exactly three admin feature icons per row on every mobile width */
+@media screen and (max-width:800px){
+ body.is-admin #admin-area>.admin-navigation .admin-shortcuts,
+ body.is-admin #admin-area .admin-shortcuts{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  grid-auto-flow:row!important;
+  gap:8px!important;
+  width:100%!important;
+ }
+ body.is-admin #admin-area>.admin-navigation .admin-shortcuts>a{
+  min-width:0!important;width:100%!important;box-sizing:border-box!important;
+ }
+}
+@media screen and (max-width:420px){
+ body.is-admin #admin-area>.admin-navigation .admin-shortcuts,
+ body.is-admin #admin-area .admin-shortcuts{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ }
+}
