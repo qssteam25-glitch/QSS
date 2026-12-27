@@ -1838,3 +1838,75 @@ body.dark .qss-status-pill.neutral {
 .qss-answer-sales-table td.qss-volume-action-cell{text-align:center;vertical-align:middle;white-space:nowrap}
 .qss-answer-sales-table .qss-volume-action-gap{height:6px}
 @media(max-width:700px){.qss-answer-sales-table{min-width:1120px}.qss-answer-sales-table th,.qss-answer-sales-table td{padding:10px 12px!important}}
+
+
+/* Definitive layout for Super Admin > তৈরি উত্তরপত্র বিক্রয় */
+body.is-admin #manage-answer-sales .qss-answer-sales-reports{
+ display:grid!important;
+ grid-template-columns:repeat(12,minmax(0,1fr))!important;
+ gap:16px!important;
+ align-items:start!important;
+ width:100%!important;
+}
+body.is-admin #manage-answer-sales .qss-answer-report-card:nth-child(1){
+ grid-column:1 / -1!important;
+ width:100%!important;
+ min-width:0!important;
+}
+body.is-admin #manage-answer-sales .qss-answer-report-card:nth-child(2){
+ grid-column:span 4!important;
+ min-width:0!important;
+}
+body.is-admin #manage-answer-sales .qss-answer-report-card:nth-child(3){
+ grid-column:span 8!important;
+ min-width:0!important;
+}
+body.is-admin #manage-answer-sales .qss-answer-report-card:nth-child(4){
+ grid-column:span 4!important;
+ min-width:0!important;
+}
+body.is-admin #manage-answer-sales #admin-answer-sales-volume-list,
+body.is-admin #manage-answer-sales .qss-answer-sales-table-wrap{
+ display:block!important;
+ width:100%!important;
+ max-width:100%!important;
+ min-width:0!important;
+ overflow-x:auto!important;
+}
+body.is-admin #manage-answer-sales .qss-answer-sales-table{
+ display:table!important;
+ width:100%!important;
+ min-width:1450px!important;
+ table-layout:auto!important;
+ border-collapse:collapse!important;
+}
+body.is-admin #manage-answer-sales .qss-answer-sales-table th,
+body.is-admin #manage-answer-sales .qss-answer-sales-table td{
+ white-space:normal!important;
+ vertical-align:middle!important;
+}
+body.is-admin #manage-answer-sales .qss-answer-sales-table th:nth-child(1),
+body.is-admin #manage-answer-sales .qss-answer-sales-table td:nth-child(1){min-width:120px!important}
+body.is-admin #manage-answer-sales .qss-answer-sales-table th:nth-child(2),
+body.is-admin #manage-answer-sales .qss-answer-sales-table td:nth-child(2){min-width:120px!important}
+body.is-admin #manage-answer-sales .qss-answer-sales-table th:nth-child(3),
+body.is-admin #manage-answer-sales .qss-answer-sales-table td:nth-child(3){min-width:270px!important}
+body.is-admin #manage-answer-sales .qss-answer-sales-table th:nth-child(4),
+body.is-admin #manage-answer-sales .qss-answer-sales-table td:nth-child(4){min-width:150px!important}
+body.is-admin #manage-answer-sales .qss-answer-sales-table th:nth-child(5),
+body.is-admin #manage-answer-sales .qss-answer-sales-table td:nth-child(5){min-width:220px!important}
+body.is-admin #manage-answer-sales .qss-answer-sales-table th:nth-child(6),
+body.is-admin #manage-answer-sales .qss-answer-sales-table td:nth-child(6){min-width:90px!important}
+body.is-admin #manage-answer-sales .qss-answer-sales-table th:nth-child(7),
+body.is-admin #manage-answer-sales .qss-answer-sales-table td:nth-child(7){min-width:110px!important}
+body.is-admin #manage-answer-sales .qss-answer-sales-table th:nth-child(8),
+body.is-admin #manage-answer-sales .qss-answer-sales-table td:nth-child(8),
+body.is-admin #manage-answer-sales .qss-answer-sales-table th:nth-child(9),
+body.is-admin #manage-answer-sales .qss-answer-sales-table td:nth-child(9){min-width:115px!important;text-align:center!important}
+body.is-admin #manage-answer-sales .qss-answer-sales-table th:nth-child(10),
+body.is-admin #manage-answer-sales .qss-answer-sales-table td:nth-child(10){min-width:150px!important;text-align:center!important}
+@media(max-width:760px){
+ body.is-admin #manage-answer-sales .qss-answer-sales-reports{grid-template-columns:minmax(0,1fr)!important}
+ body.is-admin #manage-answer-sales .qss-answer-report-card:nth-child(n){grid-column:1 / -1!important;width:100%!important}
+ body.is-admin #manage-answer-sales .qss-answer-sales-table{min-width:1450px!important}
+}
