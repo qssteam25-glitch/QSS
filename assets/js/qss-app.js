@@ -1018,7 +1018,7 @@ function renderQssApprovedAnswerPicker(form){
  if(!year||!board||!klass||!subject){host.innerHTML='<div class="empty">প্রথমে শিক্ষাবর্ষ, বোর্ড, মাদরাসার ধরন, জামাত ও বিষয় নির্বাচন করুন।</div>';return;}
  const rows=(cache.answer_submissions||[]).filter(x=>x.status==="approved"&&x.submission_mode==="files"&&x.pdf_path&&x.exam_year===year&&x.board_name===board&&x.class_name===klass&&x.subject_name===subject&&(gender==="both"||!gender||x.madrasa_gender===gender));
  if(!rows.length){host.innerHTML='<div class="empty">এই নির্বাচনের জন্য আগে থেকে অনুমোদিত PDF পাওয়া যায়নি। চাইলে নিচে নতুন PDF আপলোড করুন।</div>';return;}
- host.innerHTML=rows.map(x=>'<label class="qss-approved-answer-option"><input type="checkbox" name="approved_submission_ids" value="'+esc(x.submission_id)+'"><span><b>'+esc(x.answer_code||x.subject_name||"অনুমোদিত উত্তরপত্র")+'</b><small>'+esc(x.exam_year)+' • '+esc(x.class_name)+' • '+esc(x.subject_name)+' • '+(x.madrasa_gender==="male"?"ছাত্র":x.madrasa_gender==="female"?"ছাত্রী":"উভয়")+'</small></span></label>').join("");
+ host.innerHTML=rows.map(x=>'<label class="qss-approved-answer-option"><input type="radio" name="approved_submission_id" value="'+esc(x.submission_id)+'"><span><b>'+esc(x.answer_code||x.subject_name||"অনুমোদিত উত্তরপত্র")+'</b><small>'+esc(x.exam_year)+' • '+esc(x.class_name)+' • '+esc(x.subject_name)+' • '+(x.madrasa_gender==="male"?"ছাত্র":x.madrasa_gender==="female"?"ছাত্রী":"উভয়")+'</small></span></label>').join("");
 }
 document.querySelectorAll('[data-volume-create="answer"]').forEach(form=>{
  ["exam_year","board_name","madrasa_gender","class_name","subject_name"].forEach(name=>form.elements[name]?.addEventListener("change",()=>renderQssApprovedAnswerPicker(form)));
@@ -1028,7 +1028,8 @@ document.querySelectorAll("[data-volume-create]").forEach(form=>form.addEventLis
  e.preventDefault();const btn=e.submitter,type=form.dataset.volumeCreate,year=form.elements.exam_year.value.trim(),board=form.elements.board_name.value,genderChoice=form.elements.madrasa_gender?.value||"",gender=genderChoice==="both"?null:genderChoice||null,klass=form.elements.class_name.value,subject=type==="answer"?(form.elements.subject_name?.value||""):null,price=Number(form.elements.price.value||0);
  if(!year||!board||!klass||!Number.isFinite(price)||price<0||(type==="answer"&&(!subject||!genderChoice))){alert("শিক্ষাবর্ষ, বোর্ড, মাদরাসার ধরন, জামাত, বিষয় ও সঠিক মূল্য দিন।");return;}
  const newFiles=type==="answer"?Array.from(form.elements.answer_pdfs?.files||[]):[];
- const selectedIds=type==="answer"?Array.from(form.querySelectorAll('[name="approved_submission_ids"]:checked')).map(x=>x.value):[];
+  if(type==="answer"&&newFiles.length>1){alert("একটি ভলিউমের জন্য একটি PDF-ই আপলোড করা যাবে।");return;}
+ const selectedAnswer=form.querySelector('[name="approved_submission_id"]:checked');const selectedIds=type==="answer"?(selectedAnswer?[selectedAnswer.value]:[]):[];
  if(type==="answer"&&!newFiles.length&&!selectedIds.length){alert("অন্তত একটি নতুন PDF আপলোড করুন অথবা অনুমোদিত PDF তালিকা থেকে নির্বাচন করুন।");return;}
  for(const file of newFiles){if(!file.name.toLowerCase().endsWith(".pdf")||(file.type&&file.type!=="application/pdf")){alert("শুধু PDF ফাইল আপলোড করা যাবে: "+file.name);return;}if(file.size>50*1024*1024){alert("প্রতি PDF সর্বোচ্চ ৫০ MB হতে পারবে: "+file.name);return;}}
  if(type==="answer"&&(!adminSession?.user?.id||!hasAdminPermission("past_papers"))){alert("এই ফিচার ব্যবহারের অনুমতি নেই।");return;}btn.disabled=true;const uploadedPaths=[],createdSubmissionIds=[];let createdVolumeId=null;
