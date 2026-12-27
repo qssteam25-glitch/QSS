@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "modules": [
+    {
+      "id": "manage-questions",
+      "title": "প্রশ্নোত্তর ব্যবস্থাপনা",
+      "permission": "questions",
+      "superAdminOnly": false
+    },
+    {
+      "id": "manage-paper-boards",
+      "title": "বোর্ড ব্যবস্থাপনা",
+      "permission": "boards",
+      "superAdminOnly": false
+    },
+    {
+      "id": "manage-paper-classes",
+      "title": "শ্রেণি ও মারহালা ব্যবস্থাপনা",
+      "permission": "classes",
+      "superAdminOnly": false
+    },
+    {
+      "id": "manage-paper-subjects",
+      "title": "কিতাব, বিষয় ও মূল্য ব্যবস্থাপনা",
+      "permission": "subjects",
+      "superAdminOnly": false
+    },
+    {
+      "id": "manage-answer-submissions",
+      "title": "উত্তরপত্র জমা ও অনুমোদন",
+      "permission": "submissions",
+      "superAdminOnly": false
+    },
+    {
+      "id": "manage-answer-sales",
+      "title": "তৈরি উত্তরপত্র বিক্রয়",
+      "permission": "sales",
+      "superAdminOnly": false
+    },
+    {
+      "id": "manage-past-papers",
+      "title": "বিগত বছরের প্রশ্নপত্র",
+      "permission": "past_papers",
+      "superAdminOnly": false
+    },
+    {
+      "id": "manage-question-volumes",
+      "title": "প্রশ্নপত্র ভলিউম ব্যবস্থাপনা",
+      "permission": "question_volumes",
+      "superAdminOnly": false
+    },
+    {
+      "id": "manage-answer-volumes",
+      "title": "উত্তরপত্র ভলিউম ব্যবস্থাপনা",
+      "permission": "answer_volumes",
+      "superAdminOnly": false
+    },
+    {
+      "id": "manage-paper-orders",
+      "title": "প্রশ্নপত্র অর্ডার যাচাই",
+      "permission": "paper_orders",
+      "superAdminOnly": false
+    },
+    {
+      "id": "manage-paper-payments",
+      "title": "পেমেন্ট নির্দেশনা",
+      "permission": "settings",
+      "superAdminOnly": false
+    },
+    {
+      "id": "manage-books",
+      "title": "বই ব্যবস্থাপনা",
+      "permission": "books",
+      "superAdminOnly": false
+    },
+    {
+      "id": "manage-users",
+      "title": "সদস্য ও অনুমোদন",
+      "permission": "members",
+      "superAdminOnly": false
+    },
+    {
+      "id": "manage-orders",
+      "title": "অর্ডার ব্যবস্থাপনা",
+      "permission": "orders",
+      "superAdminOnly": false
+    },
+    {
+      "id": "manage-payments",
+      "title": "পেমেন্ট ব্যবস্থাপনা",
+      "permission": "payments",
+      "superAdminOnly": false
+    },
+    {
+      "id": "manage-marhala",
+      "title": "মারহালা ব্যবস্থাপনা",
+      "permission": "books",
+      "superAdminOnly": false
+    },
+    {
+      "id": "manage-categories",
+      "title": "ক্যাটাগরি ব্যবস্থাপনা",
+      "permission": "books",
+      "superAdminOnly": false
+    },
+    {
+      "id": "manage-promo",
+      "title": "প্রোমো কোড ব্যবস্থাপনা",
+      "permission": "promo_codes",
+      "superAdminOnly": false
+    },
+    {
+      "id": "manage-homepage",
+      "title": "হোমপেজ কনটেন্ট ব্যবস্থাপনা",
+      "permission": "settings",
+      "superAdminOnly": false
+    },
+    {
+      "id": "manage-settings",
+      "title": "সাইট সেটিংস",
+      "permission": "settings",
+      "superAdminOnly": false
+    },
+    {
+      "id": "manage-practice",
+      "title": "অনুশীলনী প্রশ্ন ব্যাংক",
+      "permission": "practice",
+      "superAdminOnly": false
+    },
+    {
+      "id": "manage-notifications",
+      "title": "সদস্য নোটিফিকেশন",
+      "permission": "notifications",
+      "superAdminOnly": false
+    },
+    {
+      "id": "manage-audit",
+      "title": "অডিট লগ",
+      "permission": "audit_logs",
+      "superAdminOnly": false
+    },
+    {
+      "id": "manage-support",
+      "title": "সদস্য সহায়তা ও অভিযোগ",
+      "permission": "support",
+      "superAdminOnly": false
+    },
+    {
+      "id": "manage-library",
+      "title": "ডিজিটাল লাইব্রেরি",
+      "permission": "digital_library",
+      "superAdminOnly": false
+    },
+    {
+      "id": "manage-reports",
+      "title": "রিপোর্ট ও পরিসংখ্যান",
+      "permission": "reports",
+      "superAdminOnly": false
+    },
+    {
+      "id": "manage-admins",
+      "title": "অ্যাডমিন ও পারমিশন",
+      "permission": null,
+      "superAdminOnly": true
+    }
+  ]
+}
