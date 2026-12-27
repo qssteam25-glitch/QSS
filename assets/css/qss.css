@@ -1750,3 +1750,79 @@ body.is-admin #manage-answer-volumes .qss-volume-form .qss-answer-volume-upload,
 .qss-approved-answer-option small{font-size:10px;color:var(--muted)}
 @media(max-width:700px){body.is-admin #manage-answer-volumes .qss-answer-volume-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){body.is-admin #manage-answer-volumes .qss-answer-volume-grid,.qss-approved-answer-picker{grid-template-columns:1fr}}
+
+
+/* Dark mode readability: use theme tokens for labels and supporting text across dashboards. */
+body.dark .field label,
+body.dark .qss-volume-form label,
+body.dark .qss-answer-volume-upload label,
+body.dark .qss-answer-volume-existing label,
+body.dark .nav-inner a,
+body.dark .password-toggle,
+body.dark .sub,
+body.dark .status,
+body.dark .empty,
+body.dark .member-feature-label,
+body.dark .member-feature-arrow,
+body.dark .paper-order-card,
+body.dark .paper-order-admin,
+body.dark .qss-volume-table td,
+body.dark .qss-volume-table th,
+body.dark .qss-approved-answer-option,
+body.dark .qss-approved-answer-option span,
+body.dark .qss-approved-answer-option small {
+  color: var(--ink) !important;
+}
+body.dark .field label,
+body.dark .qss-volume-form label,
+body.dark .qss-answer-volume-upload label,
+body.dark .qss-answer-volume-existing label,
+body.dark .nav-inner a,
+body.dark .password-toggle,
+body.dark .sub,
+body.dark .status,
+body.dark .empty,
+body.dark .member-quick-grid a small,
+body.dark .admin-shortcuts a small {
+  color: var(--muted) !important;
+}
+body.dark .paper-order-card,
+body.dark .paper-order-admin,
+body.dark .qss-approved-answer-option,
+body.dark .qss-volume-table-wrap,
+body.dark .table-wrap {
+  background-color: var(--surface);
+  border-color: var(--line);
+}
+body.dark .qss-volume-table th,
+body.dark th {
+  background: var(--mint) !important;
+  color: var(--ink) !important;
+}
+body.dark .qss-volume-table td,
+body.dark td {
+  border-color: var(--line) !important;
+}
+body.dark .qss-inline-purchase input,
+body.dark .qss-inline-purchase select,
+body.dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+body.dark select,
+body.dark textarea {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+body.dark input::placeholder,
+body.dark textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+body.dark a:not(.btn):not(.qss-pdf-icon-btn) {
+  color: #8bd6ad;
+}
+body.dark .badge,
+body.dark .qss-status-pill.neutral {
+  background: var(--mint);
+  color: var(--ink);
+  border-color: var(--line);
+}
