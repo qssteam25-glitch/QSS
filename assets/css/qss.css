@@ -1910,3 +1910,7 @@ body.is-admin #manage-answer-sales .qss-answer-sales-table td:nth-child(10){min-
  body.is-admin #manage-answer-sales .qss-answer-report-card:nth-child(n){grid-column:1 / -1!important;width:100%!important}
  body.is-admin #manage-answer-sales .qss-answer-sales-table{min-width:1450px!important}
 }
+
+/* Ensure the first two answer-sales sections are stacked on separate full-width rows. */
+body.is-admin #manage-answer-sales .qss-answer-report-card:nth-child(1){grid-column:1 / -1!important;width:100%!important}
+body.is-admin #manage-answer-sales .qss-answer-report-card:nth-child(2){grid-column:1 / -1!important;width:100%!important}
