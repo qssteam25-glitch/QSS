@@ -1920,3 +1920,19 @@ body.is-admin #manage-answer-sales .qss-answer-report-card:nth-child(2){grid-col
 .qss-admin-volume-filters label{display:flex;flex-direction:column;gap:5px;min-width:145px;flex:1;font-size:13px;font-weight:600}
 .qss-admin-volume-filters select{width:100%;min-height:38px;padding:7px 10px;border:1px solid var(--border,#cbd5e1);border-radius:8px;background:var(--card,#fff);color:inherit}
 @media(max-width:600px){.qss-admin-volume-filters label{min-width:calc(50% - 8px)}.qss-admin-volume-filters button{width:100%}}
+
+/* Dashboard header notification center */
+.qss-header-notifications{position:relative;display:flex;align-items:center;margin-left:auto;z-index:80}
+.qss-header-notification-toggle{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:42px;height:38px;padding:0 10px;border:1px solid var(--line,#d8e2ed);border-radius:12px;background:var(--panel,#fff);color:var(--text,#17324d);font-size:19px;cursor:pointer}
+.qss-header-notification-count{position:absolute;top:-7px;right:-7px;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#d92d45;color:#fff;font:700 11px/19px system-ui;text-align:center}
+.qss-header-notification-list{position:absolute;top:calc(100% + 10px);right:0;width:min(360px,calc(100vw - 24px));max-height:min(70vh,480px);overflow:auto;padding:7px;border:1px solid var(--line,#d8e2ed);border-radius:14px;background:var(--panel,#fff);box-shadow:0 14px 38px #102a4330}
+.qss-header-notification-list[hidden],.qss-header-notification-count[hidden]{display:none!important}
+.qss-header-notification-item{display:block;width:100%;padding:11px 12px;border:0;border-bottom:1px solid var(--line,#e5ebf1);background:transparent;color:var(--text,#17324d);text-align:left;cursor:pointer;border-radius:8px}
+.qss-header-notification-item:hover{background:var(--soft,#f2f6fa)}
+.qss-header-notification-item.is-unread{background:color-mix(in srgb,#2877c7 8%,transparent)}
+.qss-header-notification-title,.qss-header-notification-message{display:block;overflow-wrap:anywhere}
+.qss-header-notification-title{font-weight:700;margin-bottom:3px}
+.qss-header-notification-message{font-size:13px;opacity:.82}
+.qss-header-notification-item small{display:block;margin-top:5px;opacity:.65}
+.qss-header-notification-empty{padding:20px 12px;text-align:center;color:var(--muted,#68788a)}
+@media(max-width:600px){.qss-header-notifications{margin-left:auto;margin-right:4px}.qss-header-notification-list{right:-42px;width:min(340px,calc(100vw - 20px))}}
