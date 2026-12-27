@@ -987,7 +987,7 @@ document.querySelectorAll("[data-volume-create]").forEach(form=>form.addEventLis
   }
   const total=records.length+createdSubmissionIds.length;
   alert((type==="question"?"প্রশ্নপত্র":"উত্তরপত্র")+" ভলিউম তৈরি/হালনাগাদ হয়েছে। "+total+"টি PDF/কিতাব যুক্ত হয়েছে। ভলিউমটি অপ্রকাশিত রাখা হয়েছে; যাচাই শেষে তালিকা থেকে প্রকাশ করুন।");
-  form.reset();form.elements.price.value="0";updateQssVolumeClassOptions(form);renderQssApprovedAnswerPicker(form);await loadAdminPastPapers();
+  form.reset();form.elements.price.value="0";updateQssVolumeClassOptions(form);renderQssApprovedAnswerPicker(form);await loadAdmin();
  }catch(err){
   for(const id of createdSubmissionIds){try{await api("qss_answer_volume_items","DELETE","volume_id=eq."+createdVolumeId+"&submission_id=eq."+id)}catch(_){}try{await api("answer_submissions","DELETE","submission_id=eq."+id)}catch(_){}}
   for(const path of uploadedPaths){try{await fetch(SUPABASE_URL+"/storage/v1/object/answer-submissions/"+path.split("/").map(encodeURIComponent).join("/"),{method:"DELETE",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+token()}})}catch(_){}}
