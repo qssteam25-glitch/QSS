@@ -919,7 +919,7 @@ async function loadPastPapers(){
  }catch(e){$("past-paper-list").innerHTML='<div class="empty">প্রশ্নপত্র লোড হয়নি: '+esc(e.message)+'</div>'}
 }
 async function loadAdminPastPapers(){
- if(!hasAdminPermission("past_papers"))return;
+ if(!hasAdminPermission("past_papers")&&!hasAdminPermission("question_volumes")&&!hasAdminPermission("answer_volumes"))return;
  const settled=await Promise.allSettled([
   api("qss_past_papers","GET","select=*&order=created_at.desc"),
   api("qss_paper_purchases","GET","select=*&order=created_at.desc"),
