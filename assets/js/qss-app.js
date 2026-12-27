@@ -671,11 +671,11 @@ function syncDashboardFeature(){
   let target=location.hash?document.getElementById(decodeURIComponent(location.hash.slice(1))):null;
   let chosen=target?.closest(".admin-panel");
   if(!chosen||!admin.contains(chosen))chosen=admin.querySelector("#admin-summary")||admin.querySelector(".admin-panel");
-  const needed=adminPermissionForPanel[chosen?.id];
+  const needed=chosen?.dataset.adminPermission||adminPermissionForPanel[chosen?.id];
   const chosenBlocked=chosen?.id!=="admin-summary"&&!isSuperAdmin()&&(!needed||!hasAdminPermission(needed));
   if(chosenBlocked||(chosen?.hasAttribute("data-super-admin-only")&&!isSuperAdmin()))chosen=admin.querySelector("#admin-summary");
-  admin.querySelectorAll(".admin-panel").forEach(x=>{const perm=adminPermissionForPanel[x.id],blocked=x.id!=="admin-summary"&&!isSuperAdmin()&&(!perm||!hasAdminPermission(perm))||(x.hasAttribute("data-super-admin-only")&&!isSuperAdmin()),selected=x===chosen&&!blocked;x.classList.toggle("hidden",!!blocked);x.classList.toggle("dashboard-section-hidden",!selected);x.style.setProperty("display",selected?"block":"none","important");});
-  admin.querySelectorAll(".admin-shortcuts a").forEach(a=>{const id=(a.getAttribute("href")||"").slice(1),perm=adminPermissionForPanel[id],locked=id!=="admin-summary"&&!isSuperAdmin()&&(!perm||!hasAdminPermission(perm))||(a.hasAttribute("data-super-admin-only")&&!isSuperAdmin());a.classList.toggle("hidden",!!locked);a.classList.toggle("active",!!chosen&&a.getAttribute("href")==="#"+chosen.id)});
+  admin.querySelectorAll(".admin-panel").forEach(x=>{const perm=x.dataset.adminPermission||adminPermissionForPanel[x.id],blocked=x.id!=="admin-summary"&&!isSuperAdmin()&&(!perm||!hasAdminPermission(perm))||(x.hasAttribute("data-super-admin-only")&&!isSuperAdmin()),selected=x===chosen&&!blocked;x.classList.toggle("hidden",!!blocked);x.classList.toggle("dashboard-section-hidden",!selected);x.style.setProperty("display",selected?"block":"none","important");});
+  admin.querySelectorAll(".admin-shortcuts a").forEach(a=>{const id=(a.getAttribute("href")||"").slice(1),perm=a.dataset.adminPermission||adminPermissionForPanel[id],locked=id!=="admin-summary"&&!isSuperAdmin()&&(!perm||!hasAdminPermission(perm))||(a.hasAttribute("data-super-admin-only")&&!isSuperAdmin());a.classList.toggle("hidden",!!locked);a.classList.toggle("active",!!chosen&&a.getAttribute("href")==="#"+chosen.id)});
   const nav=admin.querySelector(".admin-navigation");
   const isOverview=chosen?.id==="admin-summary";
   if(nav){nav.classList.toggle("hidden",!isOverview);nav.style.setProperty("display",isOverview?"block":"none","important");}
