@@ -513,11 +513,21 @@ async function renderAdminAnswerVolumes(){
    return {volume:v,submissions};
   }catch(_){return {volume:v,submissions:[]}}
  }));
- host.innerHTML='<div class="qss-volume-table-wrap qss-answer-sales-table-wrap"><table class="qss-volume-table qss-answer-sales-table"><thead><tr><th>সন</th><th>মাদরাসার ধরন</th><th>বোর্ড</th><th>শ্রেণী</th><th>বিষয়</th><th>মূল্য</th><th>অবস্থা</th><th>প্রিভিউ</th><th>ডিলিট</th><th>প্রকাশ / অপ্রকাশ</th></tr></thead><tbody>'+prepared.map(({volume:v,submissions})=>{
-  const previews=submissions.map(s=>'<button type="button" class="btn btn-soft btn-small" data-sales-volume-preview="'+esc(s.submission_id)+'">👁️ প্রিভিউ</button>').join('<div class="qss-volume-action-gap"></div>');
-  const deletes=submissions.filter(s=>s.user_id===adminSession?.user?.id).map(s=>'<button type="button" class="btn btn-danger btn-small" data-sales-volume-delete="'+esc(s.submission_id)+'" data-volume-id="'+esc(v.volume_id)+'">🗑️ ডিলিট</button>').join('<div class="qss-volume-action-gap"></div>');
-  return '<tr><td>'+esc(v.exam_year)+'</td><td>'+(v.madrasa_gender==="male"?"পুরুষ":v.madrasa_gender==="female"?"মহিলা":v.madrasa_gender==="both"?"উভয়":"—")+'</td><td>'+esc(v.board_name)+'</td><td>'+esc(v.class_name)+'</td><td>'+esc(v.subject_name)+'</td><td>৳'+Number(v.price||0).toLocaleString("bn-BD")+'</td><td><span class="qss-status-pill '+(v.is_published?"published":"unpublished")+'">'+(v.is_published?"প্রকাশিত":"অপ্রকাশিত")+'</span></td><td class="qss-volume-action-cell">'+(previews||'—')+'</td><td class="qss-volume-action-cell">'+(deletes||'—')+'</td><td class="qss-volume-action-cell"><button type="button" class="btn btn-soft btn-small" data-sales-volume-publish="'+v.volume_id+'" data-state="'+(!v.is_published)+'">'+(v.is_published?"অপ্রকাশ করুন":"প্রকাশ করুন")+'</button></td></tr>';
- }).join("")+'</tbody></table></div>';
+ const option=key=>'<option value="">সকল '+(key==="exam_year"?"সন":key==="board_name"?"বোর্ড":"শ্রেণি")+'</option>'+[...new Set(prepared.map(x=>String(x.volume[key]||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn",{numeric:true})).map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join("");
+ const render=()=>{
+  const year=host.querySelector("[data-sales-filter-year]")?.value||"",board=host.querySelector("[data-sales-filter-board]")?.value||"",klass=host.querySelector("[data-sales-filter-class]")?.value||"";
+  const filtered=prepared.filter(({volume:v})=>(!year||String(v.exam_year||"")===year)&&(!board||String(v.board_name||"")===board)&&(!klass||String(v.class_name||"")===klass));
+  const table=filtered.length?'<div class="qss-volume-table-wrap qss-answer-sales-table-wrap"><table class="qss-volume-table qss-answer-sales-table"><thead><tr><th>সন</th><th>মাদরাসার ধরন</th><th>বোর্ড</th><th>শ্রেণী</th><th>বিষয়</th><th>মূল্য</th><th>অবস্থা</th><th>প্রিভিউ</th><th>ডিলিট</th><th>প্রকাশ / অপ্রকাশ</th></tr></thead><tbody>'+filtered.map(({volume:v,submissions})=>{
+   const previews=submissions.map(s=>'<button type="button" class="btn btn-soft btn-small" data-sales-volume-preview="'+esc(s.submission_id)+'">👁️ প্রিভিউ</button>').join('<div class="qss-volume-action-gap"></div>');
+   const deletes=submissions.filter(s=>s.user_id===adminSession?.user?.id).map(s=>'<button type="button" class="btn btn-danger btn-small" data-sales-volume-delete="'+esc(s.submission_id)+'" data-volume-id="'+esc(v.volume_id)+'">🗑️ ডিলিট</button>').join('<div class="qss-volume-action-gap"></div>');
+   return '<tr><td>'+esc(v.exam_year)+'</td><td>'+(v.madrasa_gender==="male"?"পুরুষ":v.madrasa_gender==="female"?"মহিলা":v.madrasa_gender==="both"?"উভয়":"—")+'</td><td>'+esc(v.board_name)+'</td><td>'+esc(v.class_name)+'</td><td>'+esc(v.subject_name)+'</td><td>৳'+Number(v.price||0).toLocaleString("bn-BD")+'</td><td><span class="qss-status-pill '+(v.is_published?"published":"unpublished")+'">'+(v.is_published?"প্রকাশিত":"অপ্রকাশিত")+'</span></td><td class="qss-volume-action-cell">'+(previews||"—")+'</td><td class="qss-volume-action-cell">'+(deletes||"—")+'</td><td class="qss-volume-action-cell"><button type="button" class="btn btn-soft btn-small" data-sales-volume-publish="'+v.volume_id+'" data-state="'+(!v.is_published)+'">'+(v.is_published?"অপ্রকাশ করুন":"প্রকাশ করুন")+'</button></td></tr>';
+  }).join("")+'</tbody></table></div>':'<div class="empty">নির্বাচিত সন, বোর্ড ও শ্রেণিতে কোনো উত্তরপত্র ভলিউম পাওয়া যায়নি।</div>';
+  const result=host.querySelector("[data-sales-volume-results]");if(result)result.innerHTML=table;
+ };
+ host.innerHTML='<div class="qss-admin-volume-filters"><label>সন <select data-sales-filter-year>'+option("exam_year")+'</select></label><label>বোর্ড <select data-sales-filter-board>'+option("board_name")+'</select></label><label>শ্রেণি <select data-sales-filter-class>'+option("class_name")+'</select></label><button type="button" class="btn btn-soft btn-small" data-sales-filter-reset>ফিল্টার মুছুন</button></div><div data-sales-volume-results></div>';
+ host.querySelectorAll("select").forEach(x=>x.addEventListener("change",render));
+ host.querySelector("[data-sales-filter-reset]")?.addEventListener("click",()=>{host.querySelectorAll("select").forEach(x=>x.value="");render();});
+ render();
 }
 
 if($("admin-answer-volume-upload-form"))$("admin-answer-volume-upload-form").addEventListener("submit",async e=>{
