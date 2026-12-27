@@ -1735,3 +1735,18 @@ body.is-admin #manage-answer-sales #admin-answer-purchases>h4{
 @media screen and (max-width:380px) {
   body.is-admin #admin-area .admin-shortcuts { grid-template-columns:repeat(2,minmax(0,1fr))!important; }
 }
+
+/* Answer volume form: compact three-column layout */
+body.is-admin #manage-answer-volumes .qss-answer-volume-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 12px;align-items:start}
+body.is-admin #manage-answer-volumes .qss-volume-form .field{min-width:0;margin:3px 0;gap:3px}
+body.is-admin #manage-answer-volumes .qss-volume-form .field>label{font-size:12px;margin:0 0 1px;line-height:1.3}
+body.is-admin #manage-answer-volumes .qss-volume-form input,body.is-admin #manage-answer-volumes .qss-volume-form select{min-width:0;width:100%;min-height:36px;padding:6px 9px}
+body.is-admin #manage-answer-volumes .qss-volume-form h3{margin:0 0 7px}
+body.is-admin #manage-answer-volumes .qss-volume-form .qss-answer-volume-upload,body.is-admin #manage-answer-volumes .qss-volume-form .qss-answer-volume-existing{margin:7px 0}
+.qss-approved-answer-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px;max-height:260px;overflow:auto}
+.qss-approved-answer-option{display:flex;align-items:flex-start;gap:8px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:12px;cursor:pointer}
+.qss-approved-answer-option input{width:auto!important;min-height:0!important;margin-top:3px}
+.qss-approved-answer-option span{display:grid;gap:2px;min-width:0}
+.qss-approved-answer-option small{font-size:10px;color:var(--muted)}
+@media(max-width:700px){body.is-admin #manage-answer-volumes .qss-answer-volume-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){body.is-admin #manage-answer-volumes .qss-answer-volume-grid,.qss-approved-answer-picker{grid-template-columns:1fr}}
