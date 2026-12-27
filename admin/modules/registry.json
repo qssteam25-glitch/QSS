@@ -46,13 +46,13 @@
     {
       "id": "manage-question-volumes",
       "title": "প্রশ্নপত্র ভলিউম ব্যবস্থাপনা",
-      "permission": "past_papers",
+      "permission": "question_volumes",
       "superAdminOnly": false
     },
     {
       "id": "manage-answer-volumes",
       "title": "উত্তরপত্র ভলিউম ব্যবস্থাপনা",
-      "permission": "past_papers",
+      "permission": "answer_volumes",
       "superAdminOnly": false
     },
     {
