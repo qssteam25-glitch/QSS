@@ -113,7 +113,7 @@ async function loadPublic(){
   memberLoad("paper_subjects","GET","select=*&is_active=eq.true&order=board.asc,class_name.asc,subject_name.asc"),
   memberLoad("question_paper_orders","GET","select=*&order=created_at.desc"),
   memberLoad("answer_submissions","GET","select=*&user_id=eq."+uid+"&order=created_at.desc"),
-  memberLoad("answer_marketplace_listings","GET","select=listing_id,submission_id,seller_id,price,status,created_at,answer_submissions(subject_name,exam_year,class_name,board_name,answer_type,submission_mode)&order=created_at.desc"),
+  memberLoad("answer_marketplace_listings","GET","select=listing_id,submission_id,seller_id,price,status,created_at,answer_submissions(subject_name,exam_year,class_name,board_name,madrasa_gender,answer_type,submission_mode)&order=created_at.desc"),
   memberLoad("answer_purchase_requests","GET","select=*,answer_marketplace_listings(price,submission_id,answer_submissions(subject_name,exam_year,class_name))&buyer_id=eq."+uid+"&order=created_at.desc"),
   memberLoad("answer_purchase_access","GET","select=*,answer_submissions(subject_name,exam_year,class_name,submission_mode,pdf_path)&buyer_id=eq."+uid+"&order=granted_at.desc"),
   memberLoad("answer_seller_earnings","GET","select=*&seller_id=eq."+uid+"&order=created_at.desc"),
@@ -372,34 +372,28 @@ function renderMyAnswerSubmissions(){
 }
 function answerPayKey(m){return ({bKash:"payment_bkash",Nagad:"payment_nagad",Rocket:"payment_rocket",CellFin:"payment_cellfin",Bank:"payment_bank"})[m]||""}
 async function renderAnswerMarketplaceListings(){
- const host=$("answer-purchase-listings"),market=$("marketplace-listings");
- const all=(cache.answer_marketplace_listings||[]).filter(l=>l.status==="approved");
- const fields=[["avm-year","সকল সন",s=>s.exam_year],["avm-board","সকল বোর্ড",s=>s.board_name],["avm-gender","সকল মাদরাসার ধরন",s=>s.madrasa_gender],["avm-class","সকল শ্রেণি",s=>s.class_name],["avm-subject","সকল বিষয়",s=>s.subject_name]];
+ const host=$("answer-purchase-listings"),market=$("marketplace-listings"),filterHost=$("answer-purchase-filters");
+ const all=(cache.answer_marketplace_listings||[]).filter(l=>l.status==="approved"&&l.answer_submissions);
+ const fields=[["avm-year","শিক্ষাবর্ষ নির্বাচন করুন",s=>s.exam_year],["avm-board","বোর্ড নির্বাচন করুন",s=>s.board_name],["avm-gender","মাদরাসার ধরন নির্বাচন করুন",s=>s.madrasa_gender],["avm-class","শ্রেণি / জামাত নির্বাচন করুন",s=>s.class_name],["avm-subject","বিষয় / কিতাব নির্বাচন করুন",s=>s.subject_name]];
+ const submissions=l=>l.answer_submissions||{},labels={male:"ছাত্র",female:"ছাত্রী",both:"উভয়"};
  const selections=Object.fromEntries(fields.map(([id])=>[id,$(id)?.value||""]));
- const submissions=l=>l.answer_submissions||{};
- let eligible=all.slice();
- const labels={male:"ছাত্র",female:"ছাত্রী",both:"উভয়"};
- const fill=(id,placeholder,values,selected)=>{
+ let eligible=all.slice(),selected={};
+ fields.forEach(([id,placeholder,get])=>{
+  const values=[...new Set(eligible.map(l=>String(get(submissions(l))||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn"));
   const el=$(id);if(!el)return;
   el.innerHTML='<option value="">'+placeholder+'</option>'+values.map(v=>'<option value="'+esc(v)+'">'+esc(labels[v]||v)+'</option>').join("");
-  el.value=values.includes(selected)?selected:"";
-  return el.value;
- };
- let selected={};
- for(let i=0;i<fields.length;i++){
-  const [id,placeholder,get]=fields[i],values=[...new Set(eligible.map(l=>String(get(submissions(l))||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn"));
-  selected[id]=fill(id,placeholder,values,selections[id])||"";
+  selected[id]=values.includes(selections[id])?selections[id]:"";el.value=selected[id];
   if(selected[id])eligible=eligible.filter(l=>String(get(submissions(l))||"").trim()===selected[id]);
- }
- const rows=all.filter(l=>fields.every(([id,,get])=>!selected[id]||String(get(submissions(l))||"").trim()===selected[id]));
+ });
+ const ready=fields.every(([id])=>!!selected[id]);
+ const rows=ready?all.filter(l=>fields.every(([id,,get])=>String(get(submissions(l))||"").trim()===selected[id])):[];
  const requests=cache.answer_purchase_requests||[],access=cache.answer_purchase_access||[];
  const owned=new Set(access.map(a=>a.listing_id)),pending=new Set(requests.filter(r=>["pending","approved"].includes(String(r.status).toLowerCase())).map(r=>r.listing_id));
  const priceInfo=l=>{const raw=l?.price,amount=raw===null||raw===undefined||String(raw).trim()===""?NaN:Number(raw);return {amount,valid:Number.isFinite(amount)&&amount>=0,free:Number.isFinite(amount)&&amount===0};};
- const listingsHTML=rows.map(l=>{const s=submissions(l),p=priceInfo(l);let action=owned.has(l.listing_id)?'<span class="qss-status-pill published">ক্রয়কৃত</span>':pending.has(l.listing_id)?'<span class="qss-status-pill neutral">পেমেন্ট যাচাই / অনুমোদনের অপেক্ষায়</span>':p.free?'<button class="btn btn-primary btn-small" data-answer-free="'+l.listing_id+'">ফ্রি পড়ুন / ডাউনলোড</button>':p.valid?'<p class="notice">এটি দেখতে মূল্য পরিশোধ করতে হবে।</p><button class="btn btn-primary btn-small" data-answer-buy="'+l.listing_id+'">মূল্য পরিশোধ করুন</button>':'<p class="notice">এই উত্তরপত্রের ক্রয়মূল্য পাওয়া যায়নি। অনুগ্রহ করে পরে চেষ্টা করুন।</p>';const priceLabel=p.valid?(p.free?'<b>ফ্রি</b>':'<b>৳'+p.amount.toLocaleString("bn-BD")+'</b>'):'<b>মূল্য অনুপলব্ধ</b>';return '<article class="paper-order-card"><h4>'+esc(s.subject_name||"উত্তরপত্র")+' • '+esc(s.exam_year||"")+'</h4><p>'+esc(s.board_name||"")+' • '+esc(labels[s.madrasa_gender]||s.madrasa_gender||"")+' • '+esc(s.class_name||"")+'</p><p class="answer-purchase-price-display">ক্রয় মূল্য: '+priceLabel+'</p>'+action+'</article>'}).join("")||'<div class="empty">'+(all.length?"আপনার নির্বাচিত ফিল্টারে কোনো উত্তরপত্র পাওয়া যায়নি।":"এখনো কোনো অনুমোদিত উত্তরপত্র প্রকাশ করা হয়নি।")+'</div>';
- if(host)host.innerHTML=listingsHTML;
- if(market)market.innerHTML=listingsHTML;
- const filterHost=$("answer-purchase-filters");
- if(filterHost&&!filterHost.dataset.qssBound){filterHost.addEventListener("change",e=>{if(e.target.matches("select[data-answer-filter]"))renderAnswerMarketplaceListings()});filterHost.dataset.qssBound="1"}
+ const listingsHTML=ready?rows.map(l=>{const s=submissions(l),p=priceInfo(l);let action=owned.has(l.listing_id)?'<span class="qss-status-pill published">ক্রয়কৃত</span>':pending.has(l.listing_id)?'<span class="qss-status-pill neutral">পেমেন্ট যাচাই / অনুমোদনের অপেক্ষায়</span>':p.free?'<button class="btn btn-primary btn-small" data-answer-free="'+l.listing_id+'">ফ্রি পড়ুন / ডাউনলোড</button>':p.valid?'<p class="notice">এটি দেখতে মূল্য পরিশোধ করতে হবে।</p><button class="btn btn-primary btn-small" data-answer-buy="'+l.listing_id+'">মূল্য পরিশোধ করুন</button>':'<p class="notice">এই উত্তরপত্রের ক্রয়মূল্য পাওয়া যায়নি। অনুগ্রহ করে পরে চেষ্টা করুন।</p>';const priceLabel=p.valid?(p.free?'<b>ফ্রি</b>':'<b>৳'+p.amount.toLocaleString("bn-BD")+'</b>'):'<b>মূল্য অনুপলব্ধ</b>';return '<article class="paper-order-card"><h4>'+esc(s.subject_name||"উত্তরপত্র")+' • '+esc(s.exam_year||"")+'</h4><p>'+esc(s.board_name||"")+' • '+esc(labels[s.madrasa_gender]||s.madrasa_gender||"")+' • '+esc(s.class_name||"")+'</p><p class="answer-purchase-price-display">ক্রয় মূল্য: '+priceLabel+'</p>'+action+'</article>'}).join(""):'<div class="empty">উত্তরপত্র দেখতে শিক্ষাবর্ষ, বোর্ড, মাদরাসার ধরন, শ্রেণি/জামাত ও বিষয়—সবগুলো ফিল্টার নির্বাচন করুন।</div>';
+ if(host)host.innerHTML=listingsHTML||'<div class="empty">নির্বাচিত শ্রেণি ও অন্যান্য ফিল্টারে কোনো অনুমোদিত উত্তরপত্র পাওয়া যায়নি।</div>';
+ if(market)market.innerHTML=listingsHTML||'<div class="empty">নির্বাচিত শ্রেণি ও অন্যান্য ফিল্টারে কোনো অনুমোদিত উত্তরপত্র পাওয়া যায়নি।</div>';
+ if(filterHost&&!filterHost.dataset.qssBound){filterHost.addEventListener("change",e=>{const index=fields.findIndex(([id])=>id===e.target.id);if(index<0)return;fields.slice(index+1).forEach(([id])=>{const el=$(id);if(el)el.value=""});renderAnswerMarketplaceListings()});filterHost.dataset.qssBound="1"}
 }
 async function renderAnswerMarketplace(){
  renderAnswerMarketplaceListings();
@@ -809,7 +803,7 @@ function updatePastUploadSubjects(){
  const old=sub.value,rows=qssPastUploadSubjects.filter(x=>x.board===board.value&&x.class_name===cls.value&&x.is_active&&(!gender.value||x.madrasa_gender===gender.value));
  const names=[...new Set(rows.map(x=>x.subject_name))].sort((a,b)=>a.localeCompare(b,"bn"));sub.innerHTML='<option value="">'+(names.length?"বিষয় নির্বাচন করুন":"এই শ্রেণিতে বিষয় যোগ করা হয়নি")+'</option>'+names.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");sub.disabled=!cls.value||!names.length;if(names.includes(old))sub.value=old;
 }
-document.addEventListener("change",e=>{if(e.target.id==="past-admin-board"||e.target.id==="past-admin-gender")updatePastUploadClasses();if(e.target.id==="past-admin-class")updatePastUploadSubjects();if(["qvol-year","qvol-board","qvol-class","avol-year","avol-board","avol-class","avol-subject"].includes(e.target.id)){if(["qvol-year","qvol-board","qvol-class"].includes(e.target.id)&&$("qvol-subject-options"))$("qvol-subject-options").innerHTML="";renderPastVolumes();}if(e.target.closest&&e.target.closest("#qvol-subject-options"))renderPastVolumes();});
+document.addEventListener("change",e=>{if(e.target.id==="past-admin-board"||e.target.id==="past-admin-gender")updatePastUploadClasses();if(e.target.id==="past-admin-class")updatePastUploadSubjects();const qIds=["qvol-year","qvol-board","qvol-gender","qvol-class"],aIds=["avol-year","avol-board","avol-gender","avol-class"];if(qIds.includes(e.target.id)){const i=qIds.indexOf(e.target.id);qIds.slice(i+1).forEach(id=>{if($(id))$(id).value="";});if(i<qIds.length-1&&$("qvol-subject-options"))$("qvol-subject-options").innerHTML="";renderPastVolumes();}if(aIds.includes(e.target.id)){const i=aIds.indexOf(e.target.id);aIds.slice(i+1).forEach(id=>{if($(id))$(id).value="";});renderPastVolumes();}if(e.target.id==="avol-subject")renderPastVolumes();if(e.target.closest&&e.target.closest("#qvol-subject-options"))renderPastVolumes();});
 function renderAnswerSubmissionYears(){
  const el=$("ans-year");if(!el)return;
  const old=el.value;
@@ -825,65 +819,43 @@ function renderAnswerSubmissionYears(){
  syncAnswerSubmissionGate();
 }
 function renderPastPaperFilters(){
- const set=(id,values,first)=>{const el=$(id),old=el.value;el.innerHTML='<option value="">'+first+'</option>'+values.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join("");if(values.includes(old))el.value=old;};
- set("past-year",[...new Set(qssPastPapers.map(x=>x.exam_year))].sort().reverse(),"সকল সন");
- set("past-class",[...new Set(qssPastPapers.map(x=>x.class_name))].sort(),"সকল শ্রেণি");
- set("past-subject",[...new Set(qssPastPapers.map(x=>x.subject_name))].sort(),"সকল বিষয়");
+ const fields=[["past-year","শিক্ষাবর্ষ নির্বাচন করুন",x=>x.exam_year],["past-board","বোর্ড নির্বাচন করুন",x=>x.board_name],["past-gender","মাদরাসার ধরন নির্বাচন করুন",x=>x.madrasa_gender],["past-class","শ্রেণি / জামাত নির্বাচন করুন",x=>x.class_name],["past-subject","বিষয় / কিতাব নির্বাচন করুন",x=>x.subject_name]];
+ let eligible=qssPastPapers.filter(x=>x.is_published),selected={};
+ fields.forEach(([id,placeholder,get])=>{const el=$(id);if(!el)return;const old=el.value,values=[...new Set(eligible.map(x=>String(get(x)||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn"));el.innerHTML='<option value="">'+placeholder+'</option>'+values.map(v=>'<option value="'+esc(v)+'">'+esc(v==="male"?"ছাত্র":v==="female"?"ছাত্রী":v)+'</option>').join("");selected[id]=values.includes(old)?old:"";el.value=selected[id];if(selected[id])eligible=eligible.filter(x=>String(get(x)||"").trim()===selected[id]);});
 }
 function renderPastPaperList(){
  const el=$("past-paper-list");if(!el)return;
- const y=$("past-year")?.value||"",c=$("past-class")?.value||"",sb=$("past-subject")?.value||"";
- const rows=qssPastPapers.filter(x=>(!y||x.exam_year===y)&&(!c||x.class_name===c)&&(!sb||x.subject_name===sb));
- el.innerHTML=rows.length?'<div class="qss-volume-table-wrap"><table class="qss-volume-table"><thead><tr><th>সন</th><th>বোর্ড</th><th>জামাত</th><th>কিতাব / বিষয়</th><th>মূল্য</th><th>PDF / ক্রয়</th></tr></thead><tbody>'+rows.map(p=>'<tr><td>'+esc(p.exam_year||"—")+'</td><td>'+esc(p.board_name||"—")+'</td><td>'+esc(p.class_name||"—")+'</td><td>'+esc(p.subject_name||p.title||"—")+'</td><td>'+(Number(p.price)>0?'৳'+Number(p.price).toLocaleString("bn-BD"):'ফ্রি')+'</td><td>'+(Number(p.price)>0?'<div class="qss-inline-purchase"><select data-pay-method="'+p.paper_id+'"><option value="">পেমেন্ট মাধ্যম</option><option>bKash</option><option>Nagad</option><option>Rocket</option><option>Bank</option></select><input data-pay-trx="'+p.paper_id+'" placeholder="TrxID"><button class="btn btn-primary btn-small" data-past-buy="'+p.paper_id+'">ক্রয়</button></div>':'<button type="button" class="qss-pdf-icon-btn" data-past-open="'+p.paper_id+'">📄 PDF দেখুন</button>')+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">নির্বাচিত তথ্যের কোনো প্রকাশিত প্রশ্নপত্র পাওয়া যায়নি।</div>';qssEnhanceTables(el);
+ const fields=[["past-year",x=>x.exam_year],["past-board",x=>x.board_name],["past-gender",x=>x.madrasa_gender],["past-class",x=>x.class_name],["past-subject",x=>x.subject_name]];
+ const selected=Object.fromEntries(fields.map(([id])=>[id,$(id)?.value||""]));
+ if(!fields.every(([id])=>selected[id])){el.innerHTML='<div class="empty">প্রশ্নপত্র দেখতে শিক্ষাবর্ষ, বোর্ড, মাদরাসার ধরন, শ্রেণি/জামাত ও বিষয়—সবগুলো ফিল্টার নির্বাচন করুন।</div>';return;}
+ const rows=qssPastPapers.filter(x=>x.is_published&&fields.every(([id,get])=>String(get(x)||"").trim()===selected[id]));
+ el.innerHTML=rows.length?'<div class="qss-volume-table-wrap"><table class="qss-volume-table"><thead><tr><th>সন</th><th>বোর্ড</th><th>জামাত</th><th>কিতাব / বিষয়</th><th>মূল্য</th><th>PDF / ক্রয়</th></tr></thead><tbody>'+rows.map(p=>'<tr><td>'+esc(p.exam_year||"—")+'</td><td>'+esc(p.board_name||"—")+'</td><td>'+esc(p.class_name||"—")+'</td><td>'+esc(p.subject_name||p.title||"—")+'</td><td>'+(Number(p.price)>0?'৳'+Number(p.price).toLocaleString("bn-BD"):'ফ্রি')+'</td><td>'+(Number(p.price)>0?'<div class="qss-inline-purchase"><select data-pay-method="'+p.paper_id+'"><option value="">পেমেন্ট মাধ্যম</option><option>bKash</option><option>Nagad</option><option>Rocket</option><option>Bank</option></select><input data-pay-trx="'+p.paper_id+'" placeholder="TrxID"><button class="btn btn-primary btn-small" data-past-buy="'+p.paper_id+'">ক্রয়</button></div>':'<button type="button" class="qss-pdf-icon-btn" data-past-open="'+p.paper_id+'">📄 PDF দেখুন</button>')+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">নির্বাচিত শ্রেণি ও অন্যান্য ফিল্টারে কোনো প্রকাশিত প্রশ্নপত্র পাওয়া যায়নি।</div>';qssEnhanceTables(el);
 }
+
 function renderPastVolumes(){
- const setOptions=(id,values,placeholder)=>{const el=$(id);if(!el)return;const old=el.multiple?[...el.selectedOptions].map(o=>o.value):[el.value];el.innerHTML=(el.multiple?"":'<option value="">'+placeholder+'</option>')+values.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join("");[...el.options].forEach(o=>{if(old.includes(o.value))o.selected=true;});};
+ const setOptions=(id,values,placeholder)=>{const el=$(id);if(!el)return;const old=el.value;el.innerHTML='<option value="">'+placeholder+'</option>'+values.map(v=>'<option value="'+esc(v)+'">'+esc(v==="male"?"ছাত্র":v==="female"?"ছাত্রী":v)+'</option>').join("");el.value=values.includes(old)?old:"";};
  const questionVolumes=qssPastVolumes.filter(v=>v.is_published&&v.volume_type==="question");
- const joined=[];
- qssPastVolumeItems.forEach(item=>{
-  const volume=questionVolumes.find(v=>String(v.volume_id)===String(item.volume_id));
-  const paper=qssPastPapers.find(p=>String(p.paper_id)===String(item.paper_id)&&p.is_published);
-  if(volume&&paper)joined.push({volume,paper});
- });
+ const joined=[];qssPastVolumeItems.forEach(item=>{const volume=questionVolumes.find(v=>String(v.volume_id)===String(item.volume_id));const paper=qssPastPapers.find(p=>String(p.paper_id)===String(item.paper_id)&&p.is_published);if(volume&&paper)joined.push({volume,paper})});
  const uniqueRows=[...new Map(joined.map(x=>[String(x.volume.volume_id)+":"+String(x.paper.paper_id),x])).values()];
- const year=$("qvol-year")?.value||"";
- const byYear=uniqueRows.filter(x=>!year||x.paper.exam_year===year);
- setOptions("qvol-year",[...new Set(uniqueRows.map(x=>x.paper.exam_year).filter(Boolean))].sort().reverse(),"সন নির্বাচন করুন");
- const selectedYear=$("qvol-year")?.value||"";
- const yearRows=uniqueRows.filter(x=>!selectedYear||x.paper.exam_year===selectedYear);
- setOptions("qvol-board",[...new Set(yearRows.map(x=>x.paper.board_name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn")),"বোর্ড নির্বাচন করুন");
- const board=$("qvol-board")?.value||"";
- const boardRows=yearRows.filter(x=>!board||x.paper.board_name===board);
- setOptions("qvol-class",[...new Set(boardRows.map(x=>x.paper.class_name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn")),"জামাত নির্বাচন করুন");
- const klass=$("qvol-class")?.value||"";
- const classRows=boardRows.filter(x=>!klass||x.paper.class_name===klass);
- const subjectOptions=[...new Set(classRows.map(x=>x.paper.subject_name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn"));
+ const qFields=[["qvol-year","সন নির্বাচন করুন",x=>x.paper.exam_year],["qvol-board","বোর্ড নির্বাচন করুন",x=>x.paper.board_name],["qvol-gender","মাদরাসার ধরন নির্বাচন করুন",x=>x.volume.madrasa_gender||x.paper.madrasa_gender],["qvol-class","জামাত নির্বাচন করুন",x=>x.paper.class_name]];
+ let qEligible=uniqueRows.slice(),qSelected={};
+ qFields.forEach(([id,placeholder,get])=>{const values=[...new Set(qEligible.map(get).map(v=>String(v||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn"));setOptions(id,values,placeholder);qSelected[id]=$(id)?.value||"";if(qSelected[id])qEligible=qEligible.filter(x=>String(get(x)||"").trim()===qSelected[id]);});
+ const subjectOptions=[...new Set(qEligible.map(x=>x.paper.subject_name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn"));
  const subjectBox=$("qvol-subject-options");
- if(subjectBox){
-  const previouslySelected=[...subjectBox.querySelectorAll('input:checked')].map(input=>input.value);
-  subjectBox.innerHTML=subjectOptions.length?subjectOptions.map((name,index)=>'<label class="qvol-subject-choice"><input type="checkbox" value="'+esc(name)+'" '+(previouslySelected.includes(name)?'checked':'')+'><span>'+esc(name)+'</span></label>').join(""):'<span class="sub">এই নির্বাচনে কোনো কিতাব পাওয়া যায়নি।</span>';
- }
- const subjects=[...(subjectBox?.querySelectorAll('input:checked')||[])].map(input=>input.value);
- const allSelected=!!(selectedYear&&board&&klass&&subjects.length);
- const rows=allSelected?uniqueRows.filter(x=>x.paper.exam_year===selectedYear&&x.paper.board_name===board&&x.paper.class_name===klass&&subjects.includes(x.paper.subject_name)):[];
- const el=$("question-volume-list");
- if(el){
-  if(!allSelected)el.innerHTML='<div class="empty">প্রশ্নপত্র দেখতে সন, বোর্ড, জামাত ও কিতাব—চারটি তথ্যই নির্বাচন করুন।</div>';
-  else if(!rows.length)el.innerHTML='<div class="empty">নির্বাচিত তথ্যের কোনো প্রকাশিত প্রশ্নপত্র পাওয়া যায়নি।</div>';
-  else el.innerHTML='<div class="qss-volume-table-wrap"><table class="qss-volume-table"><thead><tr><th>সন</th><th>বোর্ড</th><th>শ্রেণী</th><th>বিষয়</th><th>PDF / কিতাব কোড</th></tr></thead><tbody>'+rows.map(({volume,paper})=>'<tr><td>'+esc(paper.exam_year)+'</td><td>'+esc(paper.board_name||"—")+'</td><td>'+esc(paper.class_name)+'</td><td>'+esc(paper.subject_name)+'</td><td><button type="button" class="qss-pdf-icon-btn" title="অনুমতি যাচাই করে PDF খুলুন" aria-label="PDF খুলুন" data-volume-paper-open="'+esc(volume.volume_id)+'" data-paper-title="'+esc(paper.title||paper.subject_name)+'">📄 <span>PDF খুলুন</span></button></td></tr>').join("")+'</tbody></table></div>';
-  qssEnhanceTables(el);
- }
+ if(subjectBox){const previouslySelected=[...subjectBox.querySelectorAll('input:checked')].map(input=>input.value);subjectBox.innerHTML=subjectOptions.length?subjectOptions.map(name=>'<label class="qvol-subject-choice"><input type="checkbox" value="'+esc(name)+'" '+(previouslySelected.includes(name)?'checked':'')+'><span>'+esc(name)+'</span></label>').join(""):'<span class="sub">আগের ফিল্টার নির্বাচন করলে কিতাব দেখা যাবে।</span>';}
+ const qSubjects=[...(subjectBox?.querySelectorAll('input:checked')||[])].map(input=>input.value),qReady=qFields.every(([id])=>!!qSelected[id])&&qSubjects.length>0;
+ const qRows=qReady?uniqueRows.filter(x=>qFields.every(([id,,get])=>String(get(x)||"").trim()===qSelected[id])&&qSubjects.includes(x.paper.subject_name)):[];
+ const qEl=$("question-volume-list");
+ if(qEl){if(!qReady)qEl.innerHTML='<div class="empty">প্রশ্নপত্র দেখতে সন, বোর্ড, মাদরাসার ধরন, জামাত এবং অন্তত একটি কিতাব নির্বাচন করুন।</div>';else if(!qRows.length)qEl.innerHTML='<div class="empty">নির্বাচিত শ্রেণি ও ফিল্টারে কোনো প্রকাশিত প্রশ্নপত্র পাওয়া যায়নি।</div>';else qEl.innerHTML='<div class="qss-volume-table-wrap"><table class="qss-volume-table"><thead><tr><th>সন</th><th>বোর্ড</th><th>শ্রেণী</th><th>বিষয়</th><th>PDF / কিতাব কোড</th></tr></thead><tbody>'+qRows.map(({volume,paper})=>'<tr><td>'+esc(paper.exam_year)+'</td><td>'+esc(paper.board_name||"—")+'</td><td>'+esc(paper.class_name)+'</td><td>'+esc(paper.subject_name)+'</td><td><button type="button" class="qss-pdf-icon-btn" title="অনুমতি যাচাই করে PDF খুলুন" aria-label="PDF খুলুন" data-volume-paper-open="'+esc(volume.volume_id)+'" data-paper-title="'+esc(paper.title||paper.subject_name)+'">📄 <span>PDF খুলুন</span></button></td></tr>').join("")+'</tbody></table></div>';qssEnhanceTables(qEl);}
  const answerVolumes=qssPastVolumes.filter(v=>v.is_published&&v.volume_type==="answer"&&String(v.subject_name||"").trim());
- setOptions("avol-year",[...new Set(answerVolumes.map(v=>v.exam_year).filter(Boolean))].sort().reverse(),"সকল সন");
- const y=$("avol-year")?.value||"",answerYearRows=answerVolumes.filter(v=>!y||v.exam_year===y);
- setOptions("avol-board",[...new Set(answerYearRows.map(v=>v.board_name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn")),"সকল বোর্ড");
- const b=$("avol-board")?.value||"",answerBoardRows=answerYearRows.filter(v=>!b||v.board_name===b);
- setOptions("avol-class",[...new Set(answerBoardRows.map(v=>v.class_name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn")),"সকল জামাত");
- const c=$("avol-class")?.value||"",answerClassRows=answerBoardRows.filter(v=>!c||v.class_name===c);
- setOptions("avol-subject",[...new Set(answerClassRows.map(v=>v.subject_name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn")),"সকল বিষয়");
- const subject=$("avol-subject")?.value||"",answerRows=answerClassRows.filter(v=>!subject||v.subject_name===subject),answerEl=$("answer-volume-list");
- if(answerEl)answerEl.innerHTML=answerRows.length?'<div class="qss-volume-table-wrap"><table class="qss-volume-table"><thead><tr><th>সন</th><th>বোর্ড</th><th>জামাত</th><th>বিষয়</th><th>ভলিউম</th><th>মূল্য</th><th>অবস্থা / কার্যক্রম</th></tr></thead><tbody>'+answerRows.map(v=>'<tr><td>'+esc(v.exam_year||"—")+'</td><td>'+esc(v.board_name||"—")+'</td><td>'+esc(v.class_name||"—")+'</td><td>'+esc(v.subject_name||"—")+'</td><td>'+esc(v.title||"উত্তরপত্র ভলিউম")+'</td><td>'+(Number(v.price)>0?'৳'+Number(v.price).toLocaleString("bn-BD"):'ফ্রি')+'</td><td>'+(Number(v.price)>0?'<div class="qss-inline-purchase"><select data-vol-method="'+v.volume_id+'"><option value="">পেমেন্ট মাধ্যম</option><option>bKash</option><option>Nagad</option><option>Rocket</option><option>Bank</option></select><input data-vol-trx="'+v.volume_id+'" placeholder="TrxID"><button class="btn btn-primary btn-small" data-volume-buy="'+v.volume_id+'">ক্রয়</button></div>':'<span class="qss-status-pill published">প্রকাশিত</span> <button class="qss-pdf-icon-btn" data-volume-open="'+v.volume_id+'">📄 ভলিউম খুলুন</button>')+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">নির্বাচিত তথ্যের কোনো উত্তরপত্র ভলিউম পাওয়া যায়নি।</div>';qssEnhanceTables(answerEl);
+ const aFields=[["avol-year","সন নির্বাচন করুন",v=>v.exam_year],["avol-board","বোর্ড নির্বাচন করুন",v=>v.board_name],["avol-gender","মাদরাসার ধরন নির্বাচন করুন",v=>v.madrasa_gender],["avol-class","জামাত নির্বাচন করুন",v=>v.class_name],["avol-subject","বিষয় / কিতাব নির্বাচন করুন",v=>v.subject_name]];
+ let aEligible=answerVolumes.slice(),aSelected={};
+ aFields.forEach(([id,placeholder,get])=>{const values=[...new Set(aEligible.map(v=>String(get(v)||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn"));setOptions(id,values,placeholder);aSelected[id]=$(id)?.value||"";if(aSelected[id])aEligible=aEligible.filter(v=>String(get(v)||"").trim()===aSelected[id]);});
+ const aReady=aFields.every(([id])=>!!aSelected[id]),answerRows=aReady?answerVolumes.filter(v=>aFields.every(([id,,get])=>String(get(v)||"").trim()===aSelected[id])):[];
+ const answerEl=$("answer-volume-list");
+ if(answerEl){if(!aReady)answerEl.innerHTML='<div class="empty">উত্তরপত্র দেখতে সন, বোর্ড, মাদরাসার ধরন, জামাত ও বিষয়—সবগুলো ফিল্টার নির্বাচন করুন।</div>';else answerEl.innerHTML=answerRows.length?'<div class="qss-volume-table-wrap"><table class="qss-volume-table"><thead><tr><th>সন</th><th>বোর্ড</th><th>জামাত</th><th>বিষয়</th><th>ভলিউম</th><th>মূল্য</th><th>অবস্থা / কার্যক্রম</th></tr></thead><tbody>'+answerRows.map(v=>'<tr><td>'+esc(v.exam_year||"—")+'</td><td>'+esc(v.board_name||"—")+'</td><td>'+esc(v.class_name||"—")+'</td><td>'+esc(v.subject_name||"—")+'</td><td>'+esc(v.title||"উত্তরপত্র ভলিউম")+'</td><td>'+(Number(v.price)>0?'৳'+Number(v.price).toLocaleString("bn-BD"):'ফ্রি')+'</td><td>'+(Number(v.price)>0?'<div class="qss-inline-purchase"><select data-vol-method="'+v.volume_id+'"><option value="">পেমেন্ট মাধ্যম</option><option>bKash</option><option>Nagad</option><option>Rocket</option><option>Bank</option></select><input data-vol-trx="'+v.volume_id+'" placeholder="TrxID"><button class="btn btn-primary btn-small" data-volume-buy="'+v.volume_id+'">ক্রয়</button></div>':'<span class="qss-status-pill published">প্রকাশিত</span> <button class="qss-pdf-icon-btn" data-volume-open="'+v.volume_id+'">📄 ভলিউম খুলুন</button>')+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">নির্বাচিত শ্রেণি ও ফিল্টারে কোনো উত্তরপত্র ভলিউম পাওয়া যায়নি।</div>';qssEnhanceTables(answerEl);}
 }
+
 async function loadPastPapers(){
  try{
   qssPastPapers=await api("qss_past_papers","GET","select=*&is_published=eq.true&order=exam_year.desc,class_name.asc,subject_name.asc");
@@ -908,7 +880,7 @@ async function loadAdminPastPapers(){
  renderAdminVolumes("question","admin-question-volume-list","প্রশ্নপত্র");renderAdminVolumes("answer","admin-answer-volume-list","উত্তরপত্র");
  let [boards,classes,subjects]=await Promise.all([api("paper_boards","GET","select=board_name,is_active,sort_order&is_active=eq.true&order=sort_order.asc"),api("paper_classes","GET","select=board_name,madrasa_gender,class_name,is_active,sort_order&is_active=eq.true&order=sort_order.asc"),api("paper_subjects","GET","select=board,class_name,madrasa_gender,subject_name,is_active&is_active=eq.true")]);if(!boards.length&&Array.isArray(cache.paper_boards))boards=cache.paper_boards.filter(x=>x.is_active).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));if(!classes.length&&Array.isArray(cache.paper_classes))classes=cache.paper_classes.filter(x=>x.is_active);if(!subjects.length&&Array.isArray(cache.paper_subjects))subjects=cache.paper_subjects.filter(x=>x.is_active);qssPastUploadClasses=classes;qssPastUploadSubjects=subjects;const b=$("past-admin-board"),oldBoard=b?.value;if(b){b.innerHTML='<option value="">বোর্ড নির্বাচন করুন</option>'+boards.map(x=>'<option value="'+esc(x.board_name)+'">'+esc(x.board_name)+'</option>').join("");if(boards.some(x=>x.board_name===oldBoard))b.value=oldBoard;}updatePastUploadClasses();document.querySelectorAll("[data-volume-create]").forEach(form=>{const board=form.elements.board_name,old=board.value;board.innerHTML='<option value="">বোর্ড নির্বাচন করুন</option>'+boards.map(x=>'<option value="'+esc(x.board_name)+'">'+esc(x.board_name)+'</option>').join("");if(boards.some(x=>x.board_name===old))board.value=old;updateQssVolumeClassOptions(form);});
 }
-document.addEventListener("change",e=>{if(["past-year","past-class","past-subject"].includes(e.target.id))renderPastPaperList()});
+document.addEventListener("change",e=>{const ids=["past-year","past-board","past-gender","past-class","past-subject"],i=ids.indexOf(e.target.id);if(i>=0){ids.slice(i+1).forEach(id=>{if($(id))$(id).value="";});renderPastPaperFilters();renderPastPaperList();}});
 let qssPdfPreviewObjectUrl=null;
 function openQssPdfPreview(url,title){
  const modal=$("qss-pdf-preview-modal"),frame=$("qss-pdf-preview-frame"),open=$("qss-pdf-preview-open");
