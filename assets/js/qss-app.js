@@ -13,8 +13,11 @@ const isSuperAdmin=()=>adminSession?.user?.app_metadata?.role==="super_admin";
 const hasAdminPermission=p=>isSuperAdmin()||adminSession?.user?.app_metadata?.permissions?.[p]===true;
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 async function api(table,method="GET",params="",body=null){
+ const safeAnswerVolumeLink=table==="qss_answer_volume_items"&&method==="POST";
+ if(safeAnswerVolumeLink)params=[params,"on_conflict=volume_id,submission_id"].filter(Boolean).join("&");
  const url=SUPABASE_URL+"/rest/v1/"+table+(params?"?"+params:"");
- const send=()=>fetch(url,{method,headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+token(),"Content-Type":"application/json",Prefer:"return=minimal"},...(body!==null?{body:JSON.stringify(body)}:{})});
+ const prefer=safeAnswerVolumeLink?"resolution=ignore-duplicates,return=minimal":"return=minimal";
+ const send=()=>fetch(url,{method,headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+token(),"Content-Type":"application/json",Prefer:prefer},...(body!==null?{body:JSON.stringify(body)}:{})});
  let res=await send();
  if(res.status===401&&adminSession?.refresh_token&&await refreshAdminSession())res=await send();else if(res.status===401&&memberSession?.refresh_token&&await refreshMemberSession())res=await send();
  if(!res.ok){if((res.status===401||res.status===403)&&method==="GET"&&adminSession?.user?.app_metadata?.role==="admin")return [];throw new Error((await res.text()).slice(0,300)||res.statusText);}
