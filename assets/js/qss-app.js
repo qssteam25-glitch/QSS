@@ -845,7 +845,7 @@ function renderPastVolumes(){
   else el.innerHTML='<div class="qss-volume-table-wrap"><table class="qss-volume-table"><thead><tr><th>সন</th><th>বোর্ড</th><th>শ্রেণী</th><th>বিষয়</th><th>PDF / কিতাব কোড</th></tr></thead><tbody>'+rows.map(({volume,paper})=>'<tr><td>'+esc(paper.exam_year)+'</td><td>'+esc(paper.board_name||"—")+'</td><td>'+esc(paper.class_name)+'</td><td>'+esc(paper.subject_name)+'</td><td><button type="button" class="qss-pdf-icon-btn" title="অনুমতি যাচাই করে PDF খুলুন" aria-label="PDF খুলুন" data-volume-paper-open="'+esc(volume.volume_id)+'" data-paper-title="'+esc(paper.title||paper.subject_name)+'">📄 <span>PDF খুলুন</span></button></td></tr>').join("")+'</tbody></table></div>';
   qssEnhanceTables(el);
  }
- const answerVolumes=qssPastVolumes.filter(v=>v.is_published&&v.volume_type==="answer");
+ const answerVolumes=qssPastVolumes.filter(v=>v.is_published&&v.volume_type==="answer"&&String(v.subject_name||"").trim());
  setOptions("avol-year",[...new Set(answerVolumes.map(v=>v.exam_year).filter(Boolean))].sort().reverse(),"সকল সন");
  const y=$("avol-year")?.value||"",answerYearRows=answerVolumes.filter(v=>!y||v.exam_year===y);
  setOptions("avol-board",[...new Set(answerYearRows.map(v=>v.board_name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn")),"সকল বোর্ড");
