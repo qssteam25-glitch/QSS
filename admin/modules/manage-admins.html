@@ -1,0 +1,9 @@
+<section class="panel admin-panel" id="manage-admins" data-super-admin-only>
+<div class="panel-head"><div><h2>🛡️ অ্যাডমিন তৈরি ও পারমিশন</h2><p class="sub">শুধু Super Admin নতুন অ্যাডমিন তৈরি, অনুমতি পরিবর্তন ও নিষ্ক্রিয় করতে পারবেন।</p></div><button class="btn btn-soft btn-small" id="admin-list-refresh" type="button">↻ তালিকা রিফ্রেশ</button></div>
+<div class="paper-order-box"><h3>নতুন অ্যাডমিন তৈরি</h3><form id="create-admin-form">
+<div class="form-row"><div class="field"><label>অ্যাডমিনের নাম</label><input id="new-admin-name" required maxlength="100"></div><div class="field"><label>ইমেইল</label><input id="new-admin-email" type="email" required></div></div>
+<div class="field"><label>প্রাথমিক পাসওয়ার্ড (কমপক্ষে ১০ অক্ষর)</label><input id="new-admin-password" type="password" minlength="10" required autocomplete="new-password"></div>
+<h4>ফিচার পারমিশন নির্বাচন করুন</h4><div id="new-admin-permissions" class="admin-permission-grid"></div>
+<div class="toolbar"><button class="btn btn-primary" type="submit">অ্যাডমিন তৈরি করুন</button><span id="admin-create-status" class="status" aria-live="polite"></span></div></form></div>
+<div class="divider"></div><h3>তৈরি করা অ্যাডমিন</h3><div id="admin-accounts-list"><div class="empty">তালিকা লোড হচ্ছে...</div></div>
+</section>

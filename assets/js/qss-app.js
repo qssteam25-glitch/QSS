@@ -181,6 +181,7 @@ async function loadAdminAccounts(){
 async function loadAdmin(){
  const [b,m,c,q,u,o,p,pr,s,ps,po,as,ml,prq,earn,pboards,pclasses,audit,support,library,downloads,practiceQuestions]=await Promise.all([api("books"),api("marhala"),api("categories"),api("questions","GET","order=created_at.desc"),api("users"),api("orders","GET","order=order_date.desc"),api("payments","GET","order=date.desc"),api("promo_codes"),api("settings"),api("paper_subjects","GET","order=board.asc,class_name.asc,subject_name.asc"),api("question_paper_orders","GET","select=*&order=created_at.desc"),api("answer_submissions","GET","select=*&order=created_at.desc"),api("answer_marketplace_listings","GET","select=*,answer_submissions(subject_name,exam_year,class_name,board_name,answer_type)&order=created_at.desc"),api("answer_purchase_requests","GET","select=*,answer_marketplace_listings(price,submission_id,answer_submissions(subject_name,exam_year,class_name))&order=created_at.desc"),api("answer_seller_earnings","GET","select=*&order=created_at.desc"),api("paper_boards","GET","select=*&order=sort_order.asc"),api("paper_classes","GET","select=*&order=sort_order.asc"),api("qss_audit_logs","GET","select=*&order=created_at.desc&limit=100"),api("qss_support_tickets","GET","select=*&order=created_at.desc"),api("qss_library_resources","GET","select=*&order=sort_order.asc"),api("qss_download_logs","GET","select=*&order=created_at.desc&limit=100"),api("qss_practice_questions","GET","select=*&order=created_at.desc")]);
  Object.assign(cache,{books:b,marhala:m,categories:c,questions:q,users:u,orders:o,payments:p,promo_codes:pr,settings:s,paper_subjects:ps,question_paper_orders:po,answer_submissions:as,answer_marketplace_listings:ml,answer_purchase_requests:prq,answer_seller_earnings:earn,paper_boards:pboards,paper_classes:pclasses,qss_audit_logs:audit,qss_support_tickets:support,qss_library_resources:library,qss_download_logs:downloads,qss_practice_questions:practiceQuestions});
+ qssPastUploadClasses=(pclasses||[]).filter(x=>x.is_active!==false);qssPastUploadSubjects=(ps||[]).filter(x=>x.is_active!==false);populateAdminVolumeFormOptions();
  $("stats").innerHTML=[["মোট সদস্য",u.length],["অপেক্ষমাণ আবেদন",u.filter(x=>String(x.status||"").toLowerCase()==="pending").length],["উত্তরপত্র জমা",as.length],["মোট বই",b.length],["মোট অর্ডার",o.length],["মোট আয়","৳"+o.filter(x=>x.payment_status==="Paid").reduce((n,x)=>n+Number(x.final_amount||0),0).toLocaleString("bn-BD")]].map(x=>'<div class="stat"><div class="num">'+x[1]+'</div><div class="label">'+x[0]+'</div></div>').join('');
  cache.qss_homepage_content=await api("qss_homepage_content","GET","select=*&order=content_type.asc,sort_order.asc");try{cache.qss_answer_volumes=await api("qss_paper_volumes","GET","select=*&volume_type=eq.answer&subject_name=not.is.null&order=created_at.desc")}catch(e){cache.qss_answer_volumes=[]}renderAdminHomepageContent();renderHomepageContent();renderTables();renderPublic();renderAdminPaperOrders();renderAdminAnswerSubmissions();renderAdminAnswerSales();loadPaperPaymentFields();renderAdminAudit();renderAdminSupport();renderAdminLibrary();renderAdminPracticeQuestions();await renderAdminReports();if(isSuperAdmin())await loadAdminAccounts();showNotice("সর্বশেষ ডেটা সিঙ্ক হয়েছে • "+new Date().toLocaleTimeString("bn-BD"));
 }
@@ -281,8 +282,8 @@ document.addEventListener("click",async e=>{
  const hd=e.target.closest("[data-home-delete]");if(hd){if(!confirm("এই হোমপেজ কনটেন্টটি মুছে ফেলবেন?"))return;try{await api("qss_homepage_content","DELETE","content_id=eq."+encodeURIComponent(hd.dataset.homeDelete));await loadAdmin()}catch(err){alert("মুছে ফেলা যায়নি: "+err.message)}return}
 });
 document.addEventListener("click",e=>{const toggle=e.target.closest("[data-toggle-password]");if(!toggle)return;const input=$(toggle.dataset.togglePassword);if(!input)return;const show=input.type==="password";input.type=show?"text":"password";toggle.textContent=show?"🙈":"👁";toggle.setAttribute("aria-label",show?"পাসওয়ার্ড লুকান":"পাসওয়ার্ড দেখুন");toggle.title=show?"পাসওয়ার্ড লুকান":"পাসওয়ার্ড দেখুন"});
-$("admin-login").addEventListener("submit",async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;$("admin-status").textContent="যাচাই হচ্ছে...";try{const r=await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,"Content-Type":"application/json"},body:JSON.stringify({email:$("admin-email").value.trim(),password:$("admin-password").value})});const s=await r.json();if(!r.ok||!s.access_token)throw Error(s.msg||"লগইন ব্যর্থ");if(!await verify(s))throw Error("অ্যাডমিন অনুমতি পাওয়া যায়নি");adminSession=s;localStorage.setItem("qss_admin_session",JSON.stringify(s));$("admin-password").value="";$("admin-status").textContent=isSuperAdmin()?"Super Admin হিসেবে প্রবেশ করেছেন":"Admin হিসেবে প্রবেশ করেছেন";setAdmin(true);await loadAdmin();if(document.body.dataset.qssPage==="admin")location.replace("/admin_dashboard.html")}catch(err){$("admin-status").textContent=err.message;adminSession=null;setAdmin(false)}finally{btn.disabled=false}});
-$("admin-logout").onclick=async()=>{const s=adminSession;adminSession=null;localStorage.removeItem("qss_admin_session");if(s)fetch(SUPABASE_URL+"/auth/v1/logout",{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+s.access_token}}).catch(()=>{});setAdmin(false);if(document.body.dataset.qssPage==="admin-dashboard"){location.replace("/admin_panel.html");return}$("admin-status").textContent="লগআউট সম্পন্ন";await loadPublic()};
+$("admin-login").addEventListener("submit",async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;$("admin-status").textContent="যাচাই হচ্ছে...";try{const r=await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,"Content-Type":"application/json"},body:JSON.stringify({email:$("admin-email").value.trim(),password:$("admin-password").value})});const s=await r.json();if(!r.ok||!s.access_token)throw Error(s.msg||"লগইন ব্যর্থ");if(!await verify(s))throw Error("অ্যাডমিন অনুমতি পাওয়া যায়নি");adminSession=s;localStorage.setItem("qss_admin_session",JSON.stringify(s));$("admin-password").value="";$("admin-status").textContent=isSuperAdmin()?"Super Admin হিসেবে প্রবেশ করেছেন":"Admin হিসেবে প্রবেশ করেছেন";setAdmin(true);await loadAdmin();if(document.body.dataset.qssPage==="admin")location.replace(isSuperAdmin()?"/super_admin_hub.html":"/admin_dashboard.html")}catch(err){$("admin-status").textContent=err.message;adminSession=null;setAdmin(false)}finally{btn.disabled=false}});
+$("admin-logout").onclick=async()=>{const s=adminSession;adminSession=null;localStorage.removeItem("qss_admin_session");if(s)fetch(SUPABASE_URL+"/auth/v1/logout",{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+s.access_token}}).catch(()=>{});setAdmin(false);if(["admin-dashboard","super-admin-hub"].includes(document.body.dataset.qssPage)){location.replace("/admin_panel.html");return}$("admin-status").textContent="লগআউট সম্পন্ন";await loadPublic()};
 async function restore(){
  const page=document.body.dataset.qssPage||"home";
  const go=(url)=>{location.replace(url)};
@@ -290,13 +291,18 @@ async function restore(){
  const clearMember=()=>{memberSession=null;localStorage.removeItem("qss_member_session")};
  const restoreAdmin=async()=>{try{const a=JSON.parse(localStorage.getItem("qss_admin_session")||"null");if(!a)return false;adminSession=a;if(await verify(a)||await refreshAdminSession()){setAdmin(true);await loadAdmin();return true}}catch(e){}clearAdmin();return false};
  const restoreMember=async()=>{try{const m=JSON.parse(localStorage.getItem("qss_member_session")||"null");if(!m?.access_token)return false;memberSession=m;if(await refreshMemberSession()){await activateMember(memberSession);return true}}catch(e){}clearMember();return false};
- if(page==="admin-dashboard"||page==="admin"){
-  if(await restoreAdmin()){if(page==="admin")go("/admin_dashboard.html");return}
-  if(page==="admin-dashboard"){go("/admin_panel.html");return}
+ if(page==="admin-dashboard"||page==="admin"||page==="super-admin-hub"){
+  if(await restoreAdmin()){
+   if(page==="admin")go(isSuperAdmin()?"/super_admin_hub.html":"/admin_dashboard.html");
+   else if(page==="admin-dashboard"&&isSuperAdmin())go("/super_admin_hub.html");
+   else if(page==="super-admin-hub"&&!isSuperAdmin())go("/admin_dashboard.html");
+   return;
+  }
+  if(page==="admin-dashboard"||page==="super-admin-hub"){go("/admin_panel.html");return}
   setAdmin(false);setMember(false);await loadPublic();return;
  }
  if(page==="user-dashboard"||page==="user"){
-  if(await restoreAdmin()){go("/admin_dashboard.html");return}
+  if(await restoreAdmin()){go(isSuperAdmin()?"/super_admin_hub.html":"/admin_dashboard.html");return}
   if(await restoreMember()){if(page==="user")go("/user_dashboard.html");return}
   if(page==="user-dashboard"){go("/user.html");return}
   setAdmin(false);setMember(false);await loadPublic();return;
@@ -743,11 +749,11 @@ window.addEventListener("popstate",()=>setTimeout(syncDashboardFeature,0));
 
 ;
 
-if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(err=>console.warn("QSS offline shell unavailable",err)))}
+if("serviceWorker" in navigator){const registerQssServiceWorker=()=>navigator.serviceWorker.register("/sw.js").catch(err=>console.warn("QSS offline shell unavailable",err));if(document.readyState==="complete")registerQssServiceWorker();else window.addEventListener("load",registerQssServiceWorker,{once:true});}
 let qssInstallPrompt=null;
 window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();qssInstallPrompt=event;const b=document.getElementById("pwa-install");if(b)b.hidden=false});
 window.addEventListener("appinstalled",()=>{qssInstallPrompt=null;const b=document.getElementById("pwa-install");if(b)b.hidden=true});
-document.addEventListener("DOMContentLoaded",()=>{const b=document.getElementById("pwa-install");if(b)b.addEventListener("click",async()=>{if(!qssInstallPrompt)return;await qssInstallPrompt.prompt();await qssInstallPrompt.userChoice;qssInstallPrompt=null;b.hidden=true})});
+const bindQssInstallButton=()=>{const b=document.getElementById("pwa-install");if(b)b.addEventListener("click",async()=>{if(!qssInstallPrompt)return;await qssInstallPrompt.prompt();await qssInstallPrompt.userChoice;qssInstallPrompt=null;b.hidden=true})};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bindQssInstallButton,{once:true});else bindQssInstallButton();
 
 ;
 
@@ -783,7 +789,7 @@ document.addEventListener("DOMContentLoaded",()=>{const b=document.getElementByI
   if(fresh.length){fresh.forEach(n=>lastSeen.add(String(n.notification_id)));tone();browserAlert(fresh[0]);cache.qss_notifications=rows;if(typeof renderMemberNotifications==="function")renderMemberNotifications();}
  }catch(e){}finally{pollBusy=false;}}
  function tick(){controls();poll();}
- document.addEventListener("DOMContentLoaded",controls);window.addEventListener("focus",()=>{if(memberSession?.user?.id)poll();});setInterval(tick,18000);setTimeout(tick,1800);
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",controls,{once:true});else controls();window.addEventListener("focus",()=>{if(memberSession?.user?.id)poll();});setInterval(tick,18000);setTimeout(tick,1800);
 })();
 
 ;
@@ -829,6 +835,17 @@ async function qssPastPaperAction(data){
 }
 let qssPastPapers=[],qssPastVolumes=[],qssPastVolumeItems=[];
 let qssPastUploadClasses=[],qssPastUploadSubjects=[];
+function populateAdminVolumeFormOptions(){
+ const boards=(cache.paper_boards||[]).filter(x=>x.is_active!==false).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));
+ const options='<option value="">বোর্ড নির্বাচন করুন</option>'+boards.map(x=>'<option value="'+esc(x.board_name)+'">'+esc(x.board_name)+'</option>').join("");
+ const pastBoard=$("past-admin-board"),oldPast=pastBoard?.value;
+ if(pastBoard){pastBoard.innerHTML=options;if(boards.some(x=>x.board_name===oldPast))pastBoard.value=oldPast;updatePastUploadClasses();}
+ document.querySelectorAll("[data-volume-create]").forEach(form=>{
+  const board=form.elements.board_name;if(!board)return;
+  const old=board.value;board.innerHTML=options;if(boards.some(x=>x.board_name===old))board.value=old;
+  updateQssVolumeClassOptions(form);
+ });
+}
 function updatePastUploadClasses(){
  const board=$("past-admin-board"),gender=$("past-admin-gender"),cls=$("past-admin-class"),sub=$("past-admin-subject");if(!board||!cls||!sub)return;
  const old=cls.value,rows=qssPastUploadClasses.filter(x=>x.board_name===board.value&&x.is_active&&(!gender.value||x.madrasa_gender===gender.value)).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));
@@ -914,7 +931,7 @@ async function loadAdminPastPapers(){
  const volumeById=new Map(volumes.map(v=>[String(v.volume_id),v]));
  const renderAdminVolumes=(type,id,label)=>{const el=$(id);if(!el)return;const rows=volumes.filter(v=>v.volume_type===type),requests=volumePurchases.filter(p=>volumeById.get(String(p.volume_id))?.volume_type===type);el.innerHTML=(rows.length?rows.map(v=>'<article class="paper-order-admin qss-volume-card"><b>'+esc(v.title)+'</b><p>'+esc(v.exam_year)+' • '+esc(v.board_name||"পুরোনো ভলিউম")+' • '+esc(v.class_name)+' • '+(v.madrasa_gender==="male"?"ছাত্র":v.madrasa_gender==="female"?"ছাত্রী":"উভয়")+' • বর্তমান মূল্য: ৳'+esc(v.price)+'</p><p><span class="qss-status-pill '+(v.is_published?"published":"unpublished")+'">'+(v.is_published?"প্রকাশিত":"অপ্রকাশিত")+'</span> <span class="qss-status-pill neutral">'+(type==="question"?"প্রশ্নপত্র":"উত্তরপত্র")+'</span></p><input type="number" min="0" step="0.01" value="'+esc(v.price)+'" data-volume-price="'+v.volume_id+'"><button class="btn btn-soft btn-small" data-volume-save-price="'+v.volume_id+'">মূল্য সংরক্ষণ</button> <button class="btn btn-soft btn-small" data-volume-publish="'+v.volume_id+'" data-state="'+(!v.is_published)+'">'+(v.is_published?'অপ্রকাশ করুন':'প্রকাশ করুন')+'</button></article>').join(""):'<div class="empty">এখনো কোনো '+label+' ভলিউম তৈরি হয়নি।</div>')+'<div class="divider"></div><h3>ক্রয় অনুরোধ যাচাই</h3>'+(requests.length?requests.map(p=>'<article class="paper-order-admin"><p>সদস্য: '+esc(p.user_id)+' • ভলিউম: '+esc(p.volume_id)+' • ৳'+esc(p.amount)+' • '+esc(p.payment_method)+' • '+esc(p.transaction_id)+' • '+esc(p.status)+'</p>'+(p.status==="pending"?'<button class="btn btn-primary btn-small" data-volume-purchase-status="'+p.purchase_id+'" data-state="approved">অনুমোদন</button> <button class="btn btn-danger btn-small" data-volume-purchase-status="'+p.purchase_id+'" data-state="rejected">বাতিল</button>':'')+'</article>').join(""):'<div class="empty">এই ধরনের কোনো ক্রয় অনুরোধ নেই।</div>');};
  renderAdminVolumes("question","admin-question-volume-list","প্রশ্নপত্র");renderAdminVolumes("answer","admin-answer-volume-list","উত্তরপত্র");
- let [boards,classes,subjects]=await Promise.all([api("paper_boards","GET","select=board_name,is_active,sort_order&is_active=eq.true&order=sort_order.asc"),api("paper_classes","GET","select=board_name,madrasa_gender,class_name,is_active,sort_order&is_active=eq.true&order=sort_order.asc"),api("paper_subjects","GET","select=board,class_name,madrasa_gender,subject_name,is_active&is_active=eq.true")]);if(!boards.length&&Array.isArray(cache.paper_boards))boards=cache.paper_boards.filter(x=>x.is_active).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));if(!classes.length&&Array.isArray(cache.paper_classes))classes=cache.paper_classes.filter(x=>x.is_active);if(!subjects.length&&Array.isArray(cache.paper_subjects))subjects=cache.paper_subjects.filter(x=>x.is_active);qssPastUploadClasses=classes;qssPastUploadSubjects=subjects;const b=$("past-admin-board"),oldBoard=b?.value;if(b){b.innerHTML='<option value="">বোর্ড নির্বাচন করুন</option>'+boards.map(x=>'<option value="'+esc(x.board_name)+'">'+esc(x.board_name)+'</option>').join("");if(boards.some(x=>x.board_name===oldBoard))b.value=oldBoard;}updatePastUploadClasses();document.querySelectorAll("[data-volume-create]").forEach(form=>{const board=form.elements.board_name,old=board.value;board.innerHTML='<option value="">বোর্ড নির্বাচন করুন</option>'+boards.map(x=>'<option value="'+esc(x.board_name)+'">'+esc(x.board_name)+'</option>').join("");if(boards.some(x=>x.board_name===old))board.value=old;updateQssVolumeClassOptions(form);});
+ let [boards,classes,subjects]=await Promise.all([api("paper_boards","GET","select=board_name,is_active,sort_order&is_active=eq.true&order=sort_order.asc"),api("paper_classes","GET","select=board_name,madrasa_gender,class_name,is_active,sort_order&is_active=eq.true&order=sort_order.asc"),api("paper_subjects","GET","select=board,class_name,madrasa_gender,subject_name,is_active&is_active=eq.true")]);if(!boards.length&&Array.isArray(cache.paper_boards))boards=cache.paper_boards.filter(x=>x.is_active).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));if(!classes.length&&Array.isArray(cache.paper_classes))classes=cache.paper_classes.filter(x=>x.is_active);if(!subjects.length&&Array.isArray(cache.paper_subjects))subjects=cache.paper_subjects.filter(x=>x.is_active);qssPastUploadClasses=classes;qssPastUploadSubjects=subjects;populateAdminVolumeFormOptions();
 }
 document.addEventListener("change",e=>{const ids=["past-year","past-board","past-gender","past-class","past-subject"],i=ids.indexOf(e.target.id);if(i>=0){ids.slice(i+1).forEach(id=>{if($(id))$(id).value="";});renderPastPaperFilters();renderPastPaperList();}});
 let qssPdfPreviewObjectUrl=null;
@@ -954,9 +971,9 @@ document.addEventListener("click",async e=>{
 });
 function updateQssVolumeClassOptions(form){
  const board=form?.elements?.board_name,gender=form?.elements?.madrasa_gender,cls=form?.elements?.class_name,subject=form?.elements?.subject_name;if(!board||!cls)return;
- const oldClass=cls.value,rows=qssPastUploadClasses.filter(x=>x.board_name===board.value&&x.is_active&&(!gender?.value||gender.value==="both"||x.madrasa_gender===gender.value)).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)),names=[...new Set(rows.map(x=>x.class_name))];
+ const oldClass=cls.value,classSource=qssPastUploadClasses.length?qssPastUploadClasses:(cache.paper_classes||[]),rows=classSource.filter(x=>x.board_name===board.value&&x.is_active!==false&&(!gender?.value||gender.value==="both"||x.madrasa_gender===gender.value)).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)),names=[...new Set(rows.map(x=>x.class_name))];
  cls.innerHTML='<option value="">'+(names.length?"জামাত নির্বাচন করুন":"এই বোর্ডে জামাত পাওয়া যায়নি")+'</option>'+names.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");cls.disabled=!board.value||!names.length;if(names.includes(oldClass))cls.value=oldClass;
- if(subject){const oldSubject=subject.value,subjects=[...new Set((cache.paper_subjects||[]).filter(x=>x.is_active!==false&&x.board===board.value&&x.class_name===cls.value&&(!gender?.value||gender.value==="both"||x.madrasa_gender===gender.value)).map(x=>x.subject_name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn"));subject.innerHTML='<option value="">'+(subjects.length?"বিষয় নির্বাচন করুন":"এই শ্রেণীতে বিষয় পাওয়া যায়নি")+'</option>'+subjects.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");subject.disabled=!cls.value||!subjects.length;if(subjects.includes(oldSubject))subject.value=oldSubject;}
+ if(subject){const oldSubject=subject.value,subjectSource=qssPastUploadSubjects.length?qssPastUploadSubjects:(cache.paper_subjects||[]),subjects=[...new Set(subjectSource.filter(x=>x.is_active!==false&&x.board===board.value&&x.class_name===cls.value&&(!gender?.value||gender.value==="both"||x.madrasa_gender===gender.value)).map(x=>x.subject_name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn"));subject.innerHTML='<option value="">'+(subjects.length?"বিষয় নির্বাচন করুন":"এই শ্রেণীতে বিষয় পাওয়া যায়নি")+'</option>'+subjects.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");subject.disabled=!cls.value||!subjects.length;if(subjects.includes(oldSubject))subject.value=oldSubject;}
 }
 document.querySelectorAll("[data-volume-create]").forEach(form=>{form.elements.board_name?.addEventListener("change",()=>updateQssVolumeClassOptions(form));form.elements.madrasa_gender?.addEventListener("change",()=>updateQssVolumeClassOptions(form));form.elements.class_name?.addEventListener("change",()=>updateQssVolumeClassOptions(form));});
 async function ensureQssVolumeForRecord(type,record){
