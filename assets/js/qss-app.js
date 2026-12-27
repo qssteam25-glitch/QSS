@@ -1033,7 +1033,7 @@ document.querySelectorAll("[data-volume-create]").forEach(form=>form.addEventLis
  const selectedAnswer=form.querySelector('[name="approved_submission_id"]:checked');const selectedIds=type==="answer"?(selectedAnswer?[selectedAnswer.value]:[]):[];
  if(type==="answer"&&!newFiles.length&&!selectedIds.length){alert("অন্তত একটি নতুন PDF আপলোড করুন অথবা অনুমোদিত PDF তালিকা থেকে নির্বাচন করুন।");return;}
  for(const file of newFiles){if(!file.name.toLowerCase().endsWith(".pdf")||(file.type&&file.type!=="application/pdf")){alert("শুধু PDF ফাইল আপলোড করা যাবে: "+file.name);return;}if(file.size>50*1024*1024){alert("প্রতি PDF সর্বোচ্চ ৫০ MB হতে পারবে: "+file.name);return;}}
- if(type==="answer"&&(!adminSession?.user?.id||!hasAdminPermission("past_papers"))){alert("এই ফিচার ব্যবহারের অনুমতি নেই।");return;}btn.disabled=true;const uploadedPaths=[],createdSubmissionIds=[];let createdVolumeId=null;
+ if(!adminSession?.user?.id||!hasAdminPermission(type==="question"?"question_volumes":"answer_volumes")){alert("এই ফিচার ব্যবহারের অনুমতি নেই।");return;}btn.disabled=true;const uploadedPaths=[],createdSubmissionIds=[];let createdVolumeId=null;
  try{
   let records=[];
   if(type==="question"){records=await api("qss_past_papers","GET","select=paper_id,exam_year,class_name,board_name,madrasa_gender,is_published&exam_year=eq."+encodeURIComponent(year)+"&class_name=eq."+encodeURIComponent(klass)+"&board_name=eq."+encodeURIComponent(board)+"&order=subject_name.asc");records=records.filter(x=>!gender||x.madrasa_gender===gender);}
