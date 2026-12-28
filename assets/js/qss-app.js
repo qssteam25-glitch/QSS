@@ -804,7 +804,7 @@ function syncDashboardFeature(){
  if(summary)summary.classList.toggle("hidden",!isHome);
  // Hide every dashboard child except the fixed identity header, home grid, and the one selected feature.
  [...member.children].forEach(el=>{
-  if(el===sticky||el===home)return;
+  if(el===sticky||el===home||(isHome&&el.classList.contains("member-dashboard-nav"))){if(el.classList.contains("member-dashboard-nav")){el.classList.remove("hidden");el.style.setProperty("display","block","important");}return;}
   const visible=!isHome&&el===chosen;
   el.classList.toggle("hidden",!visible);
   el.style.setProperty("display",visible?"block":"none","important");
