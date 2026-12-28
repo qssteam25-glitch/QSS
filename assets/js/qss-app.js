@@ -795,7 +795,25 @@ async function renderAdminAnswerSubmissions(){
   rows+='<tr><td>'+esc(s.exam_year||"—")+'</td><td>'+esc(s.board_name||"—")+'</td><td>'+esc(genderLabel(s.madrasa_gender))+'</td><td>'+esc(s.class_name||"—")+'</td><td>'+esc(s.subject_name||"—")+'</td><td>'+(s.coverage_type==="full"?"পূর্ণাঙ্গ":s.coverage_type==="partial"?"আংশিক":"নির্ধারিত নয়")+'</td><td><strong>'+esc(memberId)+'</strong>'+(owner.name?'<small class="qss-as-note">'+esc(owner.name)+'</small>':"")+'</td><td>'+code+'</td><td>'+esc(s.answer_type==="both"?"উভয়":s.answer_type||"—")+'<small class="qss-as-note">'+(s.submission_mode==="files"?"PDF + মূল ফাইল":"অনলাইনে লেখা")+'</small></td><td><span class="badge '+(state==="approved"?"ok":state==="rejected"?"off":"wait")+'">'+statusLabel(state)+'</span><small class="qss-as-note">'+new Date(s.created_at).toLocaleString("bn-BD")+'</small>'+details+'</td><td>'+(state==="pending"?'<button class="btn btn-primary btn-small" data-as-review="'+s.submission_id+'" data-state="approved">অনুমোদন</button>':"—")+'</td><td>'+(state==="pending"?'<button class="btn btn-danger btn-small" data-as-review="'+s.submission_id+'" data-state="rejected">বাতিল</button>':"—")+'</td></tr>';
  }
  results.innerHTML='<div class="qss-as-result-head"><b>ফলাফল: '+filtered.length.toLocaleString("bn-BD")+'টি</b><span>সাজানো বিভাগ: '+new Set(filtered.map(s=>s.category_key||[s.exam_year,s.board_name,s.madrasa_gender,s.class_name,s.subject_name].join("|"))).size.toLocaleString("bn-BD")+'টি</span></div><div class="qss-admin-table-wrap"><table class="qss-admin-data-table qss-answer-submissions-table"><thead><tr><th>শিক্ষাবর্ষ</th><th>বোর্ড</th><th>মাদরাসার ধরন</th><th>শ্রেণি</th><th>বিষয় / কিতাব</th><th>পরিধি</th><th>সদস্য আইডি</th><th>QSP কোড</th><th>উত্তরের ধরন</th><th>উত্তর / ফাইল ও অবস্থা</th><th>অনুমোদন</th><th>বাতিল</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
-}async function qssAnswerSubmissionFingerprint(parts){
+}async function qssSaveAnswerDraft(){
+ const status=$("ans-status"),btn=$("ans-save-draft");
+ if(!memberSession?.user?.id){status.textContent="খসড়া সংরক্ষণের জন্য সদস্য হিসেবে লগইন করুন।";return}
+ if(![$("ans-year").value.trim(),$("ans-gender").value,$("ans-board").value,$("ans-class").value,$("ans-subject").value,$("ans-type").value,$("ans-coverage").value].every(Boolean)){status.textContent="খসড়া সংরক্ষণের আগে সন, বোর্ড, মাদরাসার ধরন, শ্রেণি, বিষয়, ভাষা ও পরিধি নির্বাচন করুন।";return}
+ if($("ans-mode").value!=="typed"){status.textContent="অনলাইন উত্তর লিখুন পদ্ধতি নির্বাচন করে খসড়া সংরক্ষণ করুন।";return}
+ btn.disabled=true;status.textContent="খসড়া সংরক্ষণ হচ্ছে...";
+ try{
+  const userId=memberSession.user.id,profile=(await api("users","GET","select=name,member_code,mobile&user_id=eq."+userId+"&limit=1"))[0]||{};
+  const existing=(await api("answer_submissions","GET","select=*&user_id=eq."+userId+"&status=eq.draft&limit=1"))[0]||null,id=existing?.submission_id||crypto.randomUUID();
+  const body={user_id:userId,exam_year:$("ans-year").value.trim(),board_name:$("ans-board").value,madrasa_gender:$("ans-gender").value,class_name:$("ans-class").value,subject_name:$("ans-subject").value,answer_type:$("ans-type").value,coverage_type:$("ans-coverage").value,submission_mode:"typed",status:"draft",author_name_snapshot:profile.name||memberSession.user.user_metadata?.name||"",author_member_code_snapshot:profile.member_code||"",author_mobile_snapshot:profile.mobile||""};
+  if(existing)await api("answer_submissions","PATCH","submission_id=eq."+id,body);else await api("answer_submissions","POST","",{submission_id:id,...body});
+  await api("answer_submission_items","DELETE","submission_id=eq."+id);
+  const rows=[...document.querySelectorAll(".ans-item")].map((x,i)=>({submission_id:id,question_number:x.querySelector(".ans-qno").value.trim()||null,question_juz:x.querySelector(".ans-juz").value.trim()||null,answer:x.querySelector(".ans-text").value.trim(),reference_page:x.querySelector(".ans-page").value.trim()||null,sort_order:i+1}));
+  if(rows.length)await api("answer_submission_items","POST","",rows);
+  window.qssActiveAnswerDraftId=id;status.textContent="খসড়া নিরাপদে সংরক্ষিত হয়েছে। পরে আগের খসড়া খুলে কাজ চালিয়ে যেতে পারবেন।";
+ }catch(err){status.textContent="খসড়া সংরক্ষণ হয়নি: "+err.message}finally{btn.disabled=false}
+}
+$("ans-save-draft")?.addEventListener("click",qssSaveAnswerDraft);
+async function qssAnswerSubmissionFingerprint(parts){
  const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(parts)));
  return [...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");
 }
