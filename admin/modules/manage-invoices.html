@@ -1,0 +1,13 @@
+<section class="panel admin-panel" id="manage-invoices"><div class="panel-head"><div><h2>🧾 ইনভয়েস ব্যবস্থাপনা</h2><p class="sub">সব অর্ডারের ইনভয়েস তৈরি, বিস্তারিত যাচাই ও সদস্য ড্যাশবোর্ডে অনুমোদন করুন।</p></div><button type="button" class="btn btn-soft btn-small" id="invoice-refresh">↻ রিফ্রেশ</button></div><div class="toolbar"><span class="status" id="invoice-summary">অর্ডার ও ইনভয়েস লোড হচ্ছে...</span></div><div id="admin-invoice-list"></div><style>
+#manage-invoices .qss-invoice-wrap{width:100%;overflow-x:auto;border:1px solid var(--line,#dbe4e8);border-radius:12px;margin:12px 0 22px;-webkit-overflow-scrolling:touch}
+#manage-invoices .qss-invoice-table{width:100%;min-width:1200px;border-collapse:collapse;background:var(--card,#fff)}
+#manage-invoices .qss-invoice-table th,#manage-invoices .qss-invoice-table td{padding:11px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line,#e4eaee)}
+#manage-invoices .qss-invoice-table th{background:var(--soft,#f2f6f7);font-weight:700;color:var(--ink,#17332b);white-space:nowrap}
+#manage-invoices .qss-invoice-table tbody tr:last-child td{border-bottom:0}
+#manage-invoices .qss-invoice-table tbody tr:hover{background:rgba(20,120,90,.04)}
+#manage-invoices .qss-invoice-actions{display:flex;gap:6px;flex-wrap:wrap;min-width:170px}
+#manage-invoices .qss-invoice-detail{max-width:280px;white-space:normal;overflow-wrap:anywhere}
+#manage-invoices .qss-invoice-detail small{display:block;opacity:.75;margin-top:4px}
+#manage-invoices .qss-invoice-filter{max-width:340px}
+@media(max-width:760px){#manage-invoices .qss-invoice-table{min-width:1200px}}
+</style></section>
