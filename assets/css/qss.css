@@ -1956,3 +1956,12 @@ body.is-admin #manage-answer-sales .qss-answer-report-card:nth-child(2){grid-col
  .qss-dashboard-head-actions{gap:7px}
  .qss-dashboard-head-actions .qss-header-notification-toggle{width:38px;height:36px}
 }
+
+.qss-paper-summary-card{display:block;color:inherit;text-decoration:none!important;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;background:linear-gradient(145deg,#f1faf6,#e7f5ee);border-color:#b8dfca}
+.qss-paper-summary-card:hover{transform:translateY(-2px);box-shadow:0 8px 22px #145c3618;border-color:#62b58a}
+.qss-paper-summary-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.qss-paper-summary-icon{font-size:19px}.qss-paper-summary-link{font-size:10px;font-weight:750;color:#168052}
+.qss-paper-summary-breakdown{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.qss-paper-summary-breakdown span{display:inline-flex;align-items:center;gap:4px;padding:4px 7px;border:1px solid #cfe6d8;border-radius:7px;background:#ffffffbd;color:#426052;font-size:10px}
+.qss-paper-summary-breakdown b{color:#145c36;font-size:11px}
+@media(max-width:600px){.qss-paper-summary-breakdown{gap:4px}.qss-paper-summary-breakdown span{padding:4px 5px;font-size:9px}}
