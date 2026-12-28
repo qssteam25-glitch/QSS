@@ -11,14 +11,14 @@
 #manage-answer-submissions .qss-as-answers p:last-child{margin-bottom:0;border:0}
 #manage-answer-submissions .qss-as-detail-actions,#manage-answer-submissions .qss-as-review-actions{display:flex;flex-wrap:wrap;gap:6px;min-width:100px}
 @media(max-width:760px){
- #manage-answer-submissions .qss-admin-table-wrap{overflow:visible;border:0}
- #manage-answer-submissions .qss-admin-data-table{min-width:0;border-collapse:separate;border-spacing:0 10px;background:transparent}
- #manage-answer-submissions .qss-admin-data-table thead{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
- #manage-answer-submissions .qss-admin-data-table,#manage-answer-submissions .qss-admin-data-table tbody,#manage-answer-submissions .qss-admin-data-table tr,#manage-answer-submissions .qss-admin-data-table td{display:block;width:100%}
- #manage-answer-submissions .qss-admin-data-table tr{border:1px solid var(--line,#dbe4e8);border-radius:12px;background:var(--card,#fff);padding:7px 12px;margin-bottom:10px}
- #manage-answer-submissions .qss-admin-data-table td{display:grid;grid-template-columns:minmax(108px,34%) minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid var(--line,#e4eaee);overflow-wrap:anywhere}
- #manage-answer-submissions .qss-admin-data-table td:last-child{border-bottom:0}
- #manage-answer-submissions .qss-admin-data-table td:before{content:attr(data-label);font-weight:700;color:var(--ink,#17332b)}
- #manage-answer-submissions .qss-as-answers{max-width:100%;max-height:200px}
+ /* মোবাইলেও স্বাভাবিক টেবিল: হেডিং ওপরের সারিতে, প্রতিটি তথ্য নিজস্ব কলামে */
+ #manage-answer-submissions .qss-admin-table-wrap{overflow-x:auto;overflow-y:hidden;border:1px solid var(--line,#dbe4e8);border-radius:10px;-webkit-overflow-scrolling:touch}
+ #manage-answer-submissions .qss-admin-data-table{width:100%;min-width:1250px;display:table;border-collapse:collapse;border-spacing:0;background:var(--card,#fff)}
+ #manage-answer-submissions .qss-admin-data-table thead{display:table-header-group;position:static;width:auto;height:auto;margin:0;overflow:visible;clip:auto;white-space:normal}
+ #manage-answer-submissions .qss-admin-data-table tbody{display:table-row-group}
+ #manage-answer-submissions .qss-admin-data-table tr{display:table-row;width:auto;padding:0;margin:0;border:0;border-radius:0;background:transparent}
+ #manage-answer-submissions .qss-admin-data-table th,#manage-answer-submissions .qss-admin-data-table td{display:table-cell;padding:10px 9px;vertical-align:top}
+ #manage-answer-submissions .qss-admin-data-table td:before{content:none}
+ #manage-answer-submissions .qss-as-answers{max-width:300px;max-height:180px}
 }
 </style></section>
