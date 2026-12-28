@@ -6,6 +6,9 @@
 const SUPABASE_URL="https://kyioyzhzcpbjsuohuvxi.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_IXKpg3UvkvYWk61bwV-Kxw_n380BmI-";
 let adminSession=null, memberSession=null, cache={books:[],marhala:[],categories:[],questions:[],users:[],orders:[],payments:[],promo_codes:[],settings:[],paper_subjects:[],question_paper_orders:[],answer_submissions:[]};
+// Short-lived GET cache: deduplicates overlapping reads and avoids immediate refetches after navigation.
+const qssApiGetCache=new Map(),qssApiGetPending=new Map(),qssApiCacheVersions=new Map();
+const QSS_API_CACHE_TTL=10000;
 const $=id=>document.getElementById(id), token=()=>adminSession?.access_token||memberSession?.access_token||SUPABASE_ANON_KEY;
 const ADMIN_PERMISSIONS=[["members","সদস্য ও অনুমোদন"],["invoices","ইনভয়েস ব্যবস্থাপনা"],["questions","প্রশ্ন ব্যবস্থাপনা"],["books","বই, ক্যাটাগরি ও মারহালা"],["boards","বোর্ড ব্যবস্থাপনা"],["classes","শ্রেণি ব্যবস্থাপনা"],["subjects","বিষয় ও মূল্য"],["submissions","উত্তরপত্র জমা"],["sales","তৈরি উত্তরপত্র বিক্রয়"],["paper_orders","প্রশ্নপত্র অর্ডার"],["orders","অর্ডার"],["payments","পেমেন্ট"],["promo_codes","প্রোমো কোড"],["settings","সাইট সেটিংস"],["audit_logs","অডিট লগ"],["support","সহায়তা টিকিট"],["digital_library","ডিজিটাল লাইব্রেরি"],["reports","রিপোর্ট"],["notifications","নোটিফিকেশন"],["practice","অনুশীলনী প্রশ্ন ব্যাংক"],["past_papers","বিগত বছরের প্রশ্ন ও ভলিউম"]];
 const adminPermissionForPanel={"manage-users":"members","manage-questions":"questions","manage-books":"books","manage-paper-boards":"boards","manage-paper-classes":"classes","manage-paper-subjects":"subjects","manage-answer-submissions":"submissions","manage-answer-sales":"sales","manage-paper-orders":"paper_orders","manage-invoices":"invoices","manage-past-papers":"past_papers","manage-question-volumes":"past_papers","manage-answer-volumes":"past_papers","manage-paper-payments":"settings","manage-orders":"orders","manage-payments":"payments","manage-marhala":"books","manage-categories":"books","manage-promo":"promo_codes","manage-settings":"settings","manage-notifications":"notifications","manage-practice":"practice","manage-audit":"audit_logs","manage-support":"support","manage-library":"digital_library","manage-reports":"reports"};
@@ -17,13 +20,37 @@ function qssMemberCode(userId){const user=(cache.users||[]).find(u=>String(u.use
 async function api(table,method="GET",params="",body=null){
  const safeAnswerVolumeLink=table==="qss_answer_volume_items"&&method==="POST";
  if(safeAnswerVolumeLink)params=[params,"on_conflict=volume_id,submission_id"].filter(Boolean).join("&");
- const url=SUPABASE_URL+"/rest/v1/"+table+(params?"?"+params:"");
- const prefer=safeAnswerVolumeLink?"resolution=ignore-duplicates,return=minimal":"return=minimal";
- const send=()=>fetch(url,{method,headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+token(),"Content-Type":"application/json",Prefer:prefer},...(body!==null?{body:JSON.stringify(body)}:{})});
- let res=await send();
- if(res.status===401&&adminSession?.refresh_token&&await refreshAdminSession())res=await send();else if(res.status===401&&memberSession?.refresh_token&&await refreshMemberSession())res=await send();
- if(!res.ok){if((res.status===401||res.status===403)&&method==="GET"&&adminSession?.user?.app_metadata?.role==="admin")return [];throw new Error((await res.text()).slice(0,300)||res.statusText);}
- if(res.status===204)return null;const payload=await res.text();return payload?JSON.parse(payload):null;
+ const identity=adminSession?.user?.id||memberSession?.user?.id||"public";
+ const cacheKey=identity+"|"+table+"|"+params;
+ if(method==="GET"){
+  const cached=qssApiGetCache.get(cacheKey);
+  if(cached&&Date.now()-cached.time<QSS_API_CACHE_TTL)return cached.data;
+  if(qssApiGetPending.has(cacheKey))return qssApiGetPending.get(cacheKey);
+ }
+ const request=(async()=>{
+  const url=SUPABASE_URL+"/rest/v1/"+table+(params?"?"+params:"");
+  const prefer=safeAnswerVolumeLink?"resolution=ignore-duplicates,return=minimal":"return=minimal";
+  const send=()=>fetch(url,{method,headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+token(),"Content-Type":"application/json",Prefer:prefer},...(body!==null?{body:JSON.stringify(body)}:{})});
+  let res=await send();
+  if(res.status===401&&adminSession?.refresh_token&&await refreshAdminSession())res=await send();else if(res.status===401&&memberSession?.refresh_token&&await refreshMemberSession())res=await send();
+  if(!res.ok){if((res.status===401||res.status===403)&&method==="GET"&&adminSession?.user?.app_metadata?.role==="admin")return [];throw new Error((await res.text()).slice(0,300)||res.statusText);}
+  if(res.status===204)return null;
+  const payload=await res.text(),data=payload?JSON.parse(payload):null;
+  if(method==="GET"){
+   if((qssApiCacheVersions.get(table)||0)===versionAtStart&&data!==null){
+    qssApiGetCache.set(cacheKey,{time:Date.now(),data});
+    if(qssApiGetCache.size>120)qssApiGetCache.delete(qssApiGetCache.keys().next().value);
+   }
+  }else{
+   qssApiCacheVersions.set(table,(qssApiCacheVersions.get(table)||0)+1);
+   for(const key of qssApiGetCache.keys())if(key.includes("|"+table+"|"))qssApiGetCache.delete(key);
+  }
+  return data;
+ })();
+ const versionAtStart=qssApiCacheVersions.get(table)||0;
+ if(method!=="GET")return request;
+ qssApiGetPending.set(cacheKey,request);
+ try{return await request;}finally{if(qssApiGetPending.get(cacheKey)===request)qssApiGetPending.delete(cacheKey);}
 }
 const cfg={
  books:{title:"বই",key:"book_id",fields:[["book_id","বই আইডি","text",true],["book_name","বইয়ের নাম","text",true],["marhala_id","মারহালা আইডি","text"],["price","মূল্য","number",true],["file_url","ফাইল/ডাউনলোড URL","url"],["is_active","সক্রিয়","checkbox"],["category","ক্যাটাগরি","text"]]},
