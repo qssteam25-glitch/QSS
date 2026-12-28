@@ -1965,3 +1965,20 @@ body.is-admin #manage-answer-sales .qss-answer-report-card:nth-child(2){grid-col
 .qss-paper-summary-breakdown span{display:inline-flex;align-items:center;gap:4px;padding:4px 7px;border:1px solid #cfe6d8;border-radius:7px;background:#ffffffbd;color:#426052;font-size:10px}
 .qss-paper-summary-breakdown b{color:#145c36;font-size:11px}
 @media(max-width:600px){.qss-paper-summary-breakdown{gap:4px}.qss-paper-summary-breakdown span{padding:4px 5px;font-size:9px}}
+
+
+/* QSS admin account table and bulk permission controls */
+.qss-admin-accounts-table{min-width:1120px;width:100%;table-layout:auto}
+.qss-admin-accounts-table th,.qss-admin-accounts-table td{vertical-align:top;white-space:normal}
+.qss-admin-accounts-table th:nth-child(1){min-width:150px}
+.qss-admin-accounts-table th:nth-child(4){min-width:230px}
+.qss-admin-accounts-table th:nth-child(5){min-width:250px}
+.qss-admin-accounts-table th:nth-child(6){min-width:150px}
+.qss-admin-granted{max-width:300px;line-height:1.55}
+.qss-admin-row-actions{white-space:nowrap!important}
+.qss-admin-accounts-table details{min-width:230px}
+.qss-admin-accounts-table details[open]{min-width:260px}
+.permission-bulk-actions{display:flex;gap:7px;flex-wrap:wrap;grid-column:1/-1;margin:0 0 7px}
+.admin-permission-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.admin-permission-grid>label{display:flex;align-items:center;gap:6px}
+@media(max-width:700px){.qss-admin-accounts-table{min-width:1000px}.admin-permission-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
