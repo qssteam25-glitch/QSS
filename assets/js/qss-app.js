@@ -659,11 +659,11 @@ document.addEventListener("click",async e=>{
   (items.length?items:[{}]).forEach(item=>{
    const d=qssAnswerItemMarkup(item);$("ans-items").appendChild(d);
   });
-  window.qssActiveAnswerDraftId=draft.submission_id;$("ans-status").textContent="আগের খসড়া খুলেছে। কাজ চালিয়ে গিয়ে নিয়মিত খসড়া সংরক্ষণ করুন।";
+  window.qssActiveAnswerDraftId=draft.submission_id;qssRenderAnswerLivePreview();$("ans-status").textContent="আগের খসড়া খুলেছে। কাজ চালিয়ে গিয়ে নিয়মিত খসড়া সংরক্ষণ করুন।";
   $("answer-submission-area").scrollIntoView({behavior:"smooth",block:"start"});
  }catch(err){alert("খসড়া খোলা যায়নি: "+err.message)}
 });
-document.addEventListener("click",e=>{if(e.target.closest("[data-remove-answer-item]"))e.target.closest(".ans-item")?.remove()});
+document.addEventListener("click",e=>{if(e.target.closest("[data-remove-answer-item]")){e.target.closest(".ans-item")?.remove();qssRenderAnswerLivePreview()}});
 function answerPayKey(m){return ({bKash:"payment_bkash",Nagad:"payment_nagad",Rocket:"payment_rocket",CellFin:"payment_cellfin",Bank:"payment_bank"})[m]||""}
 async function renderAnswerMarketplaceListings(){
  const host=$("answer-purchase-listings"),market=$("marketplace-listings"),filterHost=$("answer-purchase-filters");
