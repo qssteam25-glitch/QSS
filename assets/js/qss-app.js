@@ -535,8 +535,34 @@ document.addEventListener('click',e=>{const p=e.target.closest('[data-qss-page]'
 function renderMyAnswerSubmissions(){
  const el=$("my-answer-submissions");if(!el)return;
  const rows=cache.answer_submissions||[];
- el.innerHTML=rows.length?'<div class="qss-volume-table-wrap"><table class="qss-volume-table"><thead><tr><th>জমার তারিখ</th><th>QSP কোড</th><th>সন</th><th>বোর্ড</th><th>জামাত</th><th>কিতাব</th><th>পদ্ধতি</th><th>অবস্থা</th></tr></thead><tbody>'+rows.map(s=>'<tr><td>'+(s.created_at?new Date(s.created_at).toLocaleDateString("bn-BD"):"—")+'</td><td>'+(s.answer_code?'<b>'+esc(s.answer_code)+'</b>':'<span class="status">'+(s.status==="rejected"?"কোড তৈরি হয়নি":"অনুমোদনের পর")+'</span>')+'</td><td>'+esc(s.exam_year||"—")+'</td><td>'+esc(s.board_name||"—")+'</td><td>'+esc(s.class_name||"—")+'</td><td>'+esc(s.subject_name||"—")+'</td><td>'+(s.submission_mode==="files"?"PDF/ফাইল":"অনলাইন উত্তর")+'</td><td><span class="qss-status-pill '+(s.status==="approved"?"published":s.status==="rejected"?"unpublished":"neutral")+'">'+(s.status==="approved"?"অনুমোদিত":s.status==="rejected"?"বাতিল":"যাচাইাধীন")+'</span></td></tr>').join("")+'</tbody></table></div>':'<div class="empty">এখনো কোনো উত্তরপত্র জমা দেননি।</div>';qssEnhanceTables(el);
+ el.innerHTML=rows.length?'<div class="qss-volume-table-wrap"><table class="qss-volume-table"><thead><tr><th>তারিখ</th><th>QSP কোড</th><th>সন</th><th>বোর্ড</th><th>জামাত</th><th>কিতাব</th><th>পদ্ধতি</th><th>অবস্থা / কাজ</th></tr></thead><tbody>'+rows.map(s=>'<tr><td>'+(s.created_at?new Date(s.created_at).toLocaleDateString("bn-BD"):"—")+'</td><td>'+(s.answer_code?'<b>'+esc(s.answer_code)+'</b>':(s.status==="rejected"?"কোড তৈরি হয়নি":"অনুমোদনের পর"))+'</td><td>'+esc(s.exam_year||"—")+'</td><td>'+esc(s.board_name||"—")+'</td><td>'+esc(s.class_name||"—")+'</td><td>'+esc(s.subject_name||"—")+'</td><td>'+(s.submission_mode==="files"?"PDF/ফাইল":"অনলাইন উত্তর")+'</td><td>'+(s.status==="draft"?'<span class="qss-status-pill neutral">অসম্পূর্ণ খসড়া</span><br><button type="button" class="btn btn-primary btn-small" data-as-resume="'+s.submission_id+'">আগের খসড়া খুলুন</button>':'<span class="qss-status-pill '+(s.status==="approved"?"published":s.status==="rejected"?"unpublished":"neutral")+'">'+(s.status==="approved"?"অনুমোদিত":s.status==="rejected"?"বাতিল":"যাচাইাধীন")+'</span>')+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">এখনো কোনো উত্তরপত্র জমা দেননি।</div>';
+ qssEnhanceTables(el);
 }
+
+document.addEventListener("click",async e=>{
+ const resume=e.target.closest("[data-as-resume]");if(!resume)return;
+ try{
+  const draft=(await api("answer_submissions","GET","select=*&submission_id=eq."+resume.dataset.asResume+"&user_id=eq."+memberSession.user.id+"&status=eq.draft&limit=1"))[0];
+  if(!draft)throw Error("খসড়াটি পাওয়া যায়নি।");
+  $("ans-year").value=draft.exam_year||"";
+  $("ans-board").value=draft.board_name||"";updateAnswerSubmissionGenders();
+  $("ans-gender").value=draft.madrasa_gender||"";updateAnswerSubmissionClasses();
+  $("ans-class").value=draft.class_name||"";updateAnswerSubmissionSubjects();
+  $("ans-subject").value=draft.subject_name||"";$("ans-type").value=draft.answer_type||"";
+  $("ans-coverage").value=draft.coverage_type||"";syncAnswerSubmissionGate();
+  $("ans-mode").value="typed";syncAnswerSubmissionMode();
+  const items=await api("answer_submission_items","GET","select=*&submission_id=eq."+draft.submission_id+"&order=sort_order.asc");
+  $("ans-items").innerHTML="";
+  (items.length?items:[{}]).forEach(item=>{
+   const d=document.createElement("div");d.className="question ans-item";
+   d.innerHTML='<div class="form-row"><div class="field"><label>প্রশ্ন নম্বর *</label><input class="ans-qno" required></div><div class="field"><label>প্রশ্নের জুজ *</label><input class="ans-juz" required></div></div><div class="field"><label>উত্তর *</label><textarea class="ans-text" required></textarea></div><div class="field"><label>রেফারেন্স পৃষ্ঠা</label><input class="ans-page"></div><button type="button" class="btn btn-danger btn-small" data-remove-answer-item>বাদ দিন</button>';
+   d.querySelector(".ans-qno").value=item.question_number||"";d.querySelector(".ans-juz").value=item.question_juz||"";d.querySelector(".ans-text").value=item.answer||"";d.querySelector(".ans-page").value=item.reference_page||"";$("ans-items").appendChild(d);
+  });
+  window.qssActiveAnswerDraftId=draft.submission_id;$("ans-status").textContent="আগের খসড়া খুলেছে। কাজ চালিয়ে গিয়ে নিয়মিত খসড়া সংরক্ষণ করুন।";
+  $("answer-submission-area").scrollIntoView({behavior:"smooth",block:"start"});
+ }catch(err){alert("খসড়া খোলা যায়নি: "+err.message)}
+});
+document.addEventListener("click",e=>{if(e.target.closest("[data-remove-answer-item]"))e.target.closest(".ans-item")?.remove()});
 function answerPayKey(m){return ({bKash:"payment_bkash",Nagad:"payment_nagad",Rocket:"payment_rocket",CellFin:"payment_cellfin",Bank:"payment_bank"})[m]||""}
 async function renderAnswerMarketplaceListings(){
  const host=$("answer-purchase-listings"),market=$("marketplace-listings"),filterHost=$("answer-purchase-filters");
