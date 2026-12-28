@@ -204,7 +204,7 @@ async function loadAdminAccounts(){
  if(!isSuperAdmin())return;
  const box=$("admin-accounts-list");if(!box)return;box.innerHTML='<div class="empty">অ্যাডমিন তালিকা লোড হচ্ছে...</div>';
  try{
-  const {admins=[]}=await adminManagementRequest({action:"list"});cache.qss_admin_accounts=admins;
+  const {admins=[]}=await adminManagementRequest({action:"list"});cache.qss_admin_accounts=admins;renderAdminAudit();
   box.innerHTML=admins.map(a=>{
    const granted=ADMIN_PERMISSIONS.filter(([k])=>a.permissions?.[k]===true).map(([,v])=>v).join(", ")||"কোনোটি নয়";
    return '<article class="admin-account-card" data-admin-card="'+esc(a.user_id)+'"><div class="account-head"><div><b>'+esc(a.full_name)+'</b><div class="account-meta">'+esc(a.email)+'</div></div><span class="badge '+(a.is_active?"ok":"off")+'">'+(a.is_active?"সক্রিয়":"নিষ্ক্রিয়")+'</span></div><div class="account-meta">অনুমোদিত ফিচার: '+esc(granted)+'</div><details><summary>পারমিশন সম্পাদনা</summary><div class="admin-permission-grid" data-edit-permissions></div><div class="field"><label>নাম</label><input data-edit-name value="'+esc(a.full_name)+'"></div><div class="account-actions"><button type="button" class="btn btn-primary btn-small" data-admin-save="'+esc(a.user_id)+'">পরিবর্তন সংরক্ষণ</button>'+(a.is_active?'<button type="button" class="btn btn-danger btn-small" data-admin-deactivate="'+esc(a.user_id)+'">নিষ্ক্রিয় করুন</button>':'<button type="button" class="btn btn-soft btn-small" data-admin-activate="'+esc(a.user_id)+'">পুনরায় সক্রিয় করুন</button>')+'</div></details></article>';
