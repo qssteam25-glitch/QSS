@@ -533,7 +533,27 @@ function updateAnswerSubmissionSubjects(){
  if(rows.some(x=>x.subject_name===old))$("ans-subject").value=old;
  syncAnswerSubmissionGate();
 }
-function syncAnswerSubmissionGate(){const ready=[$("ans-year").value.trim(),$("ans-gender").value,$("ans-board").value,$("ans-class").value,$("ans-subject").value,$("ans-type").value].every(Boolean),mode=$("ans-mode");if(!ready){mode.value="";mode.disabled=true;$("ans-mode-hint").textContent="সন, শ্রেণী, কিতাব/বিষয় এবং উত্তরের ভাষা পূরণ করলে জমার পদ্ধতি চালু হবে।";$("ans-file-fields").classList.add("hidden");$("ans-typed-fields").classList.add("hidden");$("ans-pdf").disabled=$("ans-source").disabled=true;document.querySelectorAll(".ans-item input,.ans-item textarea").forEach(x=>x.disabled=true);return}mode.disabled=false;$("ans-mode-hint").textContent="এখন জমা দেওয়ার পদ্ধতি নির্বাচন করুন।";syncAnswerSubmissionMode()}function syncAnswerSubmissionMode(){let mode=$("ans-mode").value,t=mode==="typed",f=mode==="files";$("ans-file-fields").classList.toggle("hidden",!f);$("ans-typed-fields").classList.toggle("hidden",!t);$("ans-pdf").required=$("ans-source").required=f;$("ans-pdf").disabled=$("ans-source").disabled=!f;document.querySelectorAll(".ans-item input,.ans-item textarea").forEach(x=>{x.required=t&&x.classList.contains("ans-qno")||t&&x.classList.contains("ans-juz")||t&&x.classList.contains("ans-text");x.disabled=!t})}$("ans-mode").addEventListener("change",syncAnswerSubmissionMode);$("ans-board").addEventListener("change",()=>{$("ans-gender").value="";$("ans-class").value="";$("ans-subject").value="";updateAnswerSubmissionGenders()});$("ans-gender").addEventListener("change",()=>{$("ans-class").value="";$("ans-subject").value="";updateAnswerSubmissionClasses()});$("ans-class").addEventListener("change",()=>{$("ans-subject").value="";updateAnswerSubmissionSubjects()});$("ans-subject").addEventListener("change",syncAnswerSubmissionGate);$("ans-year").addEventListener("change",syncAnswerSubmissionGate);$("ans-type").addEventListener("change",syncAnswerSubmissionGate);syncAnswerSubmissionGate();
+function qssAnswerItemMarkup(item={},withRemove=true){
+ const type=$("ans-type")?.value||"",qno=String(item.question_number??"").replace(/[০-৯]/g,d=>"০১২৩৪৫৬৭৮৯".indexOf(d));
+ const qnoOptions=Array.from({length:14},(_,i)=>String(i+1)).map(v=>'<option value="'+v+'" '+(qno===v?'selected':'')+'>'+Number(v).toLocaleString("bn-BD")+'</option>').join("");
+ const bengali=["ক","খ","গ","ঘ","ঙ","চ","ছ","জ","ঝ","ঞ","ট","ঠ","ড","ঢ","ণ"],arabic=["الف","ب","ج","د","ه","و","ز","ح","ط","ي"],parts=type==="arabic"?arabic:bengali,part=String(item.question_juz||"");
+ const partOptions=parts.map(v=>'<option value="'+v+'" '+(part===v?'selected':'')+'>('+v+')</option>').join("");
+ const d=document.createElement("div");d.className="question ans-item";
+ d.innerHTML='<div class="form-row"><div class="field"><label>প্রশ্ন নম্বর *</label><select class="ans-qno" required><option value="">নম্বর নির্বাচন</option>'+qnoOptions+'</select></div><div class="field"><label>প্রশ্নের জুয *</label><select class="ans-juz" required><option value="">জুয নির্বাচন</option>'+partOptions+'</select></div></div><div class="field"><label>উত্তর *</label><textarea class="ans-text" required></textarea></div><div class="field"><label>রেফারেন্স কিতাবের পৃষ্ঠা</label><input class="ans-page"></div>'+(withRemove?'<button type="button" class="btn btn-danger btn-small" data-remove-answer-item>বাদ দিন</button>':"");
+ d.querySelector(".ans-text").value=item.answer||"";d.querySelector(".ans-page").value=item.reference_page||"";
+ const rtl=type==="arabic";d.querySelector(".ans-text").dir=rtl?"rtl":"ltr";d.querySelector(".ans-text").style.textAlign=rtl?"right":"left";
+ return d;
+}
+function qssRefreshAnswerItemControls(){
+ const type=$("ans-type")?.value||"",bengali=["ক","খ","গ","ঘ","ঙ","চ","ছ","জ","ঝ","ঞ","ট","ঠ","ড","ঢ","ণ"],arabic=["الف","ب","ج","د","ه","و","ز","ح","ط","ي"],parts=type==="arabic"?arabic:bengali;
+ document.querySelectorAll(".ans-item").forEach(item=>{
+  const juz=item.querySelector(".ans-juz"),old=juz?.value||"";
+  if(juz){juz.innerHTML='<option value="">জুয নির্বাচন</option>'+parts.map(v=>'<option value="'+v+'">('+v+')</option>').join("");if(parts.includes(old))juz.value=old;}
+  const answer=item.querySelector(".ans-text"),rtl=type==="arabic";
+  if(answer){answer.dir=rtl?"rtl":"ltr";answer.style.textAlign=rtl?"right":"left";}
+ });
+}
+function syncAnswerSubmissionGate(){const ready=[$("ans-year").value.trim(),$("ans-gender").value,$("ans-board").value,$("ans-class").value,$("ans-subject").value,$("ans-type").value].every(Boolean),mode=$("ans-mode");if(!ready){mode.value="";mode.disabled=true;$("ans-mode-hint").textContent="সন, শ্রেণী, কিতাব/বিষয় এবং উত্তরের ভাষা পূরণ করলে জমার পদ্ধতি চালু হবে।";$("ans-file-fields").classList.add("hidden");$("ans-typed-fields").classList.add("hidden");$("ans-pdf").disabled=$("ans-source").disabled=true;document.querySelectorAll(".ans-item input,.ans-item select,.ans-item textarea").forEach(x=>x.disabled=true);return}mode.disabled=false;$("ans-mode-hint").textContent="এখন জমা দেওয়ার পদ্ধতি নির্বাচন করুন।";syncAnswerSubmissionMode()}function syncAnswerSubmissionMode(){let mode=$("ans-mode").value,t=mode==="typed",f=mode==="files";$("ans-file-fields").classList.toggle("hidden",!f);$("ans-typed-fields").classList.toggle("hidden",!t);$("ans-pdf").required=$("ans-source").required=f;$("ans-pdf").disabled=$("ans-source").disabled=!f;document.querySelectorAll(".ans-item input,.ans-item select,.ans-item textarea").forEach(x=>{x.required=t&&x.classList.contains("ans-qno")||t&&x.classList.contains("ans-juz")||t&&x.classList.contains("ans-text");x.disabled=!t})}$("ans-mode").addEventListener("change",syncAnswerSubmissionMode);$("ans-board").addEventListener("change",()=>{$("ans-gender").value="";$("ans-class").value="";$("ans-subject").value="";updateAnswerSubmissionGenders()});$("ans-gender").addEventListener("change",()=>{$("ans-class").value="";$("ans-subject").value="";updateAnswerSubmissionClasses()});$("ans-class").addEventListener("change",()=>{$("ans-subject").value="";updateAnswerSubmissionSubjects()});$("ans-subject").addEventListener("change",syncAnswerSubmissionGate);$("ans-year").addEventListener("change",syncAnswerSubmissionGate);$("ans-type").addEventListener("change",()=>{syncAnswerSubmissionGate();qssRefreshAnswerItemControls()});qssRefreshAnswerItemControls();syncAnswerSubmissionGate();
 async function checkAnswerSubmissionMatch(juz="",quiet=false){
  const out=$("ans-match-status");if(!$("ans-year").value.trim()||!$("ans-subject").value.trim()||$("ans-mode").value!=="typed"){if(!quiet)out.textContent="";return {full_uploaded:false,juz_exists:false}}
  try{
@@ -549,7 +569,7 @@ $("ans-mode").addEventListener("change",()=>{syncAnswerSubmissionMode();if($("an
 ["ans-year","ans-subject"].forEach(id=>$(id).addEventListener("change",()=>{if($("ans-mode").value==="typed")checkAnswerSubmissionMatch()}));
 $("ans-items").addEventListener("change",e=>{if(e.target.classList.contains("ans-juz"))checkAnswerSubmissionMatch(e.target.value.trim())});
 $("ans-items").addEventListener("blur",e=>{if(e.target.classList.contains("ans-juz"))checkAnswerSubmissionMatch(e.target.value.trim())},true);
-$("ans-add").addEventListener("click",()=>{let d=document.createElement("div");d.className="question ans-item";d.innerHTML='<div class="form-row"><div class="field"><label>প্রশ্ন নম্বর *</label><input class="ans-qno" required></div><div class="field"><label>প্রশ্নের জুজ *</label><input class="ans-juz" required></div></div><div class="field"><label>উত্তর *</label><textarea class="ans-text" required></textarea></div><div class="field"><label>রেফারেন্স পৃষ্ঠা</label><input class="ans-page"></div><button type="button" class="btn btn-danger btn-small" onclick="this.parentElement.remove()">বাদ দিন</button>';$("ans-items").appendChild(d)});
+$("ans-add").addEventListener("click",()=>{$("ans-items").appendChild(qssAnswerItemMarkup());syncAnswerSubmissionMode()});
 // Member table search, sorting and pagination
 let qssTableSequence=0;
 function qssUpdateTable(table){
@@ -594,9 +614,7 @@ document.addEventListener("click",async e=>{
   const items=await api("answer_submission_items","GET","select=*&submission_id=eq."+draft.submission_id+"&order=sort_order.asc");
   $("ans-items").innerHTML="";
   (items.length?items:[{}]).forEach(item=>{
-   const d=document.createElement("div");d.className="question ans-item";
-   d.innerHTML='<div class="form-row"><div class="field"><label>প্রশ্ন নম্বর *</label><input class="ans-qno" required></div><div class="field"><label>প্রশ্নের জুজ *</label><input class="ans-juz" required></div></div><div class="field"><label>উত্তর *</label><textarea class="ans-text" required></textarea></div><div class="field"><label>রেফারেন্স পৃষ্ঠা</label><input class="ans-page"></div><button type="button" class="btn btn-danger btn-small" data-remove-answer-item>বাদ দিন</button>';
-   d.querySelector(".ans-qno").value=item.question_number||"";d.querySelector(".ans-juz").value=item.question_juz||"";d.querySelector(".ans-text").value=item.answer||"";d.querySelector(".ans-page").value=item.reference_page||"";$("ans-items").appendChild(d);
+   const d=qssAnswerItemMarkup(item);$("ans-items").appendChild(d);
   });
   window.qssActiveAnswerDraftId=draft.submission_id;$("ans-status").textContent="আগের খসড়া খুলেছে। কাজ চালিয়ে গিয়ে নিয়মিত খসড়া সংরক্ষণ করুন।";
   $("answer-submission-area").scrollIntoView({behavior:"smooth",block:"start"});
