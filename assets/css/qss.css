@@ -2003,3 +2003,11 @@ body.is-admin #manage-answer-sales .qss-answer-report-card:nth-child(2){grid-col
 .ans-text{display:none!important}
 #ans-live-preview-page table{width:100%;border-collapse:collapse;margin:10px 0}
 #ans-live-preview-page th,#ans-live-preview-page td{border:1px solid #8794a5;padding:7px}
+
+/* Question-first answer entry */
+.ans-item .ans-question{width:100%;min-height:82px;line-height:1.65;resize:vertical}
+.ans-item .ans-question:disabled{opacity:.62;background:var(--soft,#f5f8fb);cursor:not-allowed}
+.ans-item .qss-answer-toolbar button:disabled{opacity:.4;cursor:not-allowed}
+.ans-item .ans-rich-editor[contenteditable="false"]{background:var(--soft,#f5f8fb);cursor:not-allowed}
+.qss-preview-question,.qss-purchased-question{white-space:pre-wrap;line-height:1.65;margin:6px 0 9px}
+.qss-purchased-answer-item{padding:12px 0;border-bottom:1px solid var(--line,#dbe2ea)}
