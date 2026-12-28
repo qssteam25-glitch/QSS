@@ -1,4 +1,4 @@
-<section class="panel admin-panel" id="manage-answer-submissions"><div class="panel-head"><div><h2>🖊️ উত্তরপত্র তৈরি ও জমা</h2><p class="sub">সদস্যদের তৈরি ও জমা দেওয়া উত্তরপত্র যাচাই করুন।</p></div></div><div id="admin-answer-submissions"></div><style>
+<section class="panel admin-panel" id="manage-answer-submissions"><div class="panel-head"><div><h2>🖊️ উত্তরপত্র তৈরি ও জমা</h2><p class="sub">সদস্যদের জমা দেওয়া উত্তরপত্র স্বয়ংক্রিয়ভাবে সন, বোর্ড, মাদরাসার ধরন, জামাত ও বিষয় অনুযায়ী সাজানো, ডুপ্লিকেট শনাক্ত এবং যাচাই করুন।</p></div></div><div id="admin-answer-submissions"></div><style>
 #manage-answer-submissions .qss-admin-table-wrap{width:100%;overflow-x:auto;border:1px solid var(--line,#dbe4e8);border-radius:12px;margin:12px 0 22px}
 #manage-answer-submissions .qss-admin-data-table{width:100%;min-width:1450px;border-collapse:collapse;background:var(--card,#fff)}
 #manage-answer-submissions .qss-admin-data-table th,#manage-answer-submissions .qss-admin-data-table td{padding:12px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line,#e4eaee);white-space:normal}
@@ -21,4 +21,17 @@
  #manage-answer-submissions .qss-admin-data-table td:before{content:none}
  #manage-answer-submissions .qss-as-answers{max-width:300px;max-height:180px}
 }
+
+#manage-answer-submissions .qss-as-overview{display:grid;grid-template-columns:repeat(5,minmax(110px,1fr));gap:9px;margin:14px 0}
+#manage-answer-submissions .qss-as-stat{padding:12px;border:1px solid var(--line,#dbe4e8);border-radius:10px;background:var(--card,#fff);display:flex;flex-direction:column;gap:3px}
+#manage-answer-submissions .qss-as-stat b{font-size:21px;color:var(--ink,#17332b)}
+#manage-answer-submissions .qss-as-stat span{font-size:12px;color:var(--muted,#64748b)}
+#manage-answer-submissions .qss-as-filter-grid{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:10px;padding:13px;border:1px solid var(--line,#dbe4e8);border-radius:12px;background:var(--soft,#f7faf9)}
+#manage-answer-submissions .qss-as-filter{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700}
+#manage-answer-submissions .qss-as-filter select{width:100%;min-width:0;padding:9px;border:1px solid var(--line,#cbd5e1);border-radius:8px;background:var(--card,#fff);color:var(--ink,#17332b)}
+#manage-answer-submissions .qss-as-filter-help{font-size:12px;color:var(--muted,#64748b);margin:9px 2px}
+#manage-answer-submissions .qss-as-result-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:14px 2px 8px;font-size:13px}
+#manage-answer-submissions .qss-as-result-head span{color:var(--muted,#64748b)}
+@media(max-width:900px){#manage-answer-submissions .qss-as-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#manage-answer-submissions .qss-as-overview{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){#manage-answer-submissions .qss-as-filter-grid{grid-template-columns:1fr 1fr;gap:8px;padding:9px}#manage-answer-submissions .qss-as-overview{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></section>
