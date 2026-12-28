@@ -1936,3 +1936,23 @@ body.is-admin #manage-answer-sales .qss-answer-report-card:nth-child(2){grid-col
 .qss-header-notification-item small{display:block;margin-top:5px;opacity:.65}
 .qss-header-notification-empty{padding:20px 12px;text-align:center;color:var(--muted,#68788a)}
 @media(max-width:600px){.qss-header-notifications{margin-left:auto;margin-right:4px}.qss-header-notification-list{right:-42px;width:min(340px,calc(100vw - 20px))}}
+
+
+/* Dashboard notification placement and compact, highlighted desktop feature icons */
+.qss-dashboard-head-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex:0 0 auto}
+.qss-dashboard-head-actions .qss-header-notifications{margin:0;z-index:120}
+.qss-dashboard-head-actions .qss-header-notification-toggle{width:42px;height:40px;border:1px solid #8ac9a7;background:linear-gradient(145deg,#eafff2,#c9f2d9);color:#075b3d;box-shadow:0 3px 10px #087a5024;font-size:21px;transition:transform .18s,box-shadow .18s}
+.qss-dashboard-head-actions .qss-header-notification-toggle:hover{transform:translateY(-2px);box-shadow:0 6px 16px #087a5040}
+.qss-dashboard-head-actions .qss-header-notification-list{z-index:9999}
+@media(min-width:801px){
+ body.is-admin #admin-area .admin-shortcuts{gap:7px!important}
+ body.is-admin #admin-area .admin-shortcuts>a{padding:10px 6px!important;gap:5px!important;min-height:108px!important}
+ body.is-admin #admin-area .admin-shortcuts>a span{width:46px!important;height:46px!important;border-radius:14px!important;background:linear-gradient(145deg,#e3fff0,#bcebd1)!important;border:1px solid #a6dfbf!important;box-shadow:0 4px 10px #087a5020!important;font-size:25px!important}
+ .member-quick-grid{gap:7px!important}
+ .member-quick-grid>a{padding:10px 7px!important;gap:2px 7px!important}
+ .member-quick-grid>a span{width:46px!important;height:46px!important;border-radius:14px!important;background:linear-gradient(145deg,#e3fff0,#bcebd1)!important;border:1px solid #a6dfbf!important;box-shadow:0 4px 10px #087a5020!important;font-size:23px!important}
+}
+@media(max-width:600px){
+ .qss-dashboard-head-actions{gap:7px}
+ .qss-dashboard-head-actions .qss-header-notification-toggle{width:38px;height:36px}
+}
