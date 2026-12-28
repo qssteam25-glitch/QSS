@@ -194,7 +194,8 @@ function renderAdminSupport(){const el=$("admin-support-tickets");if(!el)return;
 function renderAdminLibrary(){const el=$("admin-library-resources");if(!el)return;const rows=cache.qss_library_resources||[];el.innerHTML=rows.length?rows.map(x=>'<article class="paper-order-admin"><b>'+esc(x.title)+'</b><p>'+esc(x.author||"")+' • '+esc(x.resource_type)+' • '+(x.is_active?"প্রকাশিত":"খসড়া")+'</p><p>'+esc(x.description||"")+'</p><div class="toolbar"><button class="btn btn-soft btn-small" data-library-toggle="'+x.resource_id+'" data-active="'+(!x.is_active)+'">'+(x.is_active?"খসড়া করুন":"প্রকাশ করুন")+'</button><button class="btn btn-danger btn-small" data-library-delete="'+x.resource_id+'">মুছুন</button></div></article>').join(""):'<div class="empty">এখনো কোনো রিসোর্স যোগ করা হয়নি।</div>'}
 let qssAdminMemberActivityRows=[];
 function renderAdminMemberActivity(){
- const host=$("admin-member-activity");if(!host||!isSuperAdmin())return;
+ const host=$("admin-member-activity");if(!host)return;host.hidden=!isSuperAdmin();if(!isSuperAdmin())return;
+ if(!host.dataset.bound){host.dataset.bound="1";["member-activity-search","member-activity-from","member-activity-to"].forEach(id=>{const input=$(id);if(input)input.addEventListener("input",renderAdminMemberActivity)});}
  const users=cache.users||[],subs=cache.answer_submissions||[],paperOrders=cache.question_paper_orders||[],orders=cache.orders||[],downloads=cache.qss_download_logs||[];
  const dateFrom=$("member-activity-from")?.value||"",dateTo=$("member-activity-to")?.value||"",query=($("member-activity-search")?.value||"").trim().toLowerCase();
  const inRange=value=>{if(!dateFrom&&!dateTo)return true;const d=new Date(value||0);if(!Number.isFinite(d.getTime()))return false;const day=d.toISOString().slice(0,10);return (!dateFrom||day>=dateFrom)&&(!dateTo||day<=dateTo)};
@@ -217,6 +218,7 @@ function renderAdminMemberActivity(){
 }
 async function renderAdminReports(){
  const el=$("admin-report-summary");if(!el||!hasAdminPermission("reports"))return;
+ renderAdminMemberActivity();
  try{
   const response=await fetch(SUPABASE_URL+"/rest/v1/rpc/qss_admin_reports",{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+token(),"Content-Type":"application/json"},body:"{}"});
   if(!response.ok)throw new Error((await response.text()).slice(0,200));
@@ -226,7 +228,6 @@ async function renderAdminReports(){
   const monthly=$("admin-monthly-revenue");
   if(monthly){const rows=data.monthly_revenue||[];monthly.innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>মাস</th><th>অর্ডার</th><th>আয়</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.month)+'</td><td>'+Number(x.orders).toLocaleString("bn-BD")+'</td><td>৳'+Number(x.revenue).toLocaleString("bn-BD")+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">এখনো মাসিক অর্ডারের তথ্য নেই।</div>'}
   const dl=$("admin-download-logs");if(dl){const rows=cache.qss_download_logs||[];dl.innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>সময়</th><th>সদস্য</th><th>ধরন</th><th>রিসোর্স</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+new Date(x.created_at).toLocaleString("bn-BD")+'</td><td>'+esc(x.user_id)+'</td><td>'+esc(x.resource_type)+'</td><td>'+esc(x.resource_label||x.resource_id)+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">ডাউনলোডের রেকর্ড নেই।</div>'}
-  renderAdminMemberActivity();
  }catch(err){el.innerHTML='<div class="empty">রিপোর্ট লোড হয়নি: '+esc(err.message)+'</div>'}
 }
 function renderMemberNotifications(){const el=$("member-notification-list");if(!el)return;const rows=cache.qss_notifications||[];el.innerHTML=rows.length?rows.map(n=>'<article class="paper-order-admin"><b>'+esc(n.title)+'</b><p>'+esc(n.message)+'</p><small>'+new Date(n.created_at).toLocaleString("bn-BD")+'</small> '+(n.is_read?"<span class='badge'>পঠিত</span>":'<button class="btn btn-soft btn-small" data-notification-read="'+n.notification_id+'">পঠিত হিসেবে চিহ্নিত</button>')+'</article>').join(""):'<div class="empty">এখনো কোনো নোটিফিকেশন নেই।</div>'}
