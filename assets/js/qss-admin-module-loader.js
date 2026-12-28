@@ -1,6 +1,6 @@
 /* QSS Admin Module Loader — loads each admin feature from its own HTML file before the shared app initializes. */
 (()=>{
- const moduleIds=["manage-questions","manage-paper-boards","manage-paper-classes","manage-paper-subjects","manage-answer-submissions","manage-answer-sales","manage-past-papers","manage-question-volumes","manage-answer-volumes","manage-paper-orders","manage-paper-payments","manage-books","manage-users","manage-orders","manage-payments","manage-marhala","manage-categories","manage-promo","manage-homepage","manage-settings","manage-practice","manage-notifications","manage-audit","manage-support","manage-library","manage-reports","manage-admins"];
+ const moduleIds=["manage-questions","manage-paper-boards","manage-paper-classes","manage-paper-subjects","manage-answer-submissions","manage-answer-sales","manage-past-papers","manage-question-volumes","manage-answer-volumes","manage-paper-orders","manage-invoices","manage-paper-payments","manage-books","manage-users","manage-orders","manage-payments","manage-marhala","manage-categories","manage-promo","manage-homepage","manage-settings","manage-practice","manage-notifications","manage-audit","manage-support","manage-library","manage-reports","manage-admins"];
  const host=document.getElementById("admin-module-container");
  const showError=message=>{if(host)host.innerHTML='<div class="empty">অ্যাডমিন ফিচার লোড হয়নি: '+String(message).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+'</div>';};
  async function boot(){
