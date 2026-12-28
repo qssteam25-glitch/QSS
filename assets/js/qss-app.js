@@ -1474,3 +1474,18 @@ $("qss-smart-query")?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preve
 $("qss-smart-query")?.addEventListener("input",e=>{if(!e.target.value.trim())$("qss-smart-results").innerHTML='<p class="sub">আপনার প্রয়োজনীয় বিষয় লিখে অনুসন্ধান করুন।</p>'});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-smart-example]");if(!b)return;const input=$("qss-smart-query");if(input){input.value=b.dataset.smartExample;qssSmartSearch();input.focus()}});
 
+
+async function qssSearchApprovedAnswerQuestions(){
+ const input=$("qss-answer-search-input"),out=$("qss-answer-search-results"),btn=$("qss-answer-search-btn");
+ if(!input||!out)return;
+ const query=input.value.trim();if(!query){out.innerHTML='<p class="sub">প্রথমে প্রশ্নের কিছু অংশ লিখুন।</p>';return}
+ if(btn)btn.disabled=true;out.innerHTML='<p class="sub">প্রশ্ন ও উত্তর খোঁজা হচ্ছে...</p>';
+ try{
+  const response=await fetch(SUPABASE_URL+"/rest/v1/rpc/qss_search_published_answer_questions",{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+token(),"Content-Type":"application/json"},body:JSON.stringify({p_query:query,p_limit:30})});
+  const data=await response.json();if(!response.ok)throw Error(data.message||data.details||"অনুসন্ধান সম্পন্ন হয়নি");
+  out.innerHTML=data.length?data.map(x=>'<article class="qss-public-answer-result"><div class="qss-public-answer-meta">'+esc(x.exam_year||"")+' • '+esc(x.board_name||"")+' • '+esc(x.class_name||"")+' • '+esc(x.subject_name||"")+'</div><h3>প্রশ্ন '+esc(x.question_number||"—")+' • ('+esc(x.question_juz||"—")+')</h3><div class="qss-public-question-text">'+esc(x.question||"")+'</div><h4>উত্তর</h4><div class="qss-public-answer-text">'+qssCleanAnswerHtml(x.answer||"")+'</div>'+(x.reference_page?'<small class="sub">রেফারেন্স পৃষ্ঠা: '+esc(x.reference_page)+'</small>':'')+'</article>').join(""):'<div class="empty">এই লেখার সঙ্গে মিলে কোনো অনুমোদিত প্রশ্ন-উত্তর পাওয়া যায়নি। অন্য শব্দ দিয়ে চেষ্টা করুন।</div>';
+ }catch(err){out.innerHTML='<p class="status">অনুসন্ধান করা যায়নি: '+esc(err.message)+'</p>'}
+ finally{if(btn)btn.disabled=false}
+}
+$("qss-answer-search-btn")?.addEventListener("click",qssSearchApprovedAnswerQuestions);
+$("qss-answer-search-input")?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();qssSearchApprovedAnswerQuestions()}});
