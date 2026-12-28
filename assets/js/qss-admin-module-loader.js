@@ -19,7 +19,7 @@
     fragment.append(template.content);
    }
    host.replaceChildren(fragment);
-   const app=document.createElement("script");app.src="/assets/js/qss-app.js";
+   const app=document.createElement("script");app.src="/assets/js/qss-app.js?v=20261228-admin-invoice";
    app.onload=()=>document.dispatchEvent(new CustomEvent("qss:admin-modules-ready",{detail:{modules:moduleIds.length}}));
    app.onerror=()=>showError("মূল অ্যাপ্লিকেশন স্ক্রিপ্ট লোড হয়নি");
    document.body.appendChild(app);
