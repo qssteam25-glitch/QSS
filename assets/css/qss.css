@@ -2026,3 +2026,6 @@ body.is-admin #manage-answer-sales .qss-answer-report-card:nth-child(2){grid-col
 .qss-public-answer-text table{width:100%;border-collapse:collapse;margin:9px 0}
 .qss-public-answer-text th,.qss-public-answer-text td{border:1px solid #8794a5;padding:6px}
 @media(max-width:480px){.qss-public-answer-search-row{align-items:stretch;flex-direction:column}.qss-public-answer-search-row button{width:100%}}
+
+.qss-admin-answer-item{padding:8px 0;border-bottom:1px solid var(--line,#dbe2ea)}
+.qss-admin-question-text{white-space:pre-wrap;line-height:1.6;margin:6px 0}
