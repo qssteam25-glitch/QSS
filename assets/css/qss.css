@@ -1988,3 +1988,18 @@ body.is-admin #manage-answer-sales .qss-answer-report-card:nth-child(2){grid-col
 #member-dashboard .member-header-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;min-width:0}
 #member-dashboard .member-invoice-quick-link{display:inline-flex!important;align-items:center;justify-content:center;gap:5px;min-height:38px;padding:8px 11px!important;text-decoration:none!important;white-space:nowrap;font-weight:750;border-radius:9px}
 @media(max-width:600px){#member-dashboard .member-dashboard-sticky .panel-head{align-items:center!important;flex-wrap:wrap!important}#member-dashboard .member-header-actions{width:auto;gap:6px}#member-dashboard .member-invoice-quick-link{font-size:12px!important;min-height:36px;padding:7px 9px!important}#member-dashboard .member-header-actions #member-logout{font-size:11px!important;padding:7px 9px!important}}
+
+/* Rich text answer editor */
+.qss-answer-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:5px;padding:7px;border:1px solid var(--border,#d5dde7);border-bottom:0;border-radius:10px 10px 0 0;background:var(--soft,#f5f8fb)}
+.qss-answer-toolbar button{min-width:34px;height:32px;padding:4px 8px;border:1px solid var(--border,#d5dde7);border-radius:6px;background:var(--panel,#fff);color:var(--text,#17324d);cursor:pointer;font-size:14px}
+.qss-answer-toolbar button:active{background:var(--soft,#e6eef5)}
+.qss-answer-toolbar span{width:1px;height:22px;background:var(--border,#cbd5e1);margin:0 3px}
+.ans-rich-editor{min-height:170px;max-height:650px;overflow:auto;padding:12px;border:1px solid var(--border,#d5dde7);border-radius:0 0 10px 10px;background:var(--panel,#fff);color:var(--text,#172033);line-height:1.7;white-space:normal;outline:none}
+.ans-rich-editor:focus{border-color:#3986c8;box-shadow:0 0 0 2px #3986c822}
+.ans-rich-editor table{width:100%;border-collapse:collapse;margin:10px 0}
+.ans-rich-editor th,.ans-rich-editor td{border:1px solid #8794a5;padding:7px;min-width:45px}
+.ans-rich-editor ul,.ans-rich-editor ol{padding-inline-start:28px}
+.ans-rich-editor[contenteditable="false"]{opacity:.65}
+.ans-text{display:none!important}
+#ans-live-preview-page table{width:100%;border-collapse:collapse;margin:10px 0}
+#ans-live-preview-page th,#ans-live-preview-page td{border:1px solid #8794a5;padding:7px}
