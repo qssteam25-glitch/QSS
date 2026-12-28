@@ -183,6 +183,7 @@ function qssRenderHeaderNotifications(){
  });
 }
 function renderMemberInvoices(){const el=$("member-invoice-list");if(!el)return;const rows=cache.qss_invoices||[];el.innerHTML=rows.length?'<div class="qss-invoice-wrap"><table class="qss-invoice-table"><thead><tr><th>ইনভয়েস নম্বর</th><th>অর্ডারের ধরন</th><th>বিবরণ</th><th>মোট</th><th>অনুমোদনের তারিখ</th><th>কপি</th></tr></thead><tbody>'+rows.map(x=>'<tr><td><b>'+esc(x.invoice_no)+'</b></td><td>'+esc(x.invoice_snapshot?.order?.type_label||x.source_type)+'</td><td>'+esc((x.invoice_snapshot?.items||[]).map(i=>i.description).join(", "))+'</td><td>৳'+Number(x.total_amount||0).toLocaleString("bn-BD")+'</td><td>'+new Date(x.approved_at||x.created_at).toLocaleString("bn-BD")+'</td><td><button class="btn btn-soft btn-small" data-invoice-print="'+esc(x.invoice_id)+'">দেখুন / প্রিন্ট</button></td></tr>').join("")+'</tbody></table></div>':'<div class="empty">এখনো কোনো ইনভয়েস অনুমোদিত হয়নি।</div>'}
+function qssOrderStatusLabel(value){const labels={pending:"অপেক্ষমাণ",approved:"অনুমোদিত",rejected:"বাতিল",paid:"পরিশোধিত",unpaid:"অপরিশোধিত",processing:"প্রক্রিয়াধীন",shipped:"পাঠানো হয়েছে",delivered:"ডেলিভারি সম্পন্ন",completed:"সম্পন্ন",cancelled:"বাতিল",canceled:"বাতিল",failed:"ব্যর্থ",submitted:"জমা হয়েছে"};return labels[String(value||"").toLowerCase()]||String(value||"—")}
 function renderMemberOrderTracking(){
  const el=$("member-order-tracking-list");if(!el)return;
  const rows=cache.qss_order_status_history||[];
