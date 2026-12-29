@@ -490,7 +490,22 @@ async function restore(){
  const go=(url)=>{location.replace(url)};
  const clearAdmin=()=>{adminSession=null;localStorage.removeItem("qss_admin_session")};
  const clearMember=()=>{memberSession=null;localStorage.removeItem("qss_member_session")};
- const restoreAdmin=async()=>{try{const a=JSON.parse(localStorage.getItem("qss_admin_session")||"null");if(!a)return false;adminSession=a;if(await verify(a)||await refreshAdminSession()){setAdmin(true);await loadAdmin();return true}}catch(e){}clearAdmin();return false};
+ const restoreAdmin=async()=>{
+  let a=null;
+  try{a=JSON.parse(localStorage.getItem("qss_admin_session")||"null")}catch(e){clearAdmin();return false}
+  if(!a?.access_token){clearAdmin();return false}
+  adminSession=a;
+  let valid=false;
+  try{valid=await verify(a)}catch(e){console.warn("QSS admin session verification temporarily failed:",e)}
+  if(!valid){
+   try{valid=await refreshAdminSession()}catch(e){console.warn("QSS admin session refresh failed:",e);return false}
+  }
+  if(!valid)return false;
+  setAdmin(true);
+  // A dashboard data/render failure must never invalidate a verified admin session.
+  loadAdmin().catch(e=>console.error("QSS admin dashboard data load failed after session restore:",e));
+  return true;
+ };
  const restoreMember=async()=>{try{const m=JSON.parse(localStorage.getItem("qss_member_session")||"null");if(!m?.access_token)return false;memberSession=m;if(await refreshMemberSession()){await activateMember(memberSession);return true}}catch(e){}clearMember();return false};
  if(page==="admin-dashboard"||page==="admin"||page==="super-admin-hub"){
   if(await restoreAdmin()){
