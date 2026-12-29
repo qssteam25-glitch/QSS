@@ -2133,3 +2133,35 @@ body[data-qss-page="user-dashboard"]>header{
 #member-dashboard .member-home-title>div{
   margin-left:.45rem!important;
 }
+
+
+/* Keep the member feature back button in normal flow, right-aligned, above the feature title. */
+#member-dashboard .member-feature-actions{
+ position:static!important;
+ inset:auto!important;
+ float:none!important;
+ display:flex!important;
+ width:100%!important;
+ min-height:0!important;
+ align-items:center!important;
+ justify-content:flex-end!important;
+ gap:8px!important;
+ margin:0 0 14px!important;
+ padding:0!important;
+ clear:both!important;
+ background:transparent!important;
+ z-index:auto!important;
+}
+#member-dashboard .member-feature-actions .member-feature-back{
+ position:static!important;
+ inset:auto!important;
+ float:none!important;
+ display:inline-flex!important;
+ width:auto!important;
+ min-width:0!important;
+ flex:0 0 auto!important;
+ margin:0!important;
+ clear:none!important;
+ align-items:center!important;
+ justify-content:center!important;
+}
