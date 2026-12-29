@@ -1,1 +1,4 @@
-<section class="panel admin-panel" id="manage-books"><div class="panel-head"><div><h2>বই ব্যবস্থাপনা</h2><p class="sub">বই যোগ, সম্পাদনা ও সক্রিয়/নিষ্ক্রিয় করুন</p></div><button class="btn btn-primary btn-small" data-add="books">+ বই যোগ</button></div><div id="table-books"></div></section>
+<section class="panel admin-panel" id="manage-books"><div class="panel-head"><div><h2>বই ব্যবস্থাপনা</h2><p class="sub">বই যোগ, সম্পাদনা ও সক্রিয়/নিষ্ক্রিয় করুন</p></div><button class="btn btn-primary btn-small" data-add="books">+ বই যোগ</button></div><div id="table-books"></div><script>
+Object.assign(cfg,{"books":{"title":"বই","key":"book_id","fields":[["book_id","বই আইডি","text",true],["book_name","বইয়ের নাম","text",true],["marhala_id","মারহালা আইডি","text"],["price","মূল্য","number",true],["file_url","ফাইল/ডাউনলোড URL","url"],["is_active","সক্রিয়","checkbox"],["category","ক্যাটাগরি","text"]]}});
+</script>
+</section>
