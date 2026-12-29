@@ -1,3 +1,74 @@
 <section class="panel admin-panel" id="manage-answer-volumes"><div class="panel-head"><div><h2>📗 উত্তরপত্র ভলিউম ব্যবস্থাপনা</h2><p class="sub">অনুমোদিত উত্তরপত্রের সংকলনের মূল্য, প্রকাশনা এবং ক্রয় অনুরোধ আলাদাভাবে পরিচালনা করুন।</p></div></div>
 <div class="qss-volume-create"><form class="qss-volume-form" data-volume-create="answer"><h3>নতুন উত্তরপত্র ভলিউম তৈরি</h3><div class="qss-answer-volume-grid"><div class="field"><label>শিক্ষাবর্ষ *</label><input name="exam_year" required maxlength="40" placeholder="2026 (1446-47)"></div><div class="field"><label>বোর্ড *</label><select name="board_name" required><option value="">বোর্ড নির্বাচন করুন</option></select></div><div class="field"><label>মাদরাসার ধরন *</label><select name="madrasa_gender" required><option value="both">উভয়</option><option value="male">ছাত্র</option><option value="female">ছাত্রী</option></select></div><div class="field"><label>জামাত / শ্রেণি *</label><select name="class_name" required disabled><option value="">আগে বোর্ড নির্বাচন করুন</option></select></div><div class="field"><label>বিষয় / কিতাব *</label><select name="subject_name" required disabled><option value="">আগে জামাত / শ্রেণি নির্বাচন করুন</option></select></div><div class="field"><label>ভলিউম মূল্য (৳)</label><input name="price" type="number" min="0" step="0.01" value="0" required></div></div><div class="field qss-answer-volume-upload"><label>নতুন PDF উত্তরপত্র আপলোড করুন (একটি PDF)</label><input name="answer_pdfs" type="file" accept=".pdf,application/pdf"><small class="sub">এখানে একটি PDF আপলোড করা যাবে। একই সন, বোর্ড, মাদরাসার ধরন, জামাত ও বিষয়ের ভলিউম আগে থেকে থাকলে নতুন আপলোড বন্ধ থাকবে। সর্বোচ্চ ৫০ MB।</small></div><div class="qss-answer-volume-existing"><label>আগে থেকে অনুমোদিত PDF উত্তরপত্র নির্বাচন করুন</label><div class="sub">উপরের পাঁচটি তথ্য নির্বাচন করলে একই তথ্যের অনুমোদিত PDF তালিকা দেখাবে।</div><div data-approved-answer-picker class="qss-approved-answer-picker"><div class="empty">প্রথমে শিক্ষাবর্ষ, বোর্ড, মাদরাসার ধরন, জামাত ও বিষয় নির্বাচন করুন।</div></div></div><button class="btn btn-primary" type="submit">উত্তরপত্র ভলিউম তৈরি ও কিতাব যুক্ত করুন</button><p class="sub">নির্বাচিত তথ্য অনুযায়ী নতুন PDF এবং আগে থেকে অনুমোদিত PDF—উভয় উৎসের উত্তরপত্র এক ভলিউমে যুক্ত হবে। ভলিউম প্রথমে অপ্রকাশিত থাকবে; যাচাই শেষে প্রকাশ করুন।</p></form>
-<div id="admin-answer-volume-list"><div class="empty">ভলিউম লোড হচ্ছে...</div></div></div></section>
+<div id="admin-answer-volume-list"><div class="empty">ভলিউম লোড হচ্ছে...</div></div></div><script>
+window.renderAdminAnswerUploadOptions=function renderAdminAnswerUploadOptions(){
+ const gender=$("admin-answer-volume-gender"),board=$("admin-answer-volume-board"),klass=$("admin-answer-volume-class"),subject=$("admin-answer-volume-subject");
+ if(!gender||!board||!klass||!subject)return;
+ const fill=(el,placeholder,values,selected)=>{el.innerHTML='<option value="">'+placeholder+'</option>'+values.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join("");if(values.includes(selected))el.value=selected;};
+ const activeClasses=(cache.paper_classes||[]).filter(x=>x.is_active!==false);
+ const renderBoards=(preferred=board.value)=>{
+  const names=[...new Set(activeClasses.map(x=>x.board_name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn"));
+  fill(board,"বোর্ড নির্বাচন করুন",names,preferred);board.disabled=!names.length;
+  gender.disabled=!board.value;
+ };
+ const renderSubjects=(preferred=subject.value)=>{
+  const names=[...new Set((cache.paper_subjects||[]).filter(x=>x.is_active!==false&&x.madrasa_gender===gender.value&&x.board===board.value&&x.class_name===klass.value).map(x=>x.subject_name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn"));
+  fill(subject,"বিষয় নির্বাচন করুন",names,preferred);subject.disabled=!gender.value||!board.value||!klass.value||!names.length;
+ };
+ const renderClasses=(preferred=klass.value)=>{
+  const names=[...new Set(activeClasses.filter(x=>x.madrasa_gender===gender.value&&x.board_name===board.value).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).map(x=>x.class_name).filter(Boolean))];
+  fill(klass,"শ্রেণী নির্বাচন করুন",names,preferred);klass.disabled=!gender.value||!board.value||!names.length;renderSubjects();
+ };
+ if(!gender.dataset.qssBound){
+  board.addEventListener("change",()=>{
+   gender.disabled=!board.value;
+   gender.value="";
+   fill(klass,"আগে মাদরাসার ধরন নির্বাচন করুন",[],"");
+   fill(subject,"আগে শ্রেণী নির্বাচন করুন",[],"");
+   klass.disabled=subject.disabled=true;
+   if(!board.value)gender.value="";
+  });
+  gender.addEventListener("change",()=>{renderClasses("");renderSubjects("");});
+  klass.addEventListener("change",()=>renderSubjects(""));
+  gender.dataset.qssBound="1";
+ }
+ renderBoards();
+ if(!board.value){
+  gender.value="";gender.disabled=true;fill(klass,"আগে বোর্ড নির্বাচন করুন",[],"");fill(subject,"আগে শ্রেণী নির্বাচন করুন",[],"");klass.disabled=subject.disabled=true;return;
+ }
+ gender.disabled=false;
+ if(!gender.value){
+  fill(klass,"আগে মাদরাসার ধরন নির্বাচন করুন",[],"");fill(subject,"আগে শ্রেণী নির্বাচন করুন",[],"");klass.disabled=subject.disabled=true;return;
+ }
+ renderClasses();
+}
+window.renderAdminAnswerVolumes=async function renderAdminAnswerVolumes(){
+ const host=$("admin-answer-sales-volume-list");if(!host)return;
+ const rows=cache.qss_answer_volumes||[];
+ if(!rows.length){host.innerHTML='<div class="empty">এখনো কোনো বিষয়ভিত্তিক উত্তরপত্র ভলিউম তৈরি হয়নি।</div>';return}
+ host.innerHTML='<div class="empty">ভলিউম ও PDF তথ্য লোড হচ্ছে...</div>';
+ const prepared=await Promise.all(rows.map(async v=>{
+  try{
+   const links=await api("qss_answer_volume_items","GET","select=submission_id&volume_id=eq."+encodeURIComponent(v.volume_id));
+   const submissions=(links||[]).map(x=>(cache.answer_submissions||[]).find(s=>s.submission_id===x.submission_id)).filter(Boolean);
+   return {volume:v,submissions};
+  }catch(_){return {volume:v,submissions:[]}}
+ }));
+ const option=key=>'<option value="">সকল '+(key==="exam_year"?"সন":key==="board_name"?"বোর্ড":"শ্রেণি")+'</option>'+[...new Set(prepared.map(x=>String(x.volume[key]||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn",{numeric:true})).map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join("");
+ const render=()=>{
+  const year=host.querySelector("[data-sales-filter-year]")?.value||"",board=host.querySelector("[data-sales-filter-board]")?.value||"",klass=host.querySelector("[data-sales-filter-class]")?.value||"";
+  const filtered=prepared.filter(({volume:v})=>(!year||String(v.exam_year||"")===year)&&(!board||String(v.board_name||"")===board)&&(!klass||String(v.class_name||"")===klass));
+  const table=filtered.length?'<div class="qss-volume-table-wrap qss-answer-sales-table-wrap"><table class="qss-volume-table qss-answer-sales-table"><thead><tr><th>সন</th><th>মাদরাসার ধরন</th><th>বোর্ড</th><th>শ্রেণী</th><th>বিষয়</th><th>মূল্য</th><th>অবস্থা</th><th>প্রিভিউ</th><th>ডিলিট</th><th>প্রকাশ / অপ্রকাশ</th></tr></thead><tbody>'+filtered.map(({volume:v,submissions})=>{
+   const previews=submissions.map(s=>'<button type="button" class="btn btn-soft btn-small" data-sales-volume-preview="'+esc(s.submission_id)+'">👁️ প্রিভিউ</button>').join('<div class="qss-volume-action-gap"></div>');
+   const deletes=submissions.filter(s=>s.user_id===adminSession?.user?.id).map(s=>'<button type="button" class="btn btn-danger btn-small" data-sales-volume-delete="'+esc(s.submission_id)+'" data-volume-id="'+esc(v.volume_id)+'">🗑️ ডিলিট</button>').join('<div class="qss-volume-action-gap"></div>');
+   return '<tr><td>'+esc(v.exam_year)+'</td><td>'+(v.madrasa_gender==="male"?"পুরুষ":v.madrasa_gender==="female"?"মহিলা":v.madrasa_gender==="both"?"উভয়":"—")+'</td><td>'+esc(v.board_name)+'</td><td>'+esc(v.class_name)+'</td><td>'+esc(v.subject_name)+'</td><td>৳'+Number(v.price||0).toLocaleString("bn-BD")+'</td><td><span class="qss-status-pill '+(v.is_published?"published":"unpublished")+'">'+(v.is_published?"প্রকাশিত":"অপ্রকাশিত")+'</span></td><td class="qss-volume-action-cell">'+(previews||"—")+'</td><td class="qss-volume-action-cell">'+(deletes||"—")+'</td><td class="qss-volume-action-cell"><button type="button" class="btn btn-soft btn-small" data-sales-volume-publish="'+v.volume_id+'" data-state="'+(!v.is_published)+'">'+(v.is_published?"অপ্রকাশ করুন":"প্রকাশ করুন")+'</button></td></tr>';
+  }).join("")+'</tbody></table></div>':'<div class="empty">নির্বাচিত সন, বোর্ড ও শ্রেণিতে কোনো উত্তরপত্র ভলিউম পাওয়া যায়নি।</div>';
+  const result=host.querySelector("[data-sales-volume-results]");if(result)result.innerHTML=table;
+ };
+ host.innerHTML='<div class="qss-admin-volume-filters"><label>সন <select data-sales-filter-year>'+option("exam_year")+'</select></label><label>বোর্ড <select data-sales-filter-board>'+option("board_name")+'</select></label><label>শ্রেণি <select data-sales-filter-class>'+option("class_name")+'</select></label><button type="button" class="btn btn-soft btn-small" data-sales-filter-reset>ফিল্টার মুছুন</button></div><div data-sales-volume-results></div>';
+ host.querySelectorAll("select").forEach(x=>x.addEventListener("change",render));
+ host.querySelector("[data-sales-filter-reset]")?.addEventListener("click",()=>{host.querySelectorAll("select").forEach(x=>x.value="");render();});
+ render();
+}
+</script>
+</section>
