@@ -2029,3 +2029,22 @@ body.is-admin #manage-answer-sales .qss-answer-report-card:nth-child(2){grid-col
 
 .qss-admin-answer-item{padding:8px 0;border-bottom:1px solid var(--line,#dbe2ea)}
 .qss-admin-question-text{white-space:pre-wrap;line-height:1.6;margin:6px 0}
+
+/* Answer form: two-column field rows with 1.1rem vertical spacing */
+.ans-item{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;row-gap:1.1rem;align-items:start}
+.ans-item>.ans-meta-row,.ans-item>.ans-question-field,.ans-item>.ans-answer-field{grid-column:1/-1}
+.ans-item>.ans-reference-field{grid-column:1}
+.ans-item>.btn[data-remove-answer-item]{grid-column:2;justify-self:start;align-self:end;margin-top:0}
+.ans-item>.field{margin:0;min-width:0}
+.ans-item .ans-question-field,.ans-item .ans-answer-field{line-height:1.1}
+.ans-item .ans-question-field label,.ans-item .ans-answer-field label{line-height:1.1}
+.member-feature-actions{display:flex!important;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;width:100%;margin:0 0 12px}
+.member-feature-actions .member-feature-back{position:static!important;float:none!important;display:inline-flex!important;margin:0!important;clear:none!important}
+.member-feature-invoice-link{display:inline-flex!important;align-items:center;justify-content:center;min-height:38px;white-space:nowrap;text-decoration:none!important}
+@media(max-width:600px){
+ .ans-item{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:9px;row-gap:1.1rem}
+ .ans-item>.ans-meta-row{gap:9px}
+ .ans-item>.ans-reference-field{grid-column:1}
+ .member-feature-actions{position:sticky;top:176px;z-index:1201;justify-content:space-between;padding:5px 0;background:var(--surface,#fff)}
+ .member-feature-actions .member-feature-back,.member-feature-actions .member-feature-invoice-link{flex:1 1 0;min-width:0;min-height:40px;padding:8px 6px!important;font-size:12px!important}
+}
