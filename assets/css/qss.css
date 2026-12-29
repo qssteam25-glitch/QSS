@@ -2127,3 +2127,9 @@ body[data-qss-page="user-dashboard"]>header{
  background:linear-gradient(120deg,#073e30,#087a50 65%,#15966b)!important;
  color:#fff!important;
 }
+
+/* Slightly inset member dashboard headings and their supporting text. */
+#member-dashboard .member-dashboard-sticky>.panel-head>div:first-child,
+#member-dashboard .member-home-title>div{
+  margin-left:.45rem!important;
+}
