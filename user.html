@@ -12,6 +12,32 @@
 
 <style id="qss-user-page">
 body[data-qss-page="user"] #home,body[data-qss-page="user"] #admin-area{display:none!important}body[data-qss-page="user"] #member-dashboard{display:none}body[data-qss-page="user"].is-member #member-dashboard{display:block!important}body[data-qss-page="user"].is-member #member-auth{display:none!important}body[data-qss-page="user"] .qss-main-nav a[href="/user.html#member-register"],body[data-qss-page="user"] .qss-main-nav a[href="/user.html#member-login"]{display:inline-flex!important}
+
+/* Login-page fail-safe: keep the member login form visible even if route JS is delayed or fails. */
+body[data-qss-page="user"]:not(.is-member) #member-auth,
+body[data-qss-page="user"]:not(.is-member) #member-auth.auth-open {
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+}
+body[data-qss-page="user"]:not(.is-member) #member-auth.auth-login #member-login {
+  display:block!important;
+  visibility:visible!important;
+}
+body[data-qss-page="user"]:not(.is-member) #member-auth.auth-login #member-register {
+  display:none!important;
+}
+body[data-qss-page="user"]:not(.is-member) #member-auth .grid-2 {
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  max-width:560px;
+  margin:0 auto;
+}
+body[data-qss-page="user"]:not(.is-member) #member-login input,
+body[data-qss-page="user"]:not(.is-member) #member-login button {
+  visibility:visible!important;
+  opacity:1!important;
+}
 </style>
 </head>
 <body data-qss-page="user">
