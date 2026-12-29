@@ -1,4 +1,17 @@
 <section class="panel admin-panel" id="manage-users"><div class="panel-head"><div><h2>সদস্য আবেদন অনুমোদন</h2><p class="sub">Pending আবেদন যাচাই করে Approve অথবা Reject করুন।</p></div><span class="badge wait" id="pending-user-count">০টি অপেক্ষমাণ</span></div><div id="user-approval-queue"></div><div class="divider"></div><h3>সদস্য তালিকা</h3><div id="table-users"></div><script>
 Object.assign(cfg,{"users":{"title":"ব্যবহারকারী","key":"user_id","fields":[["name","নাম","text"],["mobile","মোবাইল","text"],["email","ইমেইল","email"],["marhala","মারহালা","text"],["status","স্ট্যাটাস","text"],["is_active","সক্রিয়","checkbox"]]}});
 </script>
+<script>
+window.renderUserApprovals=function renderUserApprovals(){
+ const pending=cache.users.filter(u=>String(u.status||"").toLowerCase()==="pending"||(!u.is_active&&String(u.status||"").toLowerCase()!=="rejected"));
+ $("pending-user-count").textContent=pending.length+"টি অপেক্ষমাণ";
+ $("user-approval-queue").innerHTML=pending.length?pending.map(u=>'<article class="question"><h3>'+esc(u.name||"নাম নেই")+'</h3><p>ইমেইল: '+esc(u.email||"—")+' • মোবাইল: '+esc(u.mobile||"—")+' • আবেদন: '+new Date(u.created_date).toLocaleString("bn-BD")+'</p><div class="toolbar"><button class="btn btn-primary btn-small" data-user-approve="'+esc(u.user_id)+'">Approve / অনুমোদন</button><button class="btn btn-danger btn-small" data-user-reject="'+esc(u.user_id)+'">Reject / বাতিল</button></div></article>').join(""):'<div class="empty">কোনো অপেক্ষমাণ আবেদন নেই।</div>';
+}
+if(!window.__qssUserApprovalAdminBound){window.__qssUserApprovalAdminBound=true;document.addEventListener("click",async e=>{
+ const approve=e.target.closest("[data-user-approve]");if(approve){const id=approve.dataset.userApprove;if(confirm("এই সদস্যের আবেদন অনুমোদন করবেন?"))try{await api("users","PATCH","user_id=eq."+encodeURIComponent(id),{status:"approved",is_active:true,approved_at:new Date().toISOString(),reviewed_at:new Date().toISOString(),rejection_reason:null});await loadAdmin();const approved=cache.users.find(x=>x.user_id===id);alert("সদস্য অনুমোদিত হয়েছে। সদস্য আইডি: "+(approved?.code||"তৈরি হয়নি"))}catch(err){alert("অনুমোদন ব্যর্থ: "+err.message)}return}
+ const reject=e.target.closest("[data-user-reject]");if(reject){const id=reject.dataset.userReject;if(confirm("এই সদস্যের আবেদন বাতিল করবেন?"))try{await api("users","PATCH","user_id=eq."+encodeURIComponent(id),{status:"rejected",is_active:false,reviewed_at:new Date().toISOString()});await loadAdmin();alert("আবেদন বাতিল করা হয়েছে।")}catch(err){alert("বাতিল করা যায়নি: "+err.message)}return}
+
+});}
+window.renderUserApprovals();
+</script>
 </section>
