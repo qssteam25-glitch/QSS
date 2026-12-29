@@ -2165,3 +2165,16 @@ body[data-qss-page="user-dashboard"]>header{
  align-items:center!important;
  justify-content:center!important;
 }
+
+
+/* Bring member identity text closer to the avatar and slightly upward. */
+#member-dashboard #member-summary{column-gap:6px!important}
+#member-dashboard .member-profile-meta{
+ margin-left:0!important;
+ justify-content:flex-start!important;
+ transform:translateY(-4px);
+}
+@media(max-width:600px){
+ #member-dashboard #member-summary{column-gap:6px!important}
+ #member-dashboard .member-profile-meta{transform:translateY(-4px)}
+}
