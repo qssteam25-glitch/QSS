@@ -593,7 +593,7 @@ function qssAnswerItemMarkup(item={},withRemove=true){
  const bengali=["ক","খ","গ","ঘ","ঙ","চ","ছ","জ","ঝ","ঞ","ট","ঠ","ড","ঢ","ণ"],arabic=["الف","ب","ج","د","ه","و","ز","ح","ط","ي"],parts=type==="arabic"?arabic:bengali,part=String(item.question_juz||"");
  const partOptions=parts.map(v=>'<option value="'+v+'" '+(part===v?'selected':'')+'>('+v+')</option>').join("");
  const d=document.createElement("div");d.className="question ans-item";
- d.innerHTML='<div class="form-row"><div class="field"><label>প্রশ্ন নম্বর *</label><select class="ans-qno" required><option value="">নম্বর নির্বাচন</option>'+qnoOptions+'</select></div><div class="field"><label>প্রশ্নের জুয *</label><select class="ans-juz" required><option value="">জুয নির্বাচন</option>'+partOptions+'</select></div></div><div class="field"><label>প্রশ্ন লিখুন *</label><textarea class="ans-question" rows="3" required placeholder="নির্বাচিত প্রশ্ন নম্বর ও জুযের প্রশ্নটি এখানে লিখুন..."></textarea><small class="sub">প্রশ্ন নম্বর ও জুয নির্বাচন করার পর এই ঘরটি চালু হবে। প্রশ্ন লিখলে নিচে উত্তর লেখার সুবিধা চালু হবে।</small></div><div class="field"><label>উত্তর লিখুন *</label><div class="qss-answer-toolbar" role="toolbar" aria-label="উত্তর সাজানোর টুলবার"><button type="button" data-answer-format="bold" title="বোল্ড"><b>B</b></button><button type="button" data-answer-format="italic" title="ইটালিক"><i>I</i></button><button type="button" data-answer-format="underline" title="আন্ডারলাইন"><u>U</u></button><span></span><button type="button" data-answer-format="justifyLeft" title="বামে">⇤</button><button type="button" data-answer-format="justifyCenter" title="মাঝে">☷</button><button type="button" data-answer-format="justifyRight" title="ডানে">⇥</button><button type="button" data-answer-format="justifyFull" title="জাস্টিফাই">☰</button><span></span><button type="button" data-answer-format="table" title="২×২ টেবিল যোগ করুন">▦ টেবিল</button></div><div class="ans-rich-editor" contenteditable="false" role="textbox" aria-multiline="true" dir="ltr"></div><textarea class="ans-text" tabindex="-1" aria-hidden="true"></textarea><small class="sub ans-answer-hint">প্রশ্ন লিখলে উত্তর লেখার অপশন চালু হবে।</small></div><div class="field"><label>রেফারেন্স কিতাবের পৃষ্ঠা</label><input class="ans-page"></div>'+(withRemove?'<button type="button" class="btn btn-danger btn-small" data-remove-answer-item>বাদ দিন</button>':"");
+ d.innerHTML='<div class="form-row ans-meta-row"><div class="field"><label>প্রশ্ন নম্বর *</label><select class="ans-qno" required><option value="">নম্বর নির্বাচন</option>'+qnoOptions+'</select></div><div class="field"><label>প্রশ্নের জুয *</label><select class="ans-juz" required><option value="">জুয নির্বাচন</option>'+partOptions+'</select></div></div><div class="field ans-question-field"><label>প্রশ্ন লিখুন *</label><textarea class="ans-question" rows="3" required placeholder="নির্বাচিত প্রশ্ন নম্বর ও জুযের প্রশ্নটি এখানে লিখুন..."></textarea><small class="sub">প্রশ্ন নম্বর ও জুয নির্বাচন করার পর এই ঘরটি চালু হবে। প্রশ্ন লিখলে নিচে উত্তর লেখার সুবিধা চালু হবে।</small></div><div class="field ans-answer-field"><label>উত্তর লিখুন *</label><div class="qss-answer-toolbar" role="toolbar" aria-label="উত্তর সাজানোর টুলবার"><button type="button" data-answer-format="bold" title="বোল্ড"><b>B</b></button><button type="button" data-answer-format="italic" title="ইটালিক"><i>I</i></button><button type="button" data-answer-format="underline" title="আন্ডারলাইন"><u>U</u></button><span></span><button type="button" data-answer-format="justifyLeft" title="বামে">⇤</button><button type="button" data-answer-format="justifyCenter" title="মাঝে">☷</button><button type="button" data-answer-format="justifyRight" title="ডানে">⇥</button><button type="button" data-answer-format="justifyFull" title="জাস্টিফাই">☰</button><span></span><button type="button" data-answer-format="table" title="২×২ টেবিল যোগ করুন">▦ টেবিল</button></div><div class="ans-rich-editor" contenteditable="false" role="textbox" aria-multiline="true" dir="ltr"></div><textarea class="ans-text" tabindex="-1" aria-hidden="true"></textarea><small class="sub ans-answer-hint">প্রশ্ন লিখলে উত্তর লেখার অপশন চালু হবে।</small></div><div class="field ans-reference-field"><label>রেফারেন্স কিতাবের পৃষ্ঠা</label><input class="ans-page"></div>'+(withRemove?'<button type="button" class="btn btn-danger btn-small" data-remove-answer-item>বাদ দিন</button>':"");
  d.querySelector(".ans-page").value=item.reference_page||"";
  d.querySelector(".ans-question").value=item.question||"";
  const rtl=type==="arabic",editor=d.querySelector(".ans-rich-editor");editor.dir=rtl?"rtl":"ltr";editor.style.textAlign="justify";qssSetAnswerEditor(d,item.answer||"");qssInitAnswerEditor(d);qssSyncAnswerItem(d);
@@ -1079,7 +1079,13 @@ function syncDashboardFeature(){
   a.setAttribute("aria-current",active?"page":"false");
  });
  if(chosen){
-  let back=chosen.querySelector(":scope > .member-feature-back");
+  let actions=chosen.querySelector(":scope > .member-feature-actions");
+  if(!actions){
+   actions=document.createElement("div");
+   actions.className="member-feature-actions";
+   chosen.insertBefore(actions,chosen.firstChild);
+  }
+  let back=actions.querySelector(".member-feature-back");
   if(!back){
    back=document.createElement("button");
    back.type="button";
@@ -1091,7 +1097,16 @@ function syncDashboardFeature(){
     syncDashboardFeature();
     window.scrollTo({top:0,behavior:"smooth"});
    });
-   chosen.insertBefore(back,chosen.firstChild);
+   actions.appendChild(back);
+  }
+  let invoice=actions.querySelector(".member-feature-invoice-link");
+  if(!invoice){
+   invoice=document.createElement("a");
+   invoice.className="btn btn-primary btn-small member-feature-invoice-link";
+   invoice.href="#member-invoices";
+   invoice.textContent="🧾 আমার ইনভয়েস";
+   invoice.setAttribute("aria-label","আমার ইনভয়েস দেখুন");
+   actions.appendChild(invoice);
   }
  }
 }
