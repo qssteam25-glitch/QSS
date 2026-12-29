@@ -53,19 +53,7 @@ async function api(table,method="GET",params="",body=null){
  qssApiGetPending.set(cacheKey,request);
  try{return await request;}finally{if(qssApiGetPending.get(cacheKey)===request)qssApiGetPending.delete(cacheKey);}
 }
-const cfg={
- books:{title:"বই",key:"book_id",fields:[["book_id","বই আইডি","text",true],["book_name","বইয়ের নাম","text",true],["marhala_id","মারহালা আইডি","text"],["price","মূল্য","number",true],["file_url","ফাইল/ডাউনলোড URL","url"],["is_active","সক্রিয়","checkbox"],["category","ক্যাটাগরি","text"]]},
- paper_boards:{title:"বোর্ড",key:"board_id",fields:[["board_id","বোর্ড কোড","text",true],["board_name","বোর্ডের নাম","text",true],["sort_order","ক্রম","number",true],["is_active","সক্রিয়","checkbox"]]},
- paper_classes:{title:"শ্রেণি / মারহালা",key:"class_id",fields:[["class_id","শ্রেণি কোড","text",true],["board_name","বোর্ড","text",true],["madrasa_gender","ধরন","select",true,["male","female"]],["class_name","শ্রেণির নাম","text",true],["sort_order","ক্রম","number",true],["is_active","সক্রিয়","checkbox"]]},
- paper_subjects:{title:"প্রশ্নপত্রের বিষয়",key:"subject_id",fields:[["subject_id","বিষয় আইডি (ইংরেজি কোড)","text",true],["board","বোর্ড","text",true],["madrasa_gender","মাদ্রাসার ধরন (male/female)","select",true,["male","female"]],["class_name","শ্রেণী","text",true],["subject_name","বিষয়ের নাম","text",true],["price","মূল্য (৳)","number",true],["is_active","সক্রিয়","checkbox"]]},
- marhala:{title:"মারহালা",key:"marhala_id",fields:[["marhala_id","মারহালা আইডি","text",true],["marhala_name","মারহালার নাম","text",true],["description","বিবরণ","textarea"]]},
- categories:{title:"ক্যাটাগরি",key:"category_id",fields:[["category_id","ক্যাটাগরি আইডি","text",true],["category_name","ক্যাটাগরির নাম","text",true],["description","বিবরণ","textarea"]]},
- promo_codes:{title:"প্রোমো কোড",key:"promo_code",fields:[["promo_code","কোড","text",true],["discount_type","ডিসকাউন্ট ধরন (percent/fixed)","text",true],["discount_value","ডিসকাউন্ট মান","number",true],["expiry_date","মেয়াদ শেষ","date"],["is_active","সক্রিয়","checkbox"]]},
- settings:{title:"সেটিং",key:"key",fields:[["key","সেটিং কী","text",true],["value","মান","textarea"]]},
- users:{title:"ব্যবহারকারী",key:"user_id",fields:[["name","নাম","text"],["mobile","মোবাইল","text"],["email","ইমেইল","email"],["marhala","মারহালা","text"],["status","স্ট্যাটাস","text"],["is_active","সক্রিয়","checkbox"]]},
- orders:{title:"অর্ডার",key:"order_id",fields:[["payment_status","পেমেন্ট স্ট্যাটাস","select",true,["Pending","Paid","Cancelled"]],["payment_method","পেমেন্ট মাধ্যম","text"],["transaction_id","ট্রানজেকশন আইডি","text"],["download_link","ডাউনলোড লিংক","url"],["delivery_status","ডেলিভারি স্ট্যাটাস","select",false,["Pending","Delivered","Cancelled"]]]},
- payments:{title:"পেমেন্ট",key:"payment_id",fields:[["status","পেমেন্ট স্ট্যাটাস","select",true,["Pending","Paid","Failed","Refunded"]],["method","মাধ্যম","text"],["transaction_id","ট্রানজেকশন আইডি","text"]]}
-};
+const cfg={};
 function showNotice(msg){$("sync-status").textContent=msg}
 function tableHTML(table,rows){
  const c=cfg[table];if(!rows.length)return '<div class="empty">কোনো তথ্য পাওয়া যায়নি।</div>';
