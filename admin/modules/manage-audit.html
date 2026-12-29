@@ -1,1 +1,16 @@
-<section class="panel admin-panel" id="manage-audit"><div class="panel-head"><div><h2>🧾 অডিট লগ</h2><p class="sub">অ্যাডমিনদের পরিবর্তন, কার্যক্রম ও সময়ের রেকর্ড।</p></div><div class="toolbar"><button class="btn btn-soft btn-small" id="audit-csv" type="button">CSV ডাউনলোড</button><button class="btn btn-soft btn-small" id="audit-refresh" type="button">↻ রিফ্রেশ</button></div></div><div id="admin-audit-log"></div></section>
+<section class="panel admin-panel" id="manage-audit"><div class="panel-head"><div><h2>🧾 অডিট লগ</h2><p class="sub">অ্যাডমিনদের পরিবর্তন, কার্যক্রম ও সময়ের রেকর্ড।</p></div><div class="toolbar"><button class="btn btn-soft btn-small" id="audit-csv" type="button">CSV ডাউনলোড</button><button class="btn btn-soft btn-small" id="audit-refresh" type="button">↻ রিফ্রেশ</button></div></div><div id="admin-audit-log"></div>
+<script>
+window.renderAdminAudit = function renderAdminAudit(){
+ const el=document.getElementById("admin-audit-log");if(!el)return;
+ const rows=cache.qss_audit_logs||[],users=cache.users||[],admins=cache.qss_admin_accounts||[];
+ const actionLabel={INSERT:"তৈরি",UPDATE:"পরিবর্তন",DELETE:"মুছে ফেলা"};
+ const fieldLabel={status:"অবস্থা",payment_status:"পেমেন্ট অবস্থা",delivery_status:"ডেলিভারি অবস্থা",admin_note:"অ্যাডমিন মন্তব্য",permissions:"অনুমতি",is_active:"সক্রিয় অবস্থা",invoice_snapshot:"ইনভয়েস তথ্য",approved_by:"অনুমোদনকারী",approved_at:"অনুমোদনের সময়",total_amount:"মোট মূল্য",display_order_no:"অর্ডার নম্বর"};
+ const body=rows.map(x=>{const u=users.find(a=>a.user_id===x.actor_id)||{},a=admins.find(v=>v.user_id===x.actor_id)||{};const actor=u.name||a.full_name||u.email||a.email||"অ্যাডমিন";const fields=(x.changed_fields||[]).map(k=>fieldLabel[k]||k).join(", ")||"—";return '<tr data-audit-search="'+esc([actor,x.actor_id,x.action,x.table_name,x.record_id,fields].join(" "))+'"><td>'+new Date(x.created_at).toLocaleString("bn-BD")+'</td><td><b>'+esc(actor)+'</b><small>'+esc(u.member_code||u.code||"")+'</small></td><td>'+esc(actionLabel[x.action]||x.action)+'</td><td>'+esc(x.table_name)+'</td><td>'+esc(x.record_id||"—")+'</td><td>'+esc(fields)+'</td></tr>'}).join("");
+ el.innerHTML='<div class="toolbar"><input id="audit-search" placeholder="অ্যাডমিন, কার্যক্রম, টেবিল বা রেকর্ড দিয়ে খুঁজুন"><span class="status">মোট রেকর্ড: '+rows.length+'</span></div>'+(rows.length?'<div class="table-wrap"><table><thead><tr><th>সময়</th><th>অ্যাকাউন্ট</th><th>কার্যক্রম</th><th>টেবিল</th><th>রেকর্ড</th><th>পরিবর্তিত ফিল্ড</th></tr></thead><tbody>'+body+'</tbody></table></div>':'<div class="empty">এখনো কোনো অ্যাডমিন কার্যক্রম রেকর্ড হয়নি।</div>');
+};
+document.addEventListener("input",e=>{if(e.target.id!=="audit-search")return;const q=qssNormalizeSearch(e.target.value);document.querySelectorAll("#admin-audit-log tbody tr").forEach(row=>row.hidden=!qssNormalizeSearch(row.dataset.auditSearch||row.textContent).includes(q));});
+document.getElementById("audit-refresh")?.addEventListener("click",()=>loadAdmin().catch(e=>showNotice(e.message)));
+document.getElementById("audit-csv")?.addEventListener("click",()=>qssExportCsv("qss-audit-logs.csv",cache.qss_audit_logs||[],["created_at","actor_id","actor_role","action","table_name","record_id","changed_fields"]));
+window.renderAdminAudit();
+</script>
+</section>
