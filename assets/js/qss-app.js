@@ -177,43 +177,8 @@ function renderAdminAudit(){}
 function renderAdminSupport(){}
 function renderAdminLibrary(){}
 let qssAdminMemberActivityRows=[];
-function renderAdminMemberActivity(){
- const host=$("admin-member-activity");if(!host)return;host.hidden=!isSuperAdmin();if(!isSuperAdmin())return;
- if(!host.dataset.bound){host.dataset.bound="1";["member-activity-search","member-activity-from","member-activity-to"].forEach(id=>{const input=$(id);if(input)input.addEventListener("input",renderAdminMemberActivity)});}
- const users=cache.users||[],subs=cache.answer_submissions||[],paperOrders=cache.question_paper_orders||[],orders=cache.orders||[],downloads=cache.qss_download_logs||[];
- const dateFrom=$("member-activity-from")?.value||"",dateTo=$("member-activity-to")?.value||"",query=($("member-activity-search")?.value||"").trim().toLowerCase();
- const inRange=value=>{if(!dateFrom&&!dateTo)return true;const d=new Date(value||0);if(!Number.isFinite(d.getTime()))return false;const day=d.toISOString().slice(0,10);return (!dateFrom||day>=dateFrom)&&(!dateTo||day<=dateTo)};
- const byId=new Map(users.map(u=>[u.user_id,u]));
- const map=new Map(users.map(u=>[u.user_id,{user:u,submissions:0,approved:0,pending:0,rejected:0,paperOrders:0,orders:0,downloads:0,lastActivity:null}]));
- const touch=(id,date)=>{if(!id)return;let row=map.get(id);if(!row){row={user:byId.get(id)||{user_id:id},submissions:0,approved:0,pending:0,rejected:0,paperOrders:0,orders:0,downloads:0,lastActivity:null};map.set(id,row)}if(date&&(!row.lastActivity||new Date(date)>new Date(row.lastActivity)))row.lastActivity=date;return row};
- subs.filter(x=>inRange(x.created_at)).forEach(x=>{const r=touch(x.user_id,x.created_at);if(!r)return;r.submissions++;const st=String(x.status||"").toLowerCase();if(st==="approved")r.approved++;else if(st==="rejected")r.rejected++;else r.pending++});
- paperOrders.filter(x=>inRange(x.created_at)).forEach(x=>{const r=touch(x.user_id,x.created_at);if(r)r.paperOrders++});
- orders.filter(x=>inRange(x.order_date||x.created_at)).forEach(x=>{const r=touch(x.user_id,x.order_date||x.created_at);if(r)r.orders++});
- downloads.filter(x=>inRange(x.created_at)).forEach(x=>{const r=touch(x.user_id,x.created_at);if(r)r.downloads++});
- const all=[...map.values()].map(r=>({...r,total:r.submissions+r.paperOrders+r.orders+r.downloads,name:r.user.name||r.user.full_name||r.user.email||"নাম পাওয়া যায়নি",code:r.user.member_code||r.user.code||"",mobile:r.user.mobile||""}));
- const rows=all.filter(r=>!query||[r.name,r.code,r.mobile,r.user.email,r.user.user_id].some(v=>String(v||"").toLowerCase().includes(query))).sort((a,b)=>b.total-a.total||b.submissions-a.submissions||a.name.localeCompare(b.name,"bn"));
- qssAdminMemberActivityRows=rows;
- const sum=key=>all.reduce((n,r)=>n+r[key],0);
- const totals=$("admin-member-activity-totals");
- if(totals)totals.innerHTML=[["সদস্য",users.length],["উত্তরপত্র",sum("submissions")],["অনুমোদিত",sum("approved")],["অপেক্ষমাণ",sum("pending")],["প্রত্যাখ্যাত",sum("rejected")],["প্রশ্নপত্র অর্ডার",sum("paperOrders")],["বই অর্ডার",sum("orders")],["ডাউনলোড (সাম্প্রতিক লগ)",sum("downloads")]].map(x=>'<div class="stat"><div class="num">'+Number(x[1]).toLocaleString("bn-BD")+'</div><div class="label">'+x[0]+'</div></div>').join("");
- const table=$("admin-member-activity-table");
- if(table)table.innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>সদস্য</th><th>সদস্য কোড</th><th>মোবাইল</th><th>উত্তরপত্র</th><th>অনুমোদিত</th><th>অপেক্ষমাণ</th><th>প্রত্যাখ্যাত</th><th>প্রশ্নপত্র অর্ডার</th><th>বই অর্ডার</th><th>ডাউনলোড*</th><th>সর্বশেষ কার্যক্রম</th></tr></thead><tbody>'+rows.map(r=>'<tr><td><b>'+esc(r.name)+'</b><small>'+esc(r.user.email||"")+'</small></td><td>'+esc(r.code||"—")+'</td><td>'+esc(r.mobile||"—")+'</td><td>'+r.submissions.toLocaleString("bn-BD")+'</td><td>'+r.approved.toLocaleString("bn-BD")+'</td><td>'+r.pending.toLocaleString("bn-BD")+'</td><td>'+r.rejected.toLocaleString("bn-BD")+'</td><td>'+r.paperOrders.toLocaleString("bn-BD")+'</td><td>'+r.orders.toLocaleString("bn-BD")+'</td><td>'+r.downloads.toLocaleString("bn-BD")+'</td><td>'+(r.lastActivity?new Date(r.lastActivity).toLocaleString("bn-BD"):"—")+'</td></tr>').join("")+'</tbody></table></div><p class="sub">* ডাউনলোড সংখ্যা বর্তমানে অ্যাডমিন ড্যাশবোর্ডে লোড হওয়া সাম্প্রতিক ১০০টি ডাউনলোড লগের ভিত্তিতে। তারিখ ফিল্টার নির্বাচিত সময়ের মধ্যে গণনা করে।</p>':'<div class="empty">এই অনুসন্ধান বা সময়সীমায় কোনো সদস্যের কার্যক্রম পাওয়া যায়নি।</div>';
- const csv=$("member-activity-csv");if(csv)csv.onclick=()=>qssExportCsv("qss-member-activity.csv",qssAdminMemberActivityRows.map(r=>({name:r.name,member_code:r.code,mobile:r.mobile,submissions:r.submissions,approved:r.approved,pending:r.pending,rejected:r.rejected,paper_orders:r.paperOrders,book_orders:r.orders,recent_downloads:r.downloads,last_activity:r.lastActivity||""})),["name","member_code","mobile","submissions","approved","pending","rejected","paper_orders","book_orders","recent_downloads","last_activity"]);
-}
-async function renderAdminReports(){
- const el=$("admin-report-summary");if(!el||!hasAdminPermission("reports"))return;
- renderAdminMemberActivity();
- try{
-  const response=await fetch(SUPABASE_URL+"/rest/v1/rpc/qss_admin_reports",{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+token(),"Content-Type":"application/json"},body:"{}"});
-  if(!response.ok)throw new Error((await response.text()).slice(0,200));
-  const data=await response.json();
-  const stats=[["সদস্য",data.members],["অপেক্ষমাণ আবেদন",data.pending_members],["উত্তরপত্র জমা",data.answer_submissions],["অর্ডার",data.orders],["অনুমোদিত পেমেন্ট",data.approved_payments],["ডাউনলোড",data.downloads],["সহায়তা টিকিট",data.support_tickets],["অনুশীলন পরীক্ষা",data.practice_attempts],["মোট আদায়কৃত","৳"+Number(data.paid_revenue||0).toLocaleString("bn-BD")]];
-  el.innerHTML=stats.map(x=>'<div class="stat"><div class="num">'+(typeof x[1]==="number"?x[1].toLocaleString("bn-BD"):x[1])+'</div><div class="label">'+x[0]+'</div></div>').join("");
-  const monthly=$("admin-monthly-revenue");
-  if(monthly){const rows=data.monthly_revenue||[];monthly.innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>মাস</th><th>অর্ডার</th><th>আয়</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.month)+'</td><td>'+Number(x.orders).toLocaleString("bn-BD")+'</td><td>৳'+Number(x.revenue).toLocaleString("bn-BD")+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">এখনো মাসিক অর্ডারের তথ্য নেই।</div>'}
-  const dl=$("admin-download-logs");if(dl){const rows=cache.qss_download_logs||[];dl.innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>সময়</th><th>সদস্য</th><th>ধরন</th><th>রিসোর্স</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+new Date(x.created_at).toLocaleString("bn-BD")+'</td><td>'+esc(x.user_id)+'</td><td>'+esc(x.resource_type)+'</td><td>'+esc(x.resource_label||x.resource_id)+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">ডাউনলোডের রেকর্ড নেই।</div>'}
- }catch(err){el.innerHTML='<div class="empty">রিপোর্ট লোড হয়নি: '+esc(err.message)+'</div>'}
-}
+function renderAdminMemberActivity(){}
+async function renderAdminReports(){}
 function renderMemberNotifications(){const el=$("member-notification-list");if(!el)return;const rows=cache.qss_notifications||[];el.innerHTML=rows.length?rows.map(n=>'<article class="paper-order-admin"><b>'+esc(n.title)+'</b><p>'+esc(n.message)+'</p><small>'+new Date(n.created_at).toLocaleString("bn-BD")+'</small> '+(n.is_read?"<span class='badge'>পঠিত</span>":'<button class="btn btn-soft btn-small" data-notification-read="'+n.notification_id+'">পঠিত হিসেবে চিহ্নিত</button>')+'</article>').join(""):'<div class="empty">এখনো কোনো নোটিফিকেশন নেই।</div>'}
 function qssNotificationTarget(n){
  const admin=!!adminSession,table=String(n.related_table||"");
@@ -1023,10 +988,10 @@ $("question-form").addEventListener("submit",async e=>{e.preventDefault();if(!me
 $("refresh").onclick=()=>loadAdmin().catch(e=>showNotice(e.message));
 
 
-$("reports-refresh").onclick=()=>loadAdmin().catch(e=>showNotice(e.message));
+
 function qssExportCsv(filename,rows,columns){const safe=v=>{let s=String(v??"");if(/^[=+\-@\t\r]/.test(s))s="'"+s;return s};const csv=[columns,...rows.map(r=>columns.map(k=>Array.isArray(r[k])?r[k].join(" | "):r[k]))].map(row=>row.map(v=>'"'+safe(v).replace(/"/g,'""')+'"').join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));a.download=filename;a.click();URL.revokeObjectURL(a.href)}
-$("reports-csv").onclick=()=>qssExportCsv("qss-download-history.csv",cache.qss_download_logs||[],["created_at","user_id","resource_type","resource_id","resource_label"]);
-$("reports-print").onclick=()=>window.print();
+
+
 
 
 $("practice-start").onclick=()=>startQssPractice();
