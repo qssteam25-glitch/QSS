@@ -46,6 +46,20 @@ body[data-qss-page="user"]:not(.is-member) #member-auth.auth-register #member-lo
 body[data-qss-page="user"]:not(.is-member) #member-auth.auth-register #member-register {display:block!important}
 body[data-qss-page="user"]:not(.is-member) #member-auth.auth-register .paper-order-box,
 body[data-qss-page="user"]:not(.is-member) #member-auth.auth-login .paper-order-box {display:none!important}
+
+/* Hash-target fallback: registration must open even before route JavaScript runs. */
+body[data-qss-page="user"]:not(.is-member) #member-auth:has(#member-register:target) {
+  display:block!important;
+  visibility:visible!important;
+}
+body[data-qss-page="user"]:not(.is-member) #member-auth:has(#member-register:target) #member-register {
+  display:block!important;
+  visibility:visible!important;
+}
+body[data-qss-page="user"]:not(.is-member) #member-auth:has(#member-register:target) #member-login,
+body[data-qss-page="user"]:not(.is-member) #member-auth:has(#member-register:target) .paper-order-box {
+  display:none!important;
+}
 </style>
 </head>
 <body data-qss-page="user">
