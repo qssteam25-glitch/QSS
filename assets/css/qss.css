@@ -2102,3 +2102,28 @@ body[data-qss-page="user-dashboard"] #member-dashboard{
 }
 #member-dashboard .member-profile-actions small{display:none!important}
 #member-dashboard .member-header-actions .member-invoice-quick-link span{font-size:inherit}
+
+
+/* QSS member profile: compact layout with upload below avatar */
+#member-dashboard #member-summary{display:flex;align-items:center;flex-wrap:nowrap;gap:14px}
+#member-dashboard .member-profile-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;flex:0 0 auto}
+#member-dashboard .member-profile-actions{display:flex;align-items:center;justify-content:center}
+#member-dashboard .member-profile-actions label{font-size:11px;padding:4px 9px;line-height:1.2;cursor:pointer}
+#member-dashboard .member-profile-meta{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;min-width:0;margin-left:.2rem}
+#member-dashboard .member-profile-name,#member-dashboard .member-profile-mobile,#member-dashboard .member-profile-code{display:block;margin-left:.2rem;line-height:1.35;overflow-wrap:anywhere}
+#member-dashboard .member-profile-name{font-size:14px;font-weight:800;color:var(--deep)}
+#member-dashboard .member-profile-mobile,#member-dashboard .member-profile-code{font-size:12px;color:var(--ink)}
+#member-dashboard .member-profile-code strong{color:var(--green);letter-spacing:.35px}
+@media(max-width:600px){
+ #member-dashboard #member-summary{flex-wrap:nowrap;align-items:center;gap:10px}
+ #member-dashboard .member-avatar{width:52px;height:52px}
+ #member-dashboard .member-profile-meta{min-width:0;flex:1}
+ #member-dashboard .member-profile-name{font-size:13px}
+ #member-dashboard .member-profile-mobile,#member-dashboard .member-profile-code{font-size:11px}
+}
+
+/* Restore the original QSS organization banner background */
+body[data-qss-page="user-dashboard"]>header{
+ background:linear-gradient(120deg,#073e30,#087a50 65%,#15966b)!important;
+ color:#fff!important;
+}
