@@ -505,7 +505,7 @@ async function restore(){
   if(await restoreAdmin()){go(isSuperAdmin()?"/super_admin_hub.html":"/admin_dashboard.html");return}
   if(await restoreMember()){if(page==="user")go("/user_dashboard.html");return}
   if(page==="user-dashboard"){go("/user.html");return}
-  setAdmin(false);setMember(false);await loadPublic();return;
+  setAdmin(false);setMember(false);if(page!=="user")await loadPublic();return;
  }
  if(await restoreAdmin())return;
  if(await restoreMember())return;
