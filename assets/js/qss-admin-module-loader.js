@@ -36,7 +36,7 @@
    if(old)old.replaceWith(item.content);
   });
   const app=document.createElement("script");
-  app.src="/assets/js/qss-app.js?v=20261229-modular1";
+  app.src="/assets/js/qss-app.js?v=20261229-login-fix4";
   app.onload=()=>document.dispatchEvent(new CustomEvent("qss:admin-modules-ready",{detail:{modules:moduleIds.length,failed:results.filter(x=>x.failed).map(x=>x.id)}}));
   app.onerror=()=>{const note=document.createElement("div");note.className="empty";note.textContent="মূল অ্যাপ্লিকেশন স্ক্রিপ্ট লোড হয়নি। পেজ রিফ্রেশ করুন।";host.prepend(note);};
   document.body.appendChild(app);
