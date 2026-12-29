@@ -11,7 +11,9 @@
    const template=document.createElement("template");template.innerHTML=html.trim();
    const section=template.content.firstElementChild;
    if(!section||section.id!==id)throw new Error("মডিউলের HTML কাঠামো সঠিক নয়");
-   return {id,content:template.content};
+   const scripts=[...template.content.querySelectorAll("script")].map(node=>({src:node.getAttribute("src"),type:node.getAttribute("type")||"",text:node.textContent||""}));
+   template.content.querySelectorAll("script").forEach(node=>node.remove());
+   return {id,content:template.content,scripts};
   }catch(error){
    console.error("QSS module failed:",id,error);
    const template=document.createElement("template");
@@ -23,8 +25,21 @@
   if(!host){console.error("QSS admin module container missing");return;}
   const results=await Promise.all(moduleIds.map(loadOne));
   const fragment=document.createDocumentFragment();
+  const scriptsById=new Map(results.map(item=>[item.id,item.scripts||[]]));
   results.forEach(item=>fragment.append(item.content));
   host.replaceChildren(fragment);
+  async function runModuleScripts(id){
+   const scripts=scriptsById.get(id)||[];
+   for(let index=0;index<scripts.length;index++){
+    const source=scripts[index],script=document.createElement("script");
+    if(source.type)script.type=source.type;
+    if(source.src){script.src=source.src;await new Promise((resolve,reject)=>{script.onload=resolve;script.onerror=()=>reject(new Error("Script load failed: "+source.src));document.body.appendChild(script);});}
+    else{script.textContent=source.text;document.body.appendChild(script);script.remove();}
+   }
+  }
+  async function runAllModuleScripts(){
+   for(const id of moduleIds){try{await runModuleScripts(id);}catch(error){console.error("QSS module script failed:",id,error);const section=document.getElementById(id);if(section){const note=document.createElement("p");note.className="status";note.textContent="এই ফিচারের স্ক্রিপ্টে সমস্যা হয়েছে; অন্য ফিচার সচল থাকবে।";section.append(note);}}}
+  }
   host.addEventListener("click",async event=>{
    const button=event.target.closest("[data-qss-module-retry]");
    if(!button)return;
@@ -34,10 +49,12 @@
    const item=await loadOne(id);
    const old=document.getElementById(id);
    if(old)old.replaceWith(item.content);
+   scriptsById.set(id,item.scripts||[]);
+   try{await runModuleScripts(id);}catch(error){console.error("QSS module retry script failed:",id,error);}
   });
   const app=document.createElement("script");
   app.src="/assets/js/qss-app.js?v=20261230-admin-session1";
-  app.onload=()=>document.dispatchEvent(new CustomEvent("qss:admin-modules-ready",{detail:{modules:moduleIds.length,failed:results.filter(x=>x.failed).map(x=>x.id)}}));
+  app.onload=async()=>{await runAllModuleScripts();document.dispatchEvent(new CustomEvent("qss:admin-modules-ready",{detail:{modules:moduleIds.length,failed:results.filter(x=>x.failed).map(x=>x.id)}}));};
   app.onerror=()=>{const note=document.createElement("div");note.className="empty";note.textContent="মূল অ্যাপ্লিকেশন স্ক্রিপ্ট লোড হয়নি। পেজ রিফ্রেশ করুন।";host.prepend(note);};
   document.body.appendChild(app);
  }
