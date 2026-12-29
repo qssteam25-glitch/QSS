@@ -28,6 +28,44 @@
  #manage-past-papers .qss-table-actions{min-width:0}
 }
 </style><script>
+let qssPastUploadClasses=[],qssPastUploadSubjects=[];
+function populateAdminVolumeFormOptions(){
+ const boards=(cache.paper_boards||[]).filter(x=>x.is_active!==false).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));
+ const options='<option value="">বোর্ড নির্বাচন করুন</option>'+boards.map(x=>'<option value="'+esc(x.board_name)+'">'+esc(x.board_name)+'</option>').join("");
+ const pastBoard=$("past-admin-board"),oldPast=pastBoard?.value;
+ if(pastBoard){pastBoard.innerHTML=options;if(boards.some(x=>x.board_name===oldPast))pastBoard.value=oldPast;updatePastUploadClasses();}
+ document.querySelectorAll("[data-volume-create]").forEach(form=>{
+  const board=form.elements.board_name;if(!board)return;
+  const old=board.value;board.innerHTML=options;if(boards.some(x=>x.board_name===old))board.value=old;
+  updateQssVolumeClassOptions(form);
+ });
+}
+function updatePastUploadClasses(){
+ const board=$("past-admin-board"),gender=$("past-admin-gender"),cls=$("past-admin-class"),sub=$("past-admin-subject");if(!board||!cls||!sub)return;
+ const old=cls.value,rows=qssPastUploadClasses.filter(x=>x.board_name===board.value&&x.is_active&&(!gender.value||x.madrasa_gender===gender.value)).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));
+ const names=[...new Set(rows.map(x=>x.class_name))];cls.innerHTML='<option value="">'+(names.length?"শ্রেণি নির্বাচন করুন":"এই বোর্ডে শ্রেণি যোগ করা হয়নি")+'</option>'+names.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");cls.disabled=!board.value||!names.length;if(names.includes(old))cls.value=old;updatePastUploadSubjects();
+}
+function updatePastUploadSubjects(){
+ const board=$("past-admin-board"),gender=$("past-admin-gender"),cls=$("past-admin-class"),sub=$("past-admin-subject");if(!board||!gender||!cls||!sub)return;
+ const old=sub.value,rows=qssPastUploadSubjects.filter(x=>x.board===board.value&&x.class_name===cls.value&&x.is_active&&(!gender.value||x.madrasa_gender===gender.value));
+ const names=[...new Set(rows.map(x=>x.subject_name))].sort((a,b)=>a.localeCompare(b,"bn"));sub.innerHTML='<option value="">'+(names.length?"বিষয় নির্বাচন করুন":"এই শ্রেণিতে বিষয় যোগ করা হয়নি")+'</option>'+names.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");sub.disabled=!cls.value||!names.length;if(names.includes(old))sub.value=old;
+}
+document.addEventListener("change",e=>{if(e.target.id==="past-admin-board"||e.target.id==="past-admin-gender")updatePastUploadClasses();if(e.target.id==="past-admin-class")updatePastUploadSubjects();const qIds=["qvol-year","qvol-board","qvol-gender","qvol-class"],aIds=["avol-year","avol-board","avol-gender","avol-class"];if(qIds.includes(e.target.id)){const i=qIds.indexOf(e.target.id);qIds.slice(i+1).forEach(id=>{if($(id))$(id).value="";});if(i<qIds.length-1&&$("qvol-subject-options"))$("qvol-subject-options").innerHTML="";renderPastVolumes();}if(aIds.includes(e.target.id)){const i=aIds.indexOf(e.target.id);aIds.slice(i+1).forEach(id=>{if($(id))$(id).value="";});renderPastVolumes();}if(e.target.id==="avol-subject")renderPastVolumes();if(e.target.closest&&e.target.closest("#qvol-subject-options"))renderPastVolumes();});
+function renderAnswerSubmissionYears(){
+ const el=$("ans-year");if(!el)return;
+ const old=el.value;
+ const years=[...new Set([
+  ...(qssPastPapers||[]).map(x=>x.exam_year),
+  ...(qssPastVolumes||[]).map(x=>x.exam_year),
+  ...(cache.qss_paper_orders||[]).map(x=>x.exam_year),
+  ...(cache.answer_submissions||[]).map(x=>x.exam_year)
+ ].map(x=>String(x||"").trim()).filter(Boolean))].sort((a,b)=>b.localeCompare(a,"en",{numeric:true}));
+ el.innerHTML='<option value="">'+(years.length?"সন নির্বাচন করুন":"অ্যাডমিন এখনো কোনো শিক্ষাবর্ষ যোগ করেননি")+'</option>'+years.map(y=>'<option value="'+esc(y)+'">'+esc(y)+'</option>').join("");
+ if(years.includes(old))el.value=old;
+ el.disabled=!years.length;
+ syncAnswerSubmissionGate();
+}
+
 window.qssPastPaperAction=async function qssPastPaperAction(data){
  const fd=new FormData();for(const [k,v] of Object.entries(data))fd.append(k,v);
  const r=await fetch(SUPABASE_URL+"/functions/v1/qss-past-papers",{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+token()},body:fd});
