@@ -2178,3 +2178,34 @@ body[data-qss-page="user-dashboard"]>header{
  #member-dashboard #member-summary{column-gap:6px!important}
  #member-dashboard .member-profile-meta{transform:translateY(-4px)}
 }
+
+
+/* Ensure the homepage menu button opens a clearly visible full feature list on phones. */
+@media(max-width:700px){
+ .qss-sidebar-toggle{
+  display:block!important;
+  width:calc(100% - 24px);
+  min-height:42px;
+  margin:10px 12px 0!important;
+  font-weight:700;
+  text-align:center;
+  box-shadow:0 3px 10px rgba(8,55,76,.14);
+ }
+ #qss-home-sidebar.open{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:10px!important;
+  width:100%;
+  scroll-margin-top:12px;
+ }
+ #qss-home-sidebar.open .qss-side-card{
+  display:block!important;
+  max-height:none!important;
+ }
+ #qss-home-sidebar.open .qss-side-card>a{
+  display:block!important;
+  min-height:38px;
+  padding:9px 5px!important;
+  font-size:14px!important;
+ }
+}
