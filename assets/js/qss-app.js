@@ -1099,15 +1099,6 @@ function syncDashboardFeature(){
    });
    actions.appendChild(back);
   }
-  let invoice=actions.querySelector(".member-feature-invoice-link");
-  if(!invoice){
-   invoice=document.createElement("a");
-   invoice.className="btn btn-primary btn-small member-feature-invoice-link";
-   invoice.href="#member-invoices";
-   invoice.textContent="🧾 আমার ইনভয়েস";
-   invoice.setAttribute("aria-label","আমার ইনভয়েস দেখুন");
-   actions.appendChild(invoice);
-  }
  }
 }
 document.addEventListener("change",async e=>{if(e.target?.id==="member-avatar-file"&&e.target.files?.[0]){const input=e.target;try{await uploadMemberAvatar(input.files[0])}catch(err){alert(err.message);input.value=""}}});
