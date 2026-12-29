@@ -1,1 +1,4 @@
-<section class="panel admin-panel" id="manage-orders"><div class="panel-head"><div><h2>অর্ডার</h2><p class="sub">অর্ডার ও ডেলিভারি স্ট্যাটাস</p></div><button class="btn btn-soft btn-small" id="orders-csv">CSV ডাউনলোড</button></div><div id="table-orders"></div></section>
+<section class="panel admin-panel" id="manage-orders"><div class="panel-head"><div><h2>অর্ডার</h2><p class="sub">অর্ডার ও ডেলিভারি স্ট্যাটাস</p></div><button class="btn btn-soft btn-small" id="orders-csv">CSV ডাউনলোড</button></div><div id="table-orders"></div><script>
+Object.assign(cfg,{"orders":{"title":"অর্ডার","key":"order_id","fields":[["payment_status","পেমেন্ট স্ট্যাটাস","select",true,["Pending","Paid","Cancelled"]],["payment_method","পেমেন্ট মাধ্যম","text"],["transaction_id","ট্রানজেকশন আইডি","text"],["download_link","ডাউনলোড লিংক","url"],["delivery_status","ডেলিভারি স্ট্যাটাস","select",false,["Pending","Delivered","Cancelled"]]]}});
+</script>
+</section>
