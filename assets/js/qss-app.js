@@ -940,11 +940,7 @@ const bindQssInstallButton=()=>{const b=document.getElementById("pwa-install");i
  if(document.readyState!=="loading")apply();
 })();
 
-async function qssPastPaperAction(data){
- const fd=new FormData();for(const [k,v] of Object.entries(data))fd.append(k,v);
- const r=await fetch(SUPABASE_URL+"/functions/v1/qss-past-papers",{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+token()},body:fd});
- const out=await r.json().catch(()=>({error:"সার্ভারের উত্তর পাওয়া যায়নি"}));if(!r.ok||out.error)throw Error(out.error||"অনুরোধ ব্যর্থ");return out;
-}
+async function qssPastPaperAction(){throw new Error('বিগত বছরের প্রশ্ন মডিউল লোড হয়নি')}
 let qssPastPapers=[],qssPastVolumes=[],qssPastVolumeItems=[];
 let qssPastUploadClasses=[],qssPastUploadSubjects=[];
 function populateAdminVolumeFormOptions(){
@@ -1029,54 +1025,7 @@ async function loadPastPapers(){
   renderPastPaperFilters();renderPastPaperList();renderPastVolumes();renderAnswerSubmissionYears();
  }catch(e){$("past-paper-list").innerHTML='<div class="empty">প্রশ্নপত্র লোড হয়নি: '+esc(e.message)+'</div>'}
 }
-async function loadAdminPastPapers(){
- if(!hasAdminPermission("past_papers"))return;
- const settled=await Promise.allSettled([
-  api("qss_past_papers","GET","select=*&order=created_at.desc"),
-  api("qss_paper_purchases","GET","select=*&order=created_at.desc"),
-  api("qss_paper_volumes","GET","select=*&order=exam_year.desc,class_name.asc"),
-  api("qss_volume_purchases","GET","select=*&order=created_at.desc")
- ]);
- const data=settled.map(x=>x.status==="fulfilled"?(x.value||[]):[]);
- const errors=settled.map(x=>x.status==="rejected"?x.reason:null);
- const [papers,purchases,volumes,volumePurchases]=data;
- qssPastPapers=papers;qssPastVolumes=volumes;
- const showLoadError=(id,error,label)=>{const el=$(id);if(el&&error)el.innerHTML='<div class="empty">'+esc(label)+' লোড হয়নি: '+esc(error.message||String(error))+'</div>';};
- showLoadError("admin-past-paper-list",errors[0],"প্রশ্নপত্র");
- if(!errors[0])$("admin-past-paper-list").innerHTML=papers.length?'<div class="qss-admin-table-wrap"><table class="qss-admin-data-table qss-past-paper-table"><thead><tr><th>শিক্ষাবর্ষ</th><th>বোর্ড</th><th>শ্রেণি</th><th>বিষয়</th><th>মূল্য</th><th>প্রকাশনা</th><th>কার্যক্রম</th></tr></thead><tbody>'+papers.map(p=>'<tr><td data-label="শিক্ষাবর্ষ">'+esc(p.exam_year)+'</td><td data-label="বোর্ড">'+esc(p.board_name||"বোর্ড উল্লেখ নেই")+'</td><td data-label="শ্রেণি">'+esc(p.class_name)+'</td><td data-label="বিষয়">'+esc(p.subject_name)+'</td><td data-label="মূল্য">৳'+esc(p.price)+'<small class="qss-table-note">'+(p.price>0?'ওয়াটারমার্ক নেই':'QSS ওয়াটারমার্ক')+'</small></td><td data-label="প্রকাশনা"><span class="qss-status-pill '+(p.is_published?"published":"unpublished")+'">'+(p.is_published?"প্রকাশিত":"অপ্রকাশিত")+'</span></td><td data-label="কার্যক্রম"><div class="qss-table-actions"><button class="btn btn-soft btn-small" data-past-preview="'+p.paper_id+'">👁️ প্রিভিউ</button><button class="btn btn-soft btn-small" data-past-publish="'+p.paper_id+'" data-state="'+(!p.is_published)+'">'+(p.is_published?'অপ্রকাশ করুন':'প্রকাশ করুন')+'</button><button class="btn btn-danger btn-small" data-past-delete="'+p.paper_id+'">মুছুন</button></div></td></tr>').join("")+'</tbody></table></div>':'<div class="empty">কোনো প্রশ্নপত্র আপলোড হয়নি।</div>';
- showLoadError("admin-past-purchase-list",errors[1],"প্রশ্নপত্র ক্রয় অনুরোধ");
- if(!errors[1])$("admin-past-purchase-list").innerHTML=purchases.length?'<div class="qss-admin-table-wrap"><table class="qss-admin-data-table qss-purchase-table"><thead><tr><th>প্রশ্নপত্র আইডি</th><th>সদস্য কোড</th><th>পরিমাণ</th><th>পেমেন্ট মাধ্যম</th><th>ট্রানজেকশন আইডি</th><th>অবস্থা</th><th>কার্যক্রম</th></tr></thead><tbody>'+purchases.map(p=>'<tr><td data-label="প্রশ্নপত্র আইডি">'+esc(p.paper_id)+'</td><td data-label="সদস্য কোড">'+esc(qssMemberCode(p.user_id))+'</td><td data-label="পরিমাণ">৳'+esc(p.amount)+'</td><td data-label="পেমেন্ট মাধ্যম">'+esc(p.payment_method)+'</td><td data-label="ট্রানজেকশন আইডি">'+esc(p.transaction_id)+'</td><td data-label="অবস্থা">'+esc(p.status)+'</td><td data-label="কার্যক্রম">'+(p.status==="pending"?'<div class="qss-table-actions"><button class="btn btn-primary btn-small" data-purchase-status="'+p.purchase_id+'" data-state="approved">অনুমোদন</button><button class="btn btn-danger btn-small" data-purchase-status="'+p.purchase_id+'" data-state="rejected">বাতিল</button></div>':'—')+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">কোনো ক্রয় অনুরোধ নেই।</div>';
- const volumeById=new Map(volumes.map(v=>[String(v.volume_id),v]));
- const renderAdminVolumes=(type,id,label)=>{
-  const el=$(id);if(!el)return;
-  if(errors[2]){showLoadError(id,errors[2],label+" ভলিউম");return;}
-  const rows=volumes.filter(v=>v.volume_type===type),requests=volumePurchases.filter(p=>volumeById.get(String(p.volume_id))?.volume_type===type);
-  const requestStatus=errors[3]?'<div class="empty">ক্রয় অনুরোধ লোড হয়নি: '+esc(errors[3].message||String(errors[3]))+'</div>':(requests.length?requests.map(p=>'<article class="paper-order-admin"><p>সদস্য কোড: '+esc(qssMemberCode(p.user_id))+' • ভলিউম: '+esc(p.volume_id)+' • ৳'+esc(p.amount)+' • '+esc(p.payment_method)+' • '+esc(p.transaction_id)+' • '+esc(p.status)+'</p>'+(p.status==="pending"?'<button class="btn btn-primary btn-small" data-volume-purchase-status="'+p.purchase_id+'" data-state="approved">অনুমোদন</button> <button class="btn btn-danger btn-small" data-volume-purchase-status="'+p.purchase_id+'" data-state="rejected">বাতিল</button>':'')+'</article>').join(""):'<div class="empty">এই ধরনের কোনো ক্রয় অনুরোধ নেই।</div>');
-  const option=(key,placeholder)=>'<option value="">'+placeholder+'</option>'+[...new Set(rows.map(v=>String(v[key]||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn",{numeric:true})).map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join("");
-  const filterId="qss-admin-volume-filter-"+type;
-  const renderRows=()=>{
-   const year=el.querySelector('[data-filter-year]')?.value||"",board=el.querySelector('[data-filter-board]')?.value||"",klass=el.querySelector('[data-filter-class]')?.value||"";
-   const filtered=rows.filter(v=>(!year||String(v.exam_year||"")===year)&&(!board||String(v.board_name||"")===board)&&(!klass||String(v.class_name||"")===klass));
-   const cards=filtered.length?filtered.map(v=>'<article class="paper-order-admin qss-volume-card"><b>'+esc(v.title)+'</b><p>'+esc(v.exam_year)+' • '+esc(v.board_name||"পুরোনো ভলিউম")+' • '+esc(v.class_name)+' • '+(v.madrasa_gender==="male"?"ছাত্র":v.madrasa_gender==="female"?"ছাত্রী":"উভয়")+' • বর্তমান মূল্য: ৳'+esc(v.price)+'</p><p><span class="qss-status-pill '+(v.is_published?"published":"unpublished")+'">'+(v.is_published?"প্রকাশিত":"অপ্রকাশিত")+'</span> <span class="qss-status-pill neutral">'+(type==="question"?"প্রশ্নপত্র":"উত্তরপত্র")+'</span></p><input type="number" min="0" step="0.01" value="'+esc(v.price)+'" data-volume-price="'+v.volume_id+'"><button class="btn btn-soft btn-small" data-volume-save-price="'+v.volume_id+'">মূল্য সংরক্ষণ</button> <button class="btn btn-soft btn-small" data-volume-publish="'+v.volume_id+'" data-state="'+(!v.is_published)+'">'+(v.is_published?'অপ্রকাশ করুন':'প্রকাশ করুন')+'</button></article>').join(""):'<div class="empty">নির্বাচিত সন, বোর্ড ও শ্রেণিতে কোনো '+label+' ভলিউম পাওয়া যায়নি।</div>';
-   const list=el.querySelector('[data-admin-volume-results]');if(list)list.innerHTML=cards;
-  };
-  el.innerHTML='<div class="qss-admin-volume-filters" id="'+filterId+'"><label>সন <select data-filter-year>'+option("exam_year","সকল সন")+'</select></label><label>বোর্ড <select data-filter-board>'+option("board_name","সকল বোর্ড")+'</select></label><label>শ্রেণি <select data-filter-class>'+option("class_name","সকল শ্রেণি")+'</select></label><button type="button" class="btn btn-soft btn-small" data-filter-reset>ফিল্টার মুছুন</button></div><div data-admin-volume-results></div><div class="divider"></div><h3>ক্রয় অনুরোধ যাচাই</h3>'+requestStatus;
-  el.querySelectorAll("select[data-filter-year],select[data-filter-board],select[data-filter-class]").forEach(x=>x.addEventListener("change",renderRows));
-  el.querySelector("[data-filter-reset]")?.addEventListener("click",()=>{el.querySelectorAll("select").forEach(x=>x.value="");renderRows();});
-  renderRows();
- };
- renderAdminVolumes("question","admin-question-volume-list","প্রশ্নপত্র");renderAdminVolumes("answer","admin-answer-volume-list","উত্তরপত্র");
- const master=await Promise.allSettled([
-  api("paper_boards","GET","select=board_name,is_active,sort_order&is_active=eq.true&order=sort_order.asc"),
-  api("paper_classes","GET","select=board_name,madrasa_gender,class_name,is_active,sort_order&is_active=eq.true&order=sort_order.asc"),
-  api("paper_subjects","GET","select=board,class_name,madrasa_gender,subject_name,is_active&is_active=eq.true")
- ]);
- let [boards,classes,subjects]=master.map((x,i)=>x.status==="fulfilled"?(x.value||[]):(i===0?cache.paper_boards||[]:i===1?cache.paper_classes||[]:cache.paper_subjects||[]));
- if(!boards.length&&Array.isArray(cache.paper_boards))boards=cache.paper_boards.filter(x=>x.is_active!==false).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));
- if(!classes.length&&Array.isArray(cache.paper_classes))classes=cache.paper_classes.filter(x=>x.is_active!==false);
- if(!subjects.length&&Array.isArray(cache.paper_subjects))subjects=cache.paper_subjects.filter(x=>x.is_active!==false);
- qssPastUploadClasses=classes;qssPastUploadSubjects=subjects;populateAdminVolumeFormOptions();
-}
+async function loadAdminPastPapers(){}
 document.addEventListener("change",e=>{const ids=["past-year","past-board","past-gender","past-class","past-subject"],i=ids.indexOf(e.target.id);if(i>=0){ids.slice(i+1).forEach(id=>{if($(id))$(id).value="";});renderPastPaperFilters();renderPastPaperList();}});
 let qssPdfPreviewObjectUrl=null;
 function openQssPdfPreview(url,title){
@@ -1195,12 +1144,7 @@ document.querySelectorAll("[data-volume-create]").forEach(form=>form.addEventLis
  }finally{btn.disabled=false;}
 }));
 
-$("past-paper-upload-form")?.addEventListener("submit",async e=>{
- e.preventDefault();const status=$("past-admin-upload-status"),file=$("past-admin-file").files[0];if(!file)return;
- status.textContent="PDF আপলোড ও ওয়াটারমার্ক তৈরি হচ্ছে...";
- try{const metadata={exam_year:$("past-admin-year").value.trim(),class_name:$("past-admin-class").value,subject_name:$("past-admin-subject").value,board_name:$("past-admin-board").value,madrasa_gender:$("past-admin-gender").value,price:$("past-admin-price").value,is_published:$("past-admin-publish").checked};const sameYear=await api("qss_past_papers","GET","select=paper_id,exam_year,class_name,subject_name,board_name,madrasa_gender&exam_year=eq."+encodeURIComponent(metadata.exam_year));const norm=v=>String(v??"").trim().toLocaleLowerCase();const duplicate=sameYear.find(p=>norm(p.class_name)===norm(metadata.class_name)&&norm(p.subject_name)===norm(metadata.subject_name)&&norm(p.board_name)===norm(metadata.board_name)&&norm(p.madrasa_gender)===norm(metadata.madrasa_gender));if(duplicate)throw Error("এই শিক্ষাবর্ষ, বোর্ড, মাদরাসার ধরন, শ্রেণি ও বিষয়ের প্রশ্নপত্র আগে থেকেই আপলোড করা আছে। একই তথ্য দিয়ে দ্বিতীয়বার আপলোড করা যাবে না।");const result=await qssPastPaperAction({action:"upload",metadata:JSON.stringify(metadata),file});if(result?.paper)await ensureQssVolumeForRecord("question",result.paper);e.target.reset();$("past-admin-price").value="0";status.textContent="প্রশ্নপত্র সংরক্ষিত এবং সংশ্লিষ্ট সন-জামাতের ভলিউমে যুক্ত হয়েছে।";await loadAdminPastPapers();}catch(err){status.textContent="ব্যর্থ: "+err.message}
-});
-window.addEventListener("hashchange",()=>{if(["#manage-past-papers","#manage-question-volumes","#manage-answer-volumes"].includes(location.hash))loadAdminPastPapers()});
+
 
 
 
