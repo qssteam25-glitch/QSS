@@ -64,11 +64,7 @@ function renderTables(){
  for(const t of Object.keys(cfg)){const el=$("table-"+t);if(el)el.innerHTML=tableHTML(t,cache[t]||[])}
  renderAdminQuestions();renderUserApprovals();
 }
-function renderUserApprovals(){
- const pending=cache.users.filter(u=>String(u.status||"").toLowerCase()==="pending"||(!u.is_active&&String(u.status||"").toLowerCase()!=="rejected"));
- $("pending-user-count").textContent=pending.length+"টি অপেক্ষমাণ";
- $("user-approval-queue").innerHTML=pending.length?pending.map(u=>'<article class="question"><h3>'+esc(u.name||"নাম নেই")+'</h3><p>ইমেইল: '+esc(u.email||"—")+' • মোবাইল: '+esc(u.mobile||"—")+' • আবেদন: '+new Date(u.created_date).toLocaleString("bn-BD")+'</p><div class="toolbar"><button class="btn btn-primary btn-small" data-user-approve="'+esc(u.user_id)+'">Approve / অনুমোদন</button><button class="btn btn-danger btn-small" data-user-reject="'+esc(u.user_id)+'">Reject / বাতিল</button></div></article>').join(""):'<div class="empty">কোনো অপেক্ষমাণ আবেদন নেই।</div>';
-}
+function renderUserApprovals(){}
 function renderAdminQuestions(){
  $("admin-questions").innerHTML=cache.questions.length?cache.questions.map(q=>'<article class="question"><h3>'+esc(q.question)+'</h3><p>'+esc(q.name||"নাম নেই")+' • '+esc(q.marhala||"মারহালা নেই")+' • '+new Date(q.created_at).toLocaleString("bn-BD")+'</p><div class="field"><label>উত্তর</label><textarea id="answer-'+q.id+'">'+esc(q.answer||"")+'</textarea></div><div class="toolbar"><select id="qstatus-'+q.id+'"><option value="pending" '+(q.status==="pending"?"selected":"")+'>Pending</option><option value="answered" '+(q.status==="answered"?"selected":"")+'>Answered / প্রকাশ</option></select><button class="btn btn-primary btn-small" data-answer="'+q.id+'">উত্তর সংরক্ষণ</button><button class="btn btn-danger btn-small" data-qdelete="'+q.id+'">মুছুন</button></div></article>').join(''):'<div class="empty">কোনো প্রশ্ন নেই।</div>';
 }
@@ -393,8 +389,6 @@ document.addEventListener("click",async e=>{
  const add=e.target.closest("[data-add]");if(add){openEditor(add.dataset.add);return}
  const ed=e.target.closest("[data-edit]");if(ed){openEditor(ed.dataset.edit,cache[ed.dataset.edit][Number(ed.dataset.index)]);return}
  const del=e.target.closest("[data-delete]");if(del){const t=del.dataset.delete,r=cache[t][Number(del.dataset.index)];if(confirm("এই তথ্যটি স্থায়ীভাবে মুছে ফেলবেন?"))try{await api(t,"DELETE",cfg[t].key+"=eq."+encodeURIComponent(r[cfg[t].key]));await loadAdmin()}catch(err){alert(err.message)}return}
- const approve=e.target.closest("[data-user-approve]");if(approve){const id=approve.dataset.userApprove;if(confirm("এই সদস্যের আবেদন অনুমোদন করবেন?"))try{await api("users","PATCH","user_id=eq."+encodeURIComponent(id),{status:"approved",is_active:true,approved_at:new Date().toISOString(),reviewed_at:new Date().toISOString(),rejection_reason:null});await loadAdmin();const approved=cache.users.find(x=>x.user_id===id);alert("সদস্য অনুমোদিত হয়েছে। সদস্য আইডি: "+(approved?.code||"তৈরি হয়নি"))}catch(err){alert("অনুমোদন ব্যর্থ: "+err.message)}return}
- const reject=e.target.closest("[data-user-reject]");if(reject){const id=reject.dataset.userReject;if(confirm("এই সদস্যের আবেদন বাতিল করবেন?"))try{await api("users","PATCH","user_id=eq."+encodeURIComponent(id),{status:"rejected",is_active:false,reviewed_at:new Date().toISOString()});await loadAdmin();alert("আবেদন বাতিল করা হয়েছে।")}catch(err){alert("বাতিল করা যায়নি: "+err.message)}return}
  const ans=e.target.closest("[data-answer]");if(ans){const id=ans.dataset.answer;try{await api("questions","PATCH","id=eq."+id,{answer:$("answer-"+id).value,status:$("qstatus-"+id).value});await loadAdmin()}catch(err){alert(err.message)}return}
  const qd=e.target.closest("[data-qdelete]");if(qd&&confirm("প্রশ্নটি মুছে ফেলবেন?")){try{await api("questions","DELETE","id=eq."+qd.dataset.qdelete);await loadAdmin()}catch(err){alert(err.message)}}
 });
