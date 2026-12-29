@@ -2087,3 +2087,18 @@ body[data-qss-page="user-dashboard"]>header .head-inner{min-height:58px}
  #member-dashboard .member-header-actions{margin-left:auto;justify-content:flex-end}
  #member-dashboard .member-dashboard-sticky .panel-head>div:first-child{min-width:0;flex:1 1 120px}
 }
+
+
+/* Restore the original QSS brand banner while keeping it fixed on scroll */
+body[data-qss-page="user-dashboard"]>header{
+ background:linear-gradient(120deg,#073e30,#087a50 65%,#15966b)!important;
+ color:#fff!important;
+}
+body[data-qss-page="user-dashboard"]>header .brand-copy h1{color:#f8fbff!important}
+body[data-qss-page="user-dashboard"]>header .brand-copy .brand-tagline{color:#eaf5ff!important}
+body[data-qss-page="user-dashboard"]>header .brand-english{color:#a8e91c!important}
+body[data-qss-page="user-dashboard"] #member-dashboard{
+ padding-left:7px!important;padding-right:7px!important;
+}
+#member-dashboard .member-profile-actions small{display:none!important}
+#member-dashboard .member-header-actions .member-invoice-quick-link span{font-size:inherit}
