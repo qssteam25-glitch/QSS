@@ -1,18 +1,146 @@
-<section class="panel admin-panel" id="manage-homepage"><div class="panel-head"><div><h2>🖥️ হোমপেজ কনটেন্ট ব্যবস্থাপনা</h2><p class="sub">স্লাইডার, চলমান নোটিশ, নোটিশ আর্কাইভ ও পরিসংখ্যান যোগ, সম্পাদনা, প্রকাশ বা নিষ্ক্রিয় করুন।</p></div></div>
-<form id="qss-home-content-form"><input type="hidden" id="home-content-id"><div class="form-row"><div class="field"><label>কনটেন্টের ধরন *</label><select id="home-content-type" required><option value="slide">স্লাইডার</option><option value="notice">নোটিশ</option><option value="stat">পরিসংখ্যান</option><option value="website_link">গুরুত্বপূর্ণ ওয়েবসাইট লিংক</option></select></div><div class="field"><label>শিরোনাম *</label><input id="home-content-title" required maxlength="180"></div></div>
-<div class="field"><label>বিবরণ / বার্তা</label><textarea id="home-content-body" maxlength="3000" rows="3"></textarea></div>
-<div class="form-row"><div class="field"><label>ছবি URL (শুধু স্লাইডারের জন্য)</label><input id="home-content-media" type="url" placeholder="https://..."></div><div class="field"><label>পরিসংখ্যানের সংখ্যা (শুধু পরিসংখ্যান)</label><input id="home-content-value" type="number" min="0" step="1" placeholder="যেমন 1250"></div><div class="field"><label>ওয়েবসাইট লিংক (শুধু লিংকের জন্য)</label><input id="home-content-link" type="url" placeholder="https://example.com"></div><div class="field"><label>ক্রম</label><input id="home-content-order" type="number" value="0"></div></div>
-<label class="check-row"><input id="home-content-active" type="checkbox" checked> প্রকাশিত / সক্রিয়</label><div class="toolbar"><button class="btn btn-primary" type="submit" id="home-content-save">সংরক্ষণ করুন</button><button class="btn btn-soft" type="button" id="home-content-reset">নতুন কনটেন্ট</button><span id="home-content-status" class="status"></span></div></form><div class="divider"></div><div id="qss-admin-home-content"></div><script>
-window.renderAdminHomepageContent=function renderAdminHomepageContent(){
- const box=$("qss-admin-home-content");if(!box)return;const rows=cache.qss_homepage_content||[];
- box.innerHTML=rows.length?rows.map(x=>'<article class="qss-admin-content-row"><div><b>'+({slide:"🖼️ স্লাইডার",notice:"📢 নোটিশ",stat:"📊 পরিসংখ্যান",website_link:"🌐 গুরুত্বপূর্ণ লিংক"}[x.content_type]||"কনটেন্ট")+' — '+esc(x.title)+'</b><p>'+(x.is_active?"প্রকাশিত":"অপ্রকাশিত")+' • ক্রম '+esc(x.sort_order)+'</p><p>'+esc(x.body||"")+'</p></div><div class="toolbar"><button type="button" class="btn btn-soft btn-small" data-home-edit="'+x.content_id+'">সম্পাদনা</button><button type="button" class="btn btn-soft btn-small" data-home-toggle="'+x.content_id+'" data-active="'+(!x.is_active)+'">'+(x.is_active?"অপ্রকাশিত করুন":"প্রকাশ করুন")+'</button><button type="button" class="btn btn-danger btn-small" data-home-delete="'+x.content_id+'">মুছুন</button></div></article>').join(""):'<div class="empty">এখনো কোনো হোমপেজ কনটেন্ট যোগ করা হয়নি।</div>';
+<section class="panel admin-panel" id="manage-homepage">
+  <div class="panel-head">
+    <div><h2>🖥️ হোমপেজ কনটেন্ট ব্যবস্থাপনা</h2><p class="sub">স্লাইডার, চলমান নোটিশ, নোটিশ আর্কাইভ ও পরিসংখ্যান যোগ, সম্পাদনা, প্রকাশ বা নিষ্ক্রিয় করুন।</p></div>
+  </div>
+  <form id="qss-home-content-form">
+    <input type="hidden" id="home-content-id">
+    <div class="form-row">
+      <div class="field"><label>কনটেন্টের ধরন *</label>
+        <select id="home-content-type" required>
+          <option value="slide">স্লাইডার</option>
+          <option value="notice">নোটিশ</option>
+          <option value="stat">পরিসংখ্যান</option>
+          <option value="website_link">গুরুত্বপূর্ণ ওয়েবসাইট লিংক</option>
+        </select>
+      </div>
+      <div class="field"><label>শিরোনাম *</label><input id="home-content-title" required maxlength="180"></div>
+    </div>
+    <div class="field"><label>বিবরণ / বার্তা</label><textarea id="home-content-body" maxlength="3000" rows="3"></textarea></div>
+    <div class="form-row">
+      <div class="field" data-home-field="slide"><label>ছবি URL (শুধু স্লাইডারের জন্য)</label><input id="home-content-media" type="url" placeholder="https://..."></div>
+      <div class="field" data-home-field="stat"><label>পরিসংখ্যানের সংখ্যা (শুধু পরিসংখ্যান)</label><input id="home-content-value" type="number" min="0" step="1" placeholder="যেমন 1250"></div>
+      <div class="field" data-home-field="website_link"><label>ওয়েবসাইট লিংক (শুধু লিংকের জন্য)</label><input id="home-content-link" type="url" placeholder="https://example.com"></div>
+      <div class="field"><label>ক্রম</label><input id="home-content-order" type="number" value="0"></div>
+    </div>
+    <label class="check-row"><input id="home-content-active" type="checkbox" checked> প্রকাশিত / সক্রিয়</label>
+    <div class="toolbar">
+      <button class="btn btn-primary" type="submit" id="home-content-save">সংরক্ষণ করুন</button>
+      <button class="btn btn-soft" type="button" id="home-content-reset">নতুন কনটেন্ট</button>
+      <span id="home-content-status" class="status"></span>
+    </div>
+  </form>
+  <div class="divider"></div>
+  <div id="qss-admin-home-content"></div>
+  <script>
+window.renderAdminHomepageContent = function () {
+  const box = $("qss-admin-home-content");
+  if (!box) return;
+  const rows = cache.qss_homepage_content || [];
+  const typeMap = { slide: "🖼️ স্লাইডার", notice: "📢 নোটিশ", stat: "📊 পরিসংখ্যান", website_link: "🌐 গুরুত্বপূর্ণ লিংক" };
+  box.innerHTML = rows.length
+    ? rows.map(x =>
+        '<article class="qss-admin-content-row"><div>' +
+        '<b>' + (typeMap[x.content_type] || "কনটেন্ট") + ' — ' + esc(x.title) + '</b>' +
+        '<p>' + (x.is_active ? "প্রকাশিত" : "অপ্রকাশিত") + ' • ক্রম ' + esc(x.sort_order) + '</p>' +
+        '<p>' + esc(x.body || "") + '</p></div>' +
+        '<div class="toolbar">' +
+        '<button type="button" class="btn btn-soft btn-small" data-home-edit="' + x.content_id + '">সম্পাদনা</button>' +
+        '<button type="button" class="btn btn-soft btn-small" data-home-toggle="' + x.content_id + '" data-active="' + (!x.is_active) + '">' + (x.is_active ? "অপ্রকাশিত করুন" : "প্রকাশ করুন") + '</button>' +
+        '<button type="button" class="btn btn-danger btn-small" data-home-delete="' + x.content_id + '">মুছুন</button>' +
+        '</div></article>'
+      ).join("")
+    : '<div class="empty">এখনো কোনো হোমপেজ কনটেন্ট যোগ করা হয়নি।</div>';
+};
+
+window.resetHomepageForm = function () {
+  const form = $("qss-home-content-form");
+  if (!form) return;
+  form.reset();
+  $("home-content-id").value = "";
+  $("home-content-active").checked = true;
+  $("home-content-order").value = "0";
+  $("home-content-save").textContent = "সংরক্ষণ করুন";
+  toggleHomepageFields();
+};
+
+function toggleHomepageFields() {
+  const type = $("home-content-type")?.value || "slide";
+  document.querySelectorAll("[data-home-field]").forEach(el => {
+    el.style.display = el.dataset.homeField === type ? "" : "none";
+  });
 }
-window.resetHomepageForm=function resetHomepageForm(){const form=$("qss-home-content-form");if(!form)return;form.reset();$("home-content-id").value="";$("home-content-active").checked=true;$("home-content-order").value="0";$("home-content-save").textContent="সংরক্ষণ করুন";}
-if(!window.__qssHomepageAdminBound){window.__qssHomepageAdminBound=true;
-document.getElementById("qss-home-content-form")?.addEventListener("submit",async e=>{e.preventDefault();const id=document.getElementById("home-content-id").value;const body={content_type:document.getElementById("home-content-type").value,title:document.getElementById("home-content-title").value.trim(),body:document.getElementById("home-content-body").value.trim()||null,media_url:document.getElementById("home-content-media").value.trim()||null,link_url:document.getElementById("home-content-link").value.trim()||null,metric_value:document.getElementById("home-content-value").value===""?null:Number(document.getElementById("home-content-value").value),sort_order:Number(document.getElementById("home-content-order").value||0),is_active:document.getElementById("home-content-active").checked,updated_at:new Date().toISOString()};try{if(id)await api("qss_homepage_content","PATCH","content_id=eq."+encodeURIComponent(id),body);else await api("qss_homepage_content","POST","",body);document.getElementById("home-content-status").textContent="কনটেন্ট সংরক্ষিত হয়েছে।";window.resetHomepageForm();await loadAdmin()}catch(err){document.getElementById("home-content-status").textContent="সংরক্ষণ ব্যর্থ: "+err.message}});
-document.getElementById("home-content-reset")?.addEventListener("click",window.resetHomepageForm);
-document.addEventListener("click",async e=>{const he=e.target.closest("[data-home-edit]");if(he){const row=(cache.qss_homepage_content||[]).find(x=>x.content_id===he.dataset.homeEdit);if(!row)return;document.getElementById("home-content-id").value=row.content_id;document.getElementById("home-content-type").value=row.content_type;document.getElementById("home-content-title").value=row.title||"";document.getElementById("home-content-body").value=row.body||"";document.getElementById("home-content-media").value=row.media_url||"";document.getElementById("home-content-link").value=row.link_url||"";document.getElementById("home-content-value").value=row.metric_value??"";document.getElementById("home-content-order").value=row.sort_order??0;document.getElementById("home-content-active").checked=!!row.is_active;document.getElementById("home-content-save").textContent="পরিবর্তন সংরক্ষণ";document.getElementById("manage-homepage").scrollIntoView({behavior:"smooth"});return}const ht=e.target.closest("[data-home-toggle]");if(ht){try{await api("qss_homepage_content","PATCH","content_id=eq."+encodeURIComponent(ht.dataset.homeToggle),{is_active:ht.dataset.active==="true",updated_at:new Date().toISOString()});await loadAdmin()}catch(err){alert("অবস্থা পরিবর্তন হয়নি: "+err.message)}return}const hd=e.target.closest("[data-home-delete]");if(hd){if(!confirm("এই হোমপেজ কনটেন্টটি মুছে ফেলবেন?"))return;try{await api("qss_homepage_content","DELETE","content_id=eq."+encodeURIComponent(hd.dataset.homeDelete));await loadAdmin()}catch(err){alert("মুছে ফেলা যায়নি: "+err.message)}return}});
+
+if (!window.__qssHomepageAdminBound) {
+  window.__qssHomepageAdminBound = true;
+  document.addEventListener("change", e => {
+    if (e.target?.id === "home-content-type") toggleHomepageFields();
+  });
+  document.addEventListener("submit", async e => {
+    if (e.target?.id !== "qss-home-content-form") return;
+    e.preventDefault();
+    const id = document.getElementById("home-content-id").value;
+    const body = {
+      content_type: document.getElementById("home-content-type").value,
+      title: document.getElementById("home-content-title").value.trim(),
+      body: document.getElementById("home-content-body").value.trim() || null,
+      media_url: document.getElementById("home-content-media").value.trim() || null,
+      link_url: document.getElementById("home-content-link").value.trim() || null,
+      metric_value: document.getElementById("home-content-value").value === "" ? null : Number(document.getElementById("home-content-value").value),
+      sort_order: Number(document.getElementById("home-content-order").value || 0),
+      is_active: document.getElementById("home-content-active").checked,
+      updated_at: new Date().toISOString()
+    };
+    try {
+      if (id) await api("qss_homepage_content", "PATCH", "content_id=eq." + encodeURIComponent(id), body);
+      else await api("qss_homepage_content", "POST", "", body);
+      document.getElementById("home-content-status").textContent = "কনটেন্ট সংরক্ষিত হয়েছে।";
+      window.resetHomepageForm();
+      await loadAdmin();
+    } catch (err) {
+      document.getElementById("home-content-status").textContent = "সংরক্ষণ ব্যর্থ: " + err.message;
+    }
+  });
+  document.getElementById("home-content-reset")?.addEventListener("click", window.resetHomepageForm);
+  document.addEventListener("click", async e => {
+    const he = e.target.closest("[data-home-edit]");
+    if (he) {
+      const row = (cache.qss_homepage_content || []).find(x => x.content_id === he.dataset.homeEdit);
+      if (!row) return;
+      document.getElementById("home-content-id").value = row.content_id;
+      document.getElementById("home-content-type").value = row.content_type;
+      document.getElementById("home-content-title").value = row.title || "";
+      document.getElementById("home-content-body").value = row.body || "";
+      document.getElementById("home-content-media").value = row.media_url || "";
+      document.getElementById("home-content-link").value = row.link_url || "";
+      document.getElementById("home-content-value").value = row.metric_value ?? "";
+      document.getElementById("home-content-order").value = row.sort_order ?? 0;
+      document.getElementById("home-content-active").checked = !!row.is_active;
+      document.getElementById("home-content-save").textContent = "পরিবর্তন সংরক্ষণ";
+      toggleHomepageFields();
+      document.getElementById("manage-homepage").scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+    const ht = e.target.closest("[data-home-toggle]");
+    if (ht) {
+      try {
+        await api("qss_homepage_content", "PATCH", "content_id=eq." + encodeURIComponent(ht.dataset.homeToggle),
+          { is_active: ht.dataset.active === "true", updated_at: new Date().toISOString() });
+        await loadAdmin();
+      } catch (err) { alert("অবস্থা পরিবর্তন হয়নি: " + err.message); }
+      return;
+    }
+    const hd = e.target.closest("[data-home-delete]");
+    if (hd) {
+      if (!confirm("এই হোমপেজ কনটেন্টটি মুছে ফেলবেন?")) return;
+      try {
+        await api("qss_homepage_content", "DELETE", "content_id=eq." + encodeURIComponent(hd.dataset.homeDelete));
+        await loadAdmin();
+      } catch (err) { alert("মুছে ফেলা যায়নি: " + err.message); }
+      return;
+    }
+  });
 }
 window.renderAdminHomepageContent();
-</script>
+toggleHomepageFields();
+  </script>
 </section>
