@@ -1,6 +1,53 @@
-<section class="panel admin-panel" id="manage-support"><div class="panel-head"><div><h2>🎧 সদস্য সহায়তা ও অভিযোগ</h2><p class="sub">সদস্যদের সহায়তা টিকিটের উত্তর ও অবস্থা পরিচালনা করুন।</p></div></div><div id="admin-support-tickets"></div><script>
-window.renderAdminSupport=function renderAdminSupport(){const el=document.getElementById("admin-support-tickets");if(!el)return;const rows=cache.qss_support_tickets||[];el.innerHTML=rows.length?rows.map(t=>'<article class="paper-order-admin"><b>'+esc(t.subject)+'</b><p>'+esc(t.message)+'</p><small>সদস্য কোড: '+esc(qssMemberCode(t.user_id))+' • '+new Date(t.created_at).toLocaleString("bn-BD")+'</small><div class="field"><label>অ্যাডমিনের উত্তর</label><textarea data-ticket-reply="'+t.ticket_id+'">'+esc(t.admin_reply||"")+'</textarea></div><div class="toolbar"><select data-ticket-status="'+t.ticket_id+'"><option value="open" '+(t.status==="open"?"selected":"")+'>খোলা</option><option value="in_progress" '+(t.status==="in_progress"?"selected":"")+'>কাজ চলছে</option><option value="waiting_member" '+(t.status==="waiting_member"?"selected":"")+'>সদস্যের উত্তরের অপেক্ষা</option><option value="resolved" '+(t.status==="resolved"?"selected":"")+'>সমাধান</option><option value="closed" '+(t.status==="closed"?"selected":"")+'>বন্ধ</option></select><button class="btn btn-primary btn-small" data-ticket-save="'+t.ticket_id+'">উত্তর ও অবস্থা সংরক্ষণ</button></div></article>').join(""):'<div class="empty">কোনো সহায়তা টিকিট নেই।</div>'};
-if(!window.__qssSupportAdminBound){window.__qssSupportAdminBound=true;document.addEventListener("click",async e=>{const ticket=e.target.closest("[data-ticket-save]");if(!ticket)return;try{const id=ticket.dataset.ticketSave,reply=document.querySelector('[data-ticket-reply="'+id+'"]').value,status=document.querySelector('[data-ticket-status="'+id+'"]').value;await api("qss_support_tickets","PATCH","ticket_id=eq."+id,{admin_reply:reply,status,updated_at:new Date().toISOString(),resolved_at:status==="resolved"?new Date().toISOString():null});await loadAdmin()}catch(err){alert("টিকিট আপডেট হয়নি: "+err.message)}});}
+<section class="panel admin-panel" id="manage-support">
+  <div class="panel-head">
+    <div><h2>🎧 সদস্য সহায়তা ও অভিযোগ</h2><p class="sub">সদস্যদের সহায়তা টিকিটের উত্তর ও অবস্থা পরিচালনা করুন।</p></div>
+  </div>
+  <div id="admin-support-tickets"></div>
+  <script>
+window.renderAdminSupport = function () {
+  const el = document.getElementById("admin-support-tickets");
+  if (!el) return;
+  const rows = cache.qss_support_tickets || [];
+  el.innerHTML = rows.length
+    ? rows.map(t =>
+        '<article class="paper-order-admin"><b>' + esc(t.subject) + '</b>' +
+        '<p>' + esc(t.message) + '</p>' +
+        '<small>সদস্য কোড: ' + esc(qssMemberCode(t.user_id)) +
+        ' • ' + new Date(t.created_at).toLocaleString("bn-BD") + '</small>' +
+        '<div class="field"><label>অ্যাডমিনের উত্তর</label>' +
+        '<textarea data-ticket-reply="' + t.ticket_id + '">' + esc(t.admin_reply || "") + '</textarea></div>' +
+        '<div class="toolbar"><select data-ticket-status="' + t.ticket_id + '">' +
+        '<option value="open" ' + (t.status === "open" ? "selected" : "") + '>খোলা</option>' +
+        '<option value="in_progress" ' + (t.status === "in_progress" ? "selected" : "") + '>কাজ চলছে</option>' +
+        '<option value="waiting_member" ' + (t.status === "waiting_member" ? "selected" : "") + '>সদস্যের উত্তরের অপেক্ষা</option>' +
+        '<option value="resolved" ' + (t.status === "resolved" ? "selected" : "") + '>সমাধান</option>' +
+        '<option value="closed" ' + (t.status === "closed" ? "selected" : "") + '>বন্ধ</option>' +
+        '</select><button class="btn btn-primary btn-small" data-ticket-save="' + t.ticket_id + '">উত্তর ও অবস্থা সংরক্ষণ</button></div></article>'
+      ).join("")
+    : '<div class="empty">কোনো সহায়তা টিকিট নেই।</div>';
+};
+
+if (!window.__qssSupportAdminBound) {
+  window.__qssSupportAdminBound = true;
+  document.addEventListener("click", async e => {
+    const ticket = e.target.closest("[data-ticket-save]");
+    if (!ticket) return;
+    ticket.disabled = true;
+    try {
+      const id = ticket.dataset.ticketSave;
+      const reply = document.querySelector('[data-ticket-reply="' + id + '"]').value;
+      const status = document.querySelector('[data-ticket-status="' + id + '"]').value;
+      const payload = {
+        admin_reply: reply, status,
+        updated_at: new Date().toISOString()
+      };
+      if (status === "resolved") payload.resolved_at = new Date().toISOString();
+      await api("qss_support_tickets", "PATCH", "ticket_id=eq." + id, payload);
+      await loadAdmin();
+    } catch (err) { alert("টিকিট আপডেট হয়নি: " + err.message); }
+    finally { ticket.disabled = false; }
+  });
+}
 window.renderAdminSupport();
-</script>
+  </script>
 </section>
