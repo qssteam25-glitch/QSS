@@ -1,4 +1,16 @@
-<section class="panel admin-panel" id="manage-invoices"><div class="panel-head"><div><h2>🧾 ইনভয়েস ব্যবস্থাপনা</h2><p class="sub">সব অর্ডারের ইনভয়েস তৈরি, বিস্তারিত যাচাই ও সদস্য ড্যাশবোর্ডে অনুমোদন করুন।</p></div><button type="button" class="btn btn-soft btn-small" id="invoice-refresh">↻ রিফ্রেশ</button></div><div class="toolbar"><span class="status" id="invoice-summary">অর্ডার ও ইনভয়েস লোড হচ্ছে...</span></div><div id="admin-invoice-list"></div><section class="paper-order-box" style="margin-top:22px"><h3>📦 অর্ডার ও ইনভয়েসের স্ট্যাটাস ইতিহাস</h3><p class="sub">সকল অর্ডারের পেমেন্ট, ডেলিভারি ও ইনভয়েস অনুমোদনের পরিবর্তন এখানে দেখা যাবে।</p><div id="admin-order-history-list"></div></section><style>
+<section class="panel admin-panel" id="manage-invoices">
+<div class="panel-head">
+  <div><h2>🧾 ইনভয়েস ব্যবস্থাপনা</h2><p class="sub">সব অর্ডারের ইনভয়েস তৈরি, বিস্তারিত যাচাই ও সদস্য ড্যাশবোর্ডে অনুমোদন করুন।</p></div>
+  <button type="button" class="btn btn-soft btn-small" id="invoice-refresh">↻ রিফ্রেশ</button>
+</div>
+<div class="toolbar"><span class="status" id="invoice-summary">অর্ডার ও ইনভয়েস লোড হচ্ছে...</span></div>
+<div id="admin-invoice-list"></div>
+<section class="paper-order-box" style="margin-top:22px">
+  <h3>📦 অর্ডার ও ইনভয়েসের স্ট্যাটাস ইতিহাস</h3>
+  <p class="sub">সকল অর্ডারের পেমেন্ট, ডেলিভারি ও ইনভয়েস অনুমোদনের পরিবর্তন এখানে দেখা যাবে।</p>
+  <div id="admin-order-history-list"></div>
+</section>
+<style>
 #manage-invoices .qss-invoice-wrap{width:100%;overflow-x:auto;border:1px solid var(--line,#dbe4e8);border-radius:12px;margin:12px 0 22px;-webkit-overflow-scrolling:touch}
 #manage-invoices .qss-invoice-table{width:100%;min-width:1200px;border-collapse:collapse;background:var(--card,#fff)}
 #manage-invoices .qss-invoice-table th,#manage-invoices .qss-invoice-table td{padding:11px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line,#e4eaee)}
@@ -9,80 +21,334 @@
 #manage-invoices .qss-invoice-detail{max-width:280px;white-space:normal;overflow-wrap:anywhere}
 #manage-invoices .qss-invoice-detail small{display:block;opacity:.75;margin-top:4px}
 #manage-invoices .qss-invoice-filter{max-width:340px}
-@media(max-width:760px){#manage-invoices .qss-invoice-table{min-width:1200px}}
-</style><script>
-var qssInvoiceCandidates=window.qssInvoiceCandidates||{};
-function qssInvoiceSnapshot(source,typeLabel,user,items,payment,date,status,extra={}){const total=items.reduce((n,i)=>n+Number(i.amount||0),0);return {source_type:source.type,source_id:String(source.id),user_id:source.user_id,snapshot:{member:{name:user?.name||"—",member_code:user?.member_code||user?.code||"—",mobile:user?.mobile||"—",email:user?.email||"—"},order:{type_label:typeLabel,source_id:String(source.id),display_no:source.display_no||"",date:date||new Date().toISOString(),source_status:status||"—"},items,payment:payment||{},extra},total_amount:total};}
-window.loadAdminInvoices=async function loadAdminInvoices(){
- const el=$("admin-invoice-list");if(!el)return;if(!hasAdminPermission("invoices")){el.innerHTML='<div class="empty">ইনভয়েস ব্যবস্থাপনার অনুমতি নেই।</div>';return;}
- el.innerHTML='<div class="empty">সব অর্ডার সংগ্রহ করা হচ্ছে...</div>';
- const safe=(...args)=>api(...args).catch(e=>{console.warn("Invoice source unavailable",args[0],e);return [];});
- const [invoices,legacy,qpo,answerReq,pastPurchases,volumePurchases,history]=await Promise.all([
-  safe("qss_invoices","GET","select=*&order=created_at.desc"),
-  safe("orders","GET","select=*&order=order_date.desc"),
-  safe("question_paper_orders","GET","select=*&order=created_at.desc"),
-  safe("answer_purchase_requests","GET","select=*&order=created_at.desc"),
-  safe("qss_paper_purchases","GET","select=*&order=created_at.desc"),
-  safe("qss_volume_purchases","GET","select=*&order=created_at.desc"),
-  safe("qss_order_status_history","GET","select=*&order=created_at.desc&limit=500")
- ]);
- const owners=await safe("users","GET","select=user_id,name,member_code,code,mobile,email");cache.qss_invoice_profiles=owners||[];cache.qss_invoices=invoices||[];cache.qss_order_status_history=history||[];qssInvoiceCandidates={};
- const candidates=[];
- const add=(record)=>{if(!record||!record.user_id)return;const key=record.source_type+"::"+record.source_id;qssInvoiceCandidates[key]=record;candidates.push(record);};
- for(const o of legacy||[]){const owner=(owners||[]).find(x=>x.user_id===o.user_id)||{};add(qssInvoiceSnapshot({type:"orders",id:o.order_id,display_no:o.display_order_no,user_id:o.user_id},"সাধারণ বই/পণ্য অর্ডার",owner,[{description:"বই/পণ্য: "+(o.book_id||"—"),quantity:1,unit_price:Number(o.final_amount??o.amount??0),amount:Number(o.final_amount??o.amount??0)}],{method:o.payment_method,transaction_id:o.transaction_id,status:o.payment_status},o.order_date,o.payment_status,{discount:Number(o.discount_amount||0),delivery_status:o.delivery_status}));}
- for(const o of qpo||[]){const owner=(owners||[]).find(x=>x.user_id===o.user_id)||{};add(qssInvoiceSnapshot({type:"question_paper_orders",id:o.order_id,display_no:o.display_order_no,user_id:o.user_id},"প্রশ্নপত্র অর্ডার",owner,[{description:o.subject_name,quantity:1,unit_price:Number(o.amount||0),amount:Number(o.amount||0)}],{method:o.payment_method,transaction_id:o.transaction_id,status:o.status},o.created_at,o.status,{order_code:o.order_code,board:o.board,class_name:o.class_name,madrasa_gender:o.madrasa_gender,applicant_type:o.applicant_type,member_code:o.member_code}));}
- for(const o of answerReq||[]){const owner=(owners||[]).find(x=>x.user_id===o.buyer_id)||{};add(qssInvoiceSnapshot({type:"answer_purchase_requests",id:o.request_id,display_no:o.display_order_no,user_id:o.buyer_id},"তৈরি উত্তরপত্র ক্রয়",owner,[{description:"মার্কেটপ্লেস উত্তরপত্র • তালিকা: "+(o.listing_id||"—"),quantity:1,unit_price:Number(o.amount||0),amount:Number(o.amount||0)}],{method:o.payment_method,transaction_id:o.transaction_id,sender_mobile:o.sender_mobile,status:o.status},o.created_at,o.status,{listing_id:o.listing_id}));}
- for(const o of pastPurchases||[]){const owner=(owners||[]).find(x=>x.user_id===o.user_id)||{};add(qssInvoiceSnapshot({type:"qss_paper_purchases",id:o.purchase_id,display_no:o.display_order_no,user_id:o.user_id},"বিগত বছরের প্রশ্নপত্র",owner,[{description:"প্রশ্নপত্র আইডি: "+(o.paper_id||"—"),quantity:1,unit_price:Number(o.amount||0),amount:Number(o.amount||0)}],{method:o.payment_method,transaction_id:o.transaction_id,status:o.status},o.created_at,o.status,{paper_id:o.paper_id}));}
- for(const o of volumePurchases||[]){const owner=(owners||[]).find(x=>x.user_id===o.user_id)||{};add(qssInvoiceSnapshot({type:"qss_volume_purchases",id:o.purchase_id,display_no:o.display_order_no,user_id:o.user_id},"ভলিউম ক্রয়",owner,[{description:"ভলিউম আইডি: "+(o.volume_id||"—"),quantity:1,unit_price:Number(o.amount||0),amount:Number(o.amount||0)}],{method:o.payment_method,transaction_id:o.transaction_id,status:o.status},o.created_at,o.status,{volume_id:o.volume_id}));}
- const existing=new Map((invoices||[]).map(x=>[x.source_type+"::"+x.source_id,x]));
- candidates.sort((a,b)=>new Date(b.snapshot.order.date)-new Date(a.snapshot.order.date));
- const rows=candidates.map(c=>{const key=c.source_type+"::"+c.source_id,inv=existing.get(key),member=c.snapshot.member,items=c.snapshot.items||[],payment=c.snapshot.payment||{},meta=c.snapshot.extra||{};const status=inv?.status||"ইনভয়েস তৈরি হয়নি";const approver=inv?.invoice_snapshot?.approval?.approver_name||(owners||[]).find(x=>x.user_id===inv?.approved_by)?.name||"—";const approvedAt=inv?.approved_at?new Date(inv.approved_at).toLocaleString("bn-BD"):"—";const action=inv?(inv.status==="pending"?'<button class="btn btn-primary btn-small" data-invoice-approve="'+esc(inv.invoice_id)+'">অনুমোদন</button><button class="btn btn-danger btn-small" data-invoice-reject="'+esc(inv.invoice_id)+'">বাতিল</button>':inv.status==="approved"?'<button class="btn btn-soft btn-small" data-invoice-admin-print="'+esc(inv.invoice_id)+'">ইনভয়েস দেখুন</button>':'<span class="status">বাতিল</span>'):'<button class="btn btn-soft btn-small" data-invoice-create="'+esc(key)+'">ইনভয়েস তৈরি</button>';return '<tr><td>'+esc(c.snapshot.order.display_no||c.source_id)+'</td><td>'+esc(member.name)+'<small>'+esc(member.mobile)+' • '+esc(member.member_code)+'</small></td><td>'+esc(c.snapshot.order.type_label)+'</td><td class="qss-invoice-detail">'+items.map(i=>esc(i.description)).join(", ")+'<small>'+esc(meta.board||"")+' '+esc(meta.class_name||"")+' '+esc(meta.exam_year||"")+'</small></td><td>৳'+Number(c.total_amount||0).toLocaleString("bn-BD")+'</td><td>'+esc(payment.method||"—")+'<small>Trx: '+esc(payment.transaction_id||"—")+'</small></td><td>'+new Date(c.snapshot.order.date).toLocaleString("bn-BD")+'</td><td>'+esc(approver)+'<small>'+esc(approvedAt)+'</small></td><td><span class="badge '+(inv?.status==="approved"?"ok":inv?.status==="rejected"?"off":"wait")+'">'+esc(status==="pending"?"অপেক্ষমাণ":status==="approved"?"অনুমোদিত":status==="rejected"?"বাতিল":status)+'</span>'+(inv?'<small>'+esc(inv.invoice_no)+'</small>':'')+'</td><td><div class="qss-invoice-actions">'+action+'</div></td></tr>';}).join("");
- el.innerHTML='<div class="toolbar"><input class="qss-invoice-filter" id="invoice-search" placeholder="অর্ডার, সদস্য বা বিষয় দিয়ে খুঁজুন"><span class="status">মোট অর্ডার: '+candidates.length+' • ইনভয়েস: '+(invoices||[]).length+'</span></div>'+(rows?'<div class="qss-invoice-wrap"><table class="qss-invoice-table"><thead><tr><th>অর্ডার আইডি</th><th>সদস্য</th><th>অর্ডারের ধরন</th><th>বিস্তারিত বিবরণ</th><th>মোট মূল্য</th><th>পেমেন্ট তথ্য</th><th>অর্ডারের তারিখ</th><th>অনুমোদনকারী ও সময়</th><th>ইনভয়েস অবস্থা</th><th>কার্যক্রম</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<div class="empty">এখনো কোনো অর্ডার পাওয়া যায়নি।</div>');
- $("invoice-summary").textContent="সকল উৎসের অর্ডার একত্রে দেখানো হচ্ছে। অনুমোদিত ইনভয়েস সদস্য ড্যাশবোর্ডে দেখা যাবে।";
- renderAdminOrderHistory();
-}
-function renderAdminOrderHistory(){
- const el=$("admin-order-history-list");if(!el)return;
- const rows=cache.qss_order_status_history||[],profiles=cache.qss_invoice_profiles||[];
- const stageLabel={payment_status:"পেমেন্ট",delivery_status:"ডেলিভারি",order_status:"অর্ডার",invoice_status:"ইনভয়েস"};
- const sourceLabel={orders:"সাধারণ অর্ডার",question_paper_orders:"প্রশ্নপত্র অর্ডার",answer_purchase_requests:"উত্তরপত্র ক্রয়",qss_paper_purchases:"বিগত বছরের প্রশ্ন",qss_volume_purchases:"ভলিউম ক্রয়"};
- el.innerHTML=rows.length?'<div class="qss-invoice-wrap"><table class="qss-invoice-table"><thead><tr><th>অর্ডার নম্বর</th><th>সদস্য</th><th>ধরন</th><th>ধাপ</th><th>অবস্থা</th><th>নোট</th><th>সময়</th></tr></thead><tbody>'+rows.map(x=>{const u=profiles.find(p=>p.user_id===x.user_id)||{};return '<tr><td>'+esc(x.display_order_no||x.source_id)+'</td><td>'+esc(u.name||u.email||"সদস্য")+'<small>'+esc(u.member_code||u.code||"")+'</small></td><td>'+esc(sourceLabel[x.source_type]||x.source_type)+'</td><td>'+esc(stageLabel[x.stage]||x.stage)+'</td><td>'+esc(x.status)+'</td><td>'+esc(x.note||"—")+'</td><td>'+new Date(x.created_at).toLocaleString("bn-BD")+'</td></tr>'}).join("")+'</tbody></table></div>':'<div class="empty">এখনো কোনো অর্ডার স্ট্যাটাস ইতিহাস নেই।</div>';
-}
-function qssBanglaNumberWords(value){
- const n=Math.floor(Math.abs(Number(value)||0));
- const words=["শূন্য","এক","দুই","তিন","চার","পাঁচ","ছয়","সাত","আট","নয়","দশ","এগারো","বারো","তেরো","চৌদ্দ","পনেরো","ষোলো","সতেরো","আঠারো","উনিশ","বিশ","একুশ","বাইশ","তেইশ","চব্বিশ","পঁচিশ","ছাব্বিশ","সাতাশ","আটাশ","ঊনত্রিশ","ত্রিশ","একত্রিশ","বত্রিশ","তেত্রিশ","চৌত্রিশ","পঁয়ত্রিশ","ছত্রিশ","সাঁইত্রিশ","আটত্রিশ","ঊনচল্লিশ","চল্লিশ","একচল্লিশ","বিয়াল্লিশ","তেতাল্লিশ","চুয়াল্লিশ","পঁয়তাল্লিশ","ছেচল্লিশ","সাতচল্লিশ","আটচল্লিশ","ঊনপঞ্চাশ","পঞ্চাশ","একান্ন","বাহান্ন","তিপ্পান্ন","চুয়ান্ন","পঞ্চান্ন","ছাপ্পান্ন","সাতান্ন","আটান্ন","ঊনষাট","ষাট","একষট্টি","বাষট্টি","তেষট্টি","চৌষট্টি","পঁয়ষট্টি","ছেষট্টি","সাতষট্টি","আটষট্টি","ঊনসত্তর","সত্তর","একাত্তর","বাহাত্তর","তিয়াত্তর","চুয়াত্তর","পঁচাত্তর","ছিয়াত্তর","সাতাত্তর","আটাত্তর","ঊনআশি","আশি","একাশি","বিরাশি","তিরাশি","চুরাশি","পঁচাশি","ছিয়াশি","সাতাশি","আটাশি","ঊননব্বই","নব্বই","একানব্বই","বিরানব্বই","তিরানব্বই","চুরানব্বই","পঁচানব্বই","ছিয়ানব্বই","সাতানব্বই","আটানব্বই","নিরানব্বই"];
- const under100=x=>words[x]||"";
- const under1000=x=>x<100?under100(x):under100(Math.floor(x/100))+"শ"+(x%100?" "+under100(x%100):"");
- if(!n)return words[0];
- let rest=n,out=[];
- const units=[[10000000,"কোটি"],[100000,"লক্ষ"],[1000,"হাজার"],[100,""]];
- for(const [size,label] of units){if(rest>=size){const count=Math.floor(rest/size);out.push(size===100?under100(count)+"শ":(count>=100?under1000(count):under100(count))+(label?" "+label:""));rest%=size;}}
- if(rest)out.push(under100(rest));
- return out.join(" ").replace(/\\s+/g," ").trim();
-}
-function qssMoneyInWords(amount){
- const value=Math.max(0,Number(amount)||0),taka=Math.floor(value+0.000001),poisha=Math.round((value-taka)*100);
- return qssBanglaNumberWords(taka)+" টাকা"+(poisha?" "+qssBanglaNumberWords(poisha)+" পয়সা":" মাত্র");
-}
-function qssInvoicePrint(inv,autoPrint=true){
- const snap=inv.invoice_snapshot||{},member=snap.member||{},order=snap.order||{},payment=snap.payment||{},items=snap.items||[],extra=snap.extra||{},approval=snap.approval||{};
- const en=v=>String(v??"").replace(/[০-৯]/g,d=>"০১২৩৪৫৬৭৮৯".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
- const num=v=>Number(v||0).toLocaleString("en-US");
- const date=v=>v?new Date(v).toLocaleString("en-GB",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:true}):"—";
- const approvedAt=date(inv.approved_at);
- const w=window.open("","_blank");if(!w){alert("পপ-আপ অনুমতি দিন।");return;}
- const bnGender=v=>({"female":"ছাত্রী মাদ্রাসা","male":"ছাত্র মাদ্রাসা","both":"উভয়"}[String(v??"").trim().toLowerCase()]||v);const bnApplicant=v=>({"mumtahin":"মুমতাহিন","student":"শিক্ষার্থী","guardian":"অভিভাবক","teacher":"শিক্ষক","other":"অন্যান্য"}[String(v??"").trim().toLowerCase()]||v);const info=[["নাম",member.name],["সদস্য কোড",member.member_code],["আবেদনকারীর ধরন",bnApplicant(extra.applicant_type)],["বোর্ড",extra.board],["মাদরাসার ধরন",bnGender(extra.madrasa_gender)],["শ্রেণি/জামাত",extra.class_name],["বিষয়/কিতাব",extra.subject_name],["মোবাইল",member.mobile],["ইমেইল",member.email],["শিক্ষাবর্ষ",extra.exam_year]].filter(x=>x[1]&&x[1]!=="—");
- const boardInfo=info.find(x=>x[0]==="বোর্ড");
- const pairedInfo=info.filter(x=>x[0]!=="বোর্ড");
- const infoRows=[];for(let i=0;i<pairedInfo.length;i+=2){const a=pairedInfo[i],b=pairedInfo[i+1];infoRows.push('<tr><th>'+esc(a[0])+'</th><td>'+esc(en(a[1]))+'</td>'+(b?'<th>'+esc(b[0])+'</th><td>'+esc(en(b[1]))+'</td>':'<th></th><td></td>')+'</tr>')}
- const details=info.length?'<table class="invoice-info-table"><tbody>'+(boardInfo?'<tr><th>বোর্ড</th><td colspan="3">'+esc(en(boardInfo[1]))+'</td></tr>':'')+infoRows.join("")+'</tbody></table>':'<div class="empty">সদস্যের তথ্য পাওয়া যায়নি।</div>';
- const discount=Number(extra.discount||0);
- w.document.write('<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(en(inv.invoice_no))+'</title><style>*{box-sizing:border-box}html,body{font-family:Arial,"Noto Sans Bengali",sans-serif;color:#172b25;line-height:1.2!important}body{position:relative;margin:28px auto;padding:0 24px;max-width:900px;font-size:14px}body:before{content:"";position:fixed;inset:0;background-image:url("https://qss-inky.vercel.app/favicon.svg");background-repeat:no-repeat;background-position:center center;background-size:330px 330px;opacity:.075;pointer-events:none;z-index:-1}header{display:flex;align-items:center;gap:16px;border-bottom:2px solid #17664e;padding-bottom:16px}header img{width:68px;height:68px}h1{font-size:25px;margin:0 0 7px;color:#17664e}header p{margin:0;color:#52665d}.topline{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;margin:18px 0}.meta-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:12px;background:#f5f8f6;border:1px solid #dce7e0;border-radius:8px;margin:12px 0}.section{margin:18px 0}.section h3{font-size:15px;color:#17664e;margin:0 0 10px}.meta{line-height:1.2!important;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0}.meta div{padding:1px 4px;border-bottom:1px solid #e0e8e3;line-height:1.2!important}.invoice-info-table{width:100%;border-collapse:collapse;margin:0 0 12px;table-layout:fixed;line-height:1!important}.invoice-info-table th,.invoice-info-table td{border:1px solid #d8e2dc;padding:5px 7px;line-height:1!important;text-align:left!important;vertical-align:top;overflow-wrap:anywhere}.invoice-info-table th{width:13%;background:#f3f7f4;font-weight:700}.invoice-info-table td{width:37%;}table{width:100%;border-collapse:collapse;margin:16px 0;line-height:1.2!important}th,td{border:1px solid #ccd8d2;padding:10px;text-align:left;line-height:1.2!important}th{background:#eef5f1}table th:nth-child(3),table td:nth-child(3),table th:nth-child(4),table td:nth-child(4){text-align:center!important}table th:nth-child(5),table td:nth-child(5){text-align:right!important}.totals{margin-left:auto;width:min(100%,390px)}.totals div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #dbe5df}.total{font-size:19px;font-weight:bold;color:#155b43}.words{padding:12px;background:#f3f8f4;border-left:4px solid #18835d;margin:12px 0;line-height:1.2!important;text-align:right!important}.approval{margin-top:28px;padding:14px;border:1px dashed #94aa9d;border-radius:8px;line-height:1.2!important}.approval strong{color:#17664e}.foot{margin-top:28px;text-align:center;color:#64756c;font-size:12px;border-top:1px solid #dbe5df;padding-top:12px}@media(max-width:600px){body{padding:0 12px;margin:14px auto}.meta,.meta-grid{grid-template-columns:1fr}.invoice-info-table th{width:18%}.invoice-info-table td{width:32%}header img{width:54px;height:54px}}@media print{body{margin:0 auto;padding:0 12mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}body:before{position:fixed;opacity:.075}button{display:none}}</style></head><body><header><img src="https://qss-inky.vercel.app/favicon.svg" alt="QSS"><div><h1>QSS — অফিসিয়াল ইনভয়েস</h1><p>অর্ডার ও পেমেন্টের অনুমোদিত রসিদ</p></div></header><div class="topline"><div><strong>ইনভয়েস নম্বর: '+esc(en(inv.invoice_no))+'</strong><br><strong>ইস্যুর তারিখ: '+date(inv.created_at)+'</strong></div><div><strong>অর্ডার নম্বর: '+esc(en(extra.order_code||order.display_no||order.source_id||inv.source_id))+'</strong><br><strong>অর্ডারের ধরন: '+esc(order.type_label||inv.source_type)+'</strong></div></div><div class="section"><h3>সদস্যের তথ্য</h3>'+details+'</div><div class="section"><h3>অর্ডারের বিবরণ</h3><table><thead><tr><th>ক্রম</th><th>বিবরণ</th><th>পরিমাণ</th><th>একক মূল্য</th><th>মোট</th></tr></thead><tbody>'+items.map((it,n)=>'<tr><td>'+num(n+1)+'</td><td>'+esc(it.description)+'</td><td>'+num(it.quantity||1)+'</td><td>৳'+num(it.unit_price||0)+'</td><td>৳'+num(it.amount||0)+'</td></tr>').join("")+'</tbody></table></div><div class="totals">'+(discount?'<div><span>ছাড়</span><b>− ৳'+num(discount)+'</b></div>':'')+'<div class="total"><span>সর্বমোট</span><span>৳'+num(inv.total_amount||0)+'</span></div></div><div class="words"><b>কথায়:</b> '+qssMoneyInWords(inv.total_amount)+'</div><div class="section"><h3>পেমেন্টের তথ্য</h3><div class="meta payment-meta"><div><b>মাধ্যম:</b> '+esc(en(payment.method||"—"))+'</div><div><b>ট্রানজ্যাকশন আইডি:</b> '+esc(en(payment.transaction_id||"—"))+'</div><div><b>পেমেন্ট অবস্থা:</b> '+esc(en(payment.status||"—"))+'</div><div><b>প্রেরকের মোবাইল:</b> '+esc(en(payment.sender_mobile||"—"))+'</div></div></div><div class="approval"><strong>অনুমোদন ও যাচাই</strong><br>অনুমোদনকারী: '+esc(en(approval.approver_name||approval.approver_email||inv.approved_by_name||"প্রশাসনিক কর্তৃপক্ষ"))+'<br>অ্যাডমিন আইডি: '+esc(en(inv.approved_by||"—"))+'<br>অনুমোদনের সময়: '+approvedAt+'<br><span>এই ইনভয়েসটি QSS কর্তৃপক্ষ কর্তৃক যাচাইকৃত ও অনুমোদিত।</span></div><div class="foot">QSS • Questions Solve Site<br>এটি একটি কম্পিউটার-জেনারেটেড ইনভয়েস; স্বাক্ষরের প্রয়োজন নেই।</div></body></html>');
- w.document.close();w.focus();setTimeout(()=>w.print(),350);
-}
-if(!window.__qssInvoiceBound){window.__qssInvoiceBound=true;document.addEventListener("click",async e=>{const refresh=e.target.closest("#invoice-refresh");if(refresh){await loadAdminInvoices();return;}const create=e.target.closest("[data-invoice-create]");if(create){const rec=qssInvoiceCandidates[create.dataset.invoiceCreate];if(!rec){alert("অর্ডারের তথ্য পাওয়া যায়নি। রিফ্রেশ করুন।");return;}create.disabled=true;try{await api("qss_invoices","POST","", {source_type:rec.source_type,source_id:rec.source_id,user_id:rec.user_id,invoice_snapshot:rec.snapshot,total_amount:rec.total_amount,status:"pending"});await loadAdminInvoices();}catch(err){alert("ইনভয়েস তৈরি হয়নি: "+err.message);create.disabled=false;}return;}const approve=e.target.closest("[data-invoice-approve]");if(approve){approve.disabled=true;try{const current=(cache.qss_invoices||[]).find(x=>x.invoice_id===approve.dataset.invoiceApprove);const profile=(cache.qss_invoice_profiles||[]).find(x=>x.user_id===adminSession.user.id)||{};const authMeta=adminSession.user.user_metadata||{};const approverName=profile.name||authMeta.full_name||authMeta.name||adminSession.user.email||"প্রশাসনিক কর্তৃপক্ষ";const approvedAt=new Date().toISOString();const snapshot={...(current?.invoice_snapshot||{}),approval:{approver_name:approverName,approver_email:adminSession.user.email||"",approver_member_code:profile.member_code||profile.code||"",approved_at:approvedAt}};await api("qss_invoices","PATCH","invoice_id=eq."+encodeURIComponent(approve.dataset.invoiceApprove),{status:"approved",approved_at:approvedAt,approved_by:adminSession.user.id,invoice_snapshot:snapshot});await loadAdminInvoices();alert("ইনভয়েস অনুমোদিত হয়েছে এবং সদস্য ড্যাশবোর্ডে কপি যুক্ত হয়েছে।");}catch(err){alert("অনুমোদন হয়নি: "+err.message);approve.disabled=false;}return;}const reject=e.target.closest("[data-invoice-reject]");if(reject){try{await api("qss_invoices","PATCH","invoice_id=eq."+encodeURIComponent(reject.dataset.invoiceReject),{status:"rejected"});await loadAdminInvoices();}catch(err){alert(err.message);}return;}const preview=e.target.closest("[data-invoice-preview]");if(preview){const inv=(cache.qss_invoices||[]).find(x=>x.invoice_id===preview.dataset.invoicePreview);if(inv)qssInvoicePrint(inv,false);return;}const print=e.target.closest("[data-invoice-print],[data-invoice-admin-print]");if(print){const id=print.dataset.invoicePrint||print.dataset.invoiceAdminPrint;const inv=(cache.qss_invoices||[]).find(x=>x.invoice_id===id);if(inv)qssInvoicePrint(inv,true);return;}});
-document.addEventListener("input",e=>{if(e.target.id==="invoice-search"){const q=qssNormalizeSearch(e.target.value);document.querySelectorAll("#admin-invoice-list tbody tr").forEach(row=>row.hidden=!qssNormalizeSearch(row.textContent).includes(q));}});
+</style>
+<script>
+window.qssInvoiceCandidates = window.qssInvoiceCandidates || {};
+var qssInvoiceCandidates = window.qssInvoiceCandidates;
+
+function qssInvoiceSnapshot(source, typeLabel, user, items, payment, date, status, extra = {}) {
+  const total = items.reduce((n, i) => n + Number(i.amount || 0), 0);
+  return {
+    source_type: source.type,
+    source_id: String(source.id),
+    user_id: source.user_id,
+    snapshot: {
+      member: {
+        name: user?.name || "—",
+        member_code: user?.member_code || user?.code || "—",
+        mobile: user?.mobile || "—",
+        email: user?.email || "—"
+      },
+      order: {
+        type_label: typeLabel,
+        source_id: String(source.id),
+        display_no: source.display_no || "",
+        date: date || new Date().toISOString(),
+        source_status: status || "—"
+      },
+      items,
+      payment: payment || {},
+      extra
+    },
+    total_amount: total
+  };
 }
 
+window.loadAdminInvoices = async function () {
+  const el = $("admin-invoice-list");
+  if (!el) return;
+  if (typeof hasAdminPermission === "function" && !hasAdminPermission("invoices")) {
+    el.innerHTML = '<div class="empty">ইনভয়েস ব্যবস্থাপনার অনুমতি নেই।</div>';
+    return;
+  }
+  el.innerHTML = '<div class="empty">সব অর্ডার সংগ্রহ করা হচ্ছে...</div>';
+  const safe = (...args) => api(...args).catch(e => { console.warn("Invoice source unavailable", args[0], e); return []; });
+  const [invoices, legacy, qpo, answerReq, pastPurchases, volumePurchases, history, owners] = await Promise.all([
+    safe("qss_invoices", "GET", "select=*&order=created_at.desc"),
+    safe("orders", "GET", "select=*&order=order_date.desc"),
+    safe("question_paper_orders", "GET", "select=*&order=created_at.desc"),
+    safe("answer_purchase_requests", "GET", "select=*&order=created_at.desc"),
+    safe("qss_paper_purchases", "GET", "select=*&order=created_at.desc"),
+    safe("qss_volume_purchases", "GET", "select=*&order=created_at.desc"),
+    safe("qss_order_status_history", "GET", "select=*&order=created_at.desc&limit=500"),
+    safe("users", "GET", "select=user_id,name,member_code,code,mobile,email")
+  ]);
+  cache.qss_invoice_profiles = owners || [];
+  cache.qss_invoices = invoices || [];
+  cache.qss_order_status_history = history || [];
+  window.qssInvoiceCandidates = {};
+  qssInvoiceCandidates = window.qssInvoiceCandidates;
+  const candidates = [];
+  const add = (record) => {
+    if (!record || !record.user_id) return;
+    const key = record.source_type + "::" + record.source_id;
+    window.qssInvoiceCandidates[key] = record;
+    candidates.push(record);
+  };
+  for (const o of legacy || []) {
+    const owner = (owners || []).find(x => x.user_id === o.user_id) || {};
+    add(qssInvoiceSnapshot(
+      { type: "orders", id: o.order_id, display_no: o.display_order_no, user_id: o.user_id },
+      "সাধারণ বই/পণ্য অর্ডার", owner,
+      [{ description: "বই/পণ্য: " + (o.book_id || "—"), quantity: 1, unit_price: Number(o.final_amount ?? o.amount ?? 0), amount: Number(o.final_amount ?? o.amount ?? 0) }],
+      { method: o.payment_method, transaction_id: o.transaction_id, status: o.payment_status },
+      o.order_date, o.payment_status,
+      { discount: Number(o.discount_amount || 0), delivery_status: o.delivery_status }
+    ));
+  }
+  for (const o of qpo || []) {
+    const owner = (owners || []).find(x => x.user_id === o.user_id) || {};
+    add(qssInvoiceSnapshot(
+      { type: "question_paper_orders", id: o.order_id, display_no: o.display_order_no, user_id: o.user_id },
+      "প্রশ্নপত্র অর্ডার", owner,
+      [{ description: o.subject_name, quantity: 1, unit_price: Number(o.amount || 0), amount: Number(o.amount || 0) }],
+      { method: o.payment_method, transaction_id: o.transaction_id, status: o.status },
+      o.created_at, o.status,
+      { order_code: o.order_code, board: o.board, class_name: o.class_name, madrasa_gender: o.madrasa_gender, applicant_type: o.applicant_type, member_code: o.member_code }
+    ));
+  }
+  for (const o of answerReq || []) {
+    const owner = (owners || []).find(x => x.user_id === o.buyer_id) || {};
+    add(qssInvoiceSnapshot(
+      { type: "answer_purchase_requests", id: o.request_id, display_no: o.display_order_no, user_id: o.buyer_id },
+      "তৈরি উত্তরপত্র ক্রয়", owner,
+      [{ description: "মার্কেটপ্লেস উত্তরপত্র • তালিকা: " + (o.listing_id || "—"), quantity: 1, unit_price: Number(o.amount || 0), amount: Number(o.amount || 0) }],
+      { method: o.payment_method, transaction_id: o.transaction_id, sender_mobile: o.sender_mobile, status: o.status },
+      o.created_at, o.status,
+      { listing_id: o.listing_id }
+    ));
+  }
+  for (const o of pastPurchases || []) {
+    const owner = (owners || []).find(x => x.user_id === o.user_id) || {};
+    add(qssInvoiceSnapshot(
+      { type: "qss_paper_purchases", id: o.purchase_id, display_no: o.display_order_no, user_id: o.user_id },
+      "বিগত বছরের প্রশ্নপত্র", owner,
+      [{ description: "প্রশ্নপত্র আইডি: " + (o.paper_id || "—"), quantity: 1, unit_price: Number(o.amount || 0), amount: Number(o.amount || 0) }],
+      { method: o.payment_method, transaction_id: o.transaction_id, status: o.status },
+      o.created_at, o.status,
+      { paper_id: o.paper_id }
+    ));
+  }
+  for (const o of volumePurchases || []) {
+    const owner = (owners || []).find(x => x.user_id === o.user_id) || {};
+    add(qssInvoiceSnapshot(
+      { type: "qss_volume_purchases", id: o.purchase_id, display_no: o.display_order_no, user_id: o.user_id },
+      "ভলিউম ক্রয়", owner,
+      [{ description: "ভলিউম আইডি: " + (o.volume_id || "—"), quantity: 1, unit_price: Number(o.amount || 0), amount: Number(o.amount || 0) }],
+      { method: o.payment_method, transaction_id: o.transaction_id, status: o.status },
+      o.created_at, o.status,
+      { volume_id: o.volume_id }
+    ));
+  }
+  const existing = new Map((invoices || []).map(x => [x.source_type + "::" + x.source_id, x]));
+  candidates.sort((a, b) => new Date(b.snapshot.order.date) - new Date(a.snapshot.order.date));
+  const rows = candidates.map(c => {
+    const key = c.source_type + "::" + c.source_id;
+    const inv = existing.get(key);
+    const member = c.snapshot.member;
+    const items = c.snapshot.items || [];
+    const payment = c.snapshot.payment || {};
+    const meta = c.snapshot.extra || {};
+    const status = inv?.status || "ইনভয়েস তৈরি হয়নি";
+    const approver = inv?.invoice_snapshot?.approval?.approver_name ||
+      (owners || []).find(x => x.user_id === inv?.approved_by)?.name || "—";
+    const approvedAt = inv?.approved_at ? new Date(inv.approved_at).toLocaleString("bn-BD") : "—";
+    const action = inv
+      ? (inv.status === "pending"
+          ? '<button class="btn btn-primary btn-small" data-invoice-approve="' + esc(inv.invoice_id) + '">অনুমোদন</button>' +
+            '<button class="btn btn-danger btn-small" data-invoice-reject="' + esc(inv.invoice_id) + '">বাতিল</button>'
+          : inv.status === "approved"
+            ? '<button class="btn btn-soft btn-small" data-invoice-admin-print="' + esc(inv.invoice_id) + '">ইনভয়েস দেখুন</button>'
+            : '<span class="status">বাতিল</span>')
+      : '<button class="btn btn-soft btn-small" data-invoice-create="' + esc(key) + '">ইনভয়েস তৈরি</button>';
+    return '<tr>' +
+      '<td>' + esc(c.snapshot.order.display_no || c.source_id) + '</td>' +
+      '<td>' + esc(member.name) + '<small>' + esc(member.mobile) + ' • ' + esc(member.member_code) + '</small></td>' +
+      '<td>' + esc(c.snapshot.order.type_label) + '</td>' +
+      '<td class="qss-invoice-detail">' + items.map(i => esc(i.description)).join(", ") +
+        '<small>' + esc(meta.board || "") + ' ' + esc(meta.class_name || "") + ' ' + esc(meta.exam_year || "") + '</small></td>' +
+      '<td>৳' + Number(c.total_amount || 0).toLocaleString("bn-BD") + '</td>' +
+      '<td>' + esc(payment.method || "—") + '<small>Trx: ' + esc(payment.transaction_id || "—") + '</small></td>' +
+      '<td>' + new Date(c.snapshot.order.date).toLocaleString("bn-BD") + '</td>' +
+      '<td>' + esc(approver) + '<small>' + esc(approvedAt) + '</small></td>' +
+      '<td><span class="badge ' + (inv?.status === "approved" ? "ok" : inv?.status === "rejected" ? "off" : "wait") + '">' +
+        esc(status === "pending" ? "অপেক্ষমাণ" : status === "approved" ? "অনুমোদিত" : status === "rejected" ? "বাতিল" : status) +
+        '</span>' + (inv ? '<small>' + esc(inv.invoice_no || "") + '</small>' : '') + '</td>' +
+      '<td><div class="qss-invoice-actions">' + action + '</div></td>' +
+      '</tr>';
+  }).join("");
+  el.innerHTML = '<div class="toolbar">' +
+    '<input class="qss-invoice-filter" id="invoice-search" placeholder="অর্ডার, সদস্য বা বিষয় দিয়ে খুঁজুন">' +
+    '<span class="status">মোট অর্ডার: ' + candidates.length + ' • ইনভয়েস: ' + (invoices || []).length + '</span>' +
+    '</div>' +
+    (rows
+      ? '<div class="qss-invoice-wrap"><table class="qss-invoice-table"><thead><tr>' +
+        '<th>অর্ডার আইডি</th><th>সদস্য</th><th>অর্ডারের ধরন</th><th>বিস্তারিত বিবরণ</th><th>মোট মূল্য</th>' +
+        '<th>পেমেন্ট তথ্য</th><th>অর্ডারের তারিখ</th><th>অনুমোদনকারী ও সময়</th><th>ইনভয়েস অবস্থা</th><th>কার্যক্রম</th>' +
+        '</tr></thead><tbody>' + rows + '</tbody></table></div>'
+      : '<div class="empty">এখনো কোনো অর্ডার পাওয়া যায়নি।</div>');
+  const sm = $("invoice-summary");
+  if (sm) sm.textContent = "সকল উৎসের অর্ডার একত্রে দেখানো হচ্ছে। অনুমোদিত ইনভয়েস সদস্য ড্যাশবোর্ডে দেখা যাবে।";
+  renderAdminOrderHistory();
+};
+
+function renderAdminOrderHistory() {
+  const el = $("admin-order-history-list");
+  if (!el) return;
+  const rows = cache.qss_order_status_history || [];
+  const profiles = cache.qss_invoice_profiles || [];
+  const stageLabel = { payment_status: "পেমেন্ট", delivery_status: "ডেলিভারি", order_status: "অর্ডার", invoice_status: "ইনভয়েস" };
+  const sourceLabel = { orders: "সাধারণ অর্ডার", question_paper_orders: "প্রশ্নপত্র অর্ডার", answer_purchase_requests: "উত্তরপত্র ক্রয়", qss_paper_purchases: "বিগত বছরের প্রশ্ন", qss_volume_purchases: "ভলিউম ক্রয়" };
+  el.innerHTML = rows.length
+    ? '<div class="qss-invoice-wrap"><table class="qss-invoice-table"><thead><tr>' +
+      '<th>অর্ডার নম্বর</th><th>সদস্য</th><th>ধরন</th><th>ধাপ</th><th>অবস্থা</th><th>নোট</th><th>সময়</th>' +
+      '</tr></thead><tbody>' +
+      rows.map(x => {
+        const u = profiles.find(p => p.user_id === x.user_id) || {};
+        return '<tr><td>' + esc(x.display_order_no || x.source_id) + '</td>' +
+          '<td>' + esc(u.name || u.email || "সদস্য") + '<small>' + esc(u.member_code || u.code || "") + '</small></td>' +
+          '<td>' + esc(sourceLabel[x.source_type] || x.source_type) + '</td>' +
+          '<td>' + esc(stageLabel[x.stage] || x.stage) + '</td>' +
+          '<td>' + esc(x.status) + '</td>' +
+          '<td>' + esc(x.note || "—") + '</td>' +
+          '<td>' + new Date(x.created_at).toLocaleString("bn-BD") + '</td></tr>';
+      }).join("") +
+      '</tbody></table></div>'
+    : '<div class="empty">এখনো কোনো অর্ডার স্ট্যাটাস ইতিহাস নেই।</div>';
+}
+
+function qssBanglaNumberWords(value) {
+  const n = Math.floor(Math.abs(Number(value) || 0));
+  const words = ["শূন্য","এক","দুই","তিন","চার","পাঁচ","ছয়","সাত","আট","নয়","দশ","এগারো","বারো","তেরো","চৌদ্দ","পনেরো","ষোলো","সতেরো","আঠারো","উনিশ","বিশ","একুশ","বাইশ","তেইশ","চব্বিশ","পঁচিশ","ছাব্বিশ","সাতাশ","আটাশ","ঊনত্রিশ","ত্রিশ","একত্রিশ","বত্রিশ","তেত্রিশ","চৌত্রিশ","পঁয়ত্রিশ","ছত্রিশ","সাঁইত্রিশ","আটত্রিশ","ঊনচল্লিশ","চল্লিশ","একচল্লিশ","বিয়াল্লিশ","তেতাল্লিশ","চুয়াল্লিশ","পঁয়তাল্লিশ","ছেচল্লিশ","সাতচল্লিশ","আটচল্লিশ","ঊনপঞ্চাশ","পঞ্চাশ","একান্ন","বাহান্ন","তিপ্পান্ন","চুয়ান্ন","পঞ্চান্ন","ছাপ্পান্ন","সাতান্ন","আটান্ন","ঊনষাট","ষাট","একষট্টি","বাষট্টি","তেষট্টি","চৌষট্টি","পঁয়ষট্টি","ছেষট্টি","সাতষট্টি","আটষট্টি","ঊনসত্তর","সত্তর","একাত্তর","বাহাত্তর","তিয়াত্তর","চুয়াত্তর","পঁচাত্তর","ছিয়াত্তর","সাতাত্তর","আটাত্তর","ঊনআশি","আশি","একাশি","বিরাশি","তিরাশি","চুরাশি","পঁচাশি","ছিয়াশি","সাতাশি","আটাশি","ঊননব্বই","নব্বই","একানব্বই","বিরানব্বই","তিরানব্বই","চুরানব্বই","পঁচানব্বই","ছিয়ানব্বই","সাতানব্বই","আটানব্বই","নিরানব্বই"];
+  const under100 = x => words[x] || "";
+  const under1000 = x => x < 100 ? under100(x) : under100(Math.floor(x / 100)) + "শ" + (x % 100 ? " " + under100(x % 100) : "");
+  if (!n) return words[0];
+  let rest = n, out = [];
+  const units = [[10000000, "কোটি"], [100000, "লক্ষ"], [1000, "হাজার"], [100, ""]];
+  for (const [size, label] of units) {
+    if (rest >= size) {
+      const count = Math.floor(rest / size);
+      out.push(size === 100 ? under100(count) + "শ" : under100(count) + (label ? " " + label : ""));
+      rest %= size;
+    }
+  }
+  if (rest) out.push(under100(rest));
+  return out.join(" ").replace(/\s+/g, " ").trim();
+}
+function qssMoneyInWords(amount) {
+  const value = Math.max(0, Number(amount) || 0);
+  const taka = Math.floor(value + 0.000001);
+  const poisha = Math.round((value - taka) * 100);
+  return qssBanglaNumberWords(taka) + " টাকা" + (poisha ? " " + qssBanglaNumberWords(poisha) + " পয়সা" : " মাত্র");
+}
+function qssInvoicePrint(inv, autoPrint = true) {
+  const snap = inv.invoice_snapshot || {};
+  const member = snap.member || {};
+  const order = snap.order || {};
+  const payment = snap.payment || {};
+  const items = snap.items || [];
+  const extra = snap.extra || {};
+  const approval = snap.approval || {};
+  const origin = location.origin;
+  const en = v => String(v ?? "")
+    .replace(/[০-৯]/g, d => "০১২৩৪৫৬৭৮৯".indexOf(d))
+    .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+  const num = v => Number(v || 0).toLocaleString("en-US");
+  const date = v => v ? new Date(v).toLocaleString("en-GB", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: true }) : "—";
+  const approvedAt = date(inv.approved_at);
+  const w = window.open("", "_blank");
+  if (!w) { alert("পপ-আপ অনুমতি দিন।"); return; }
+  const bnGender = v => ({ female: "ছাত্রী মাদ্রাসা", male: "ছাত্র মাদ্রাসা", both: "উভয়" }[String(v ?? "").trim().toLowerCase()] || v);
+  const bnApplicant = v => ({ mumtahin: "মুমতাহিন", student: "শিক্ষার্থী", guardian: "অভিভাবক", teacher: "শিক্ষক", other: "অন্যান্য" }[String(v ?? "").trim().toLowerCase()] || v);
+  const info = [
+    ["নাম", member.name], ["সদস্য কোড", member.member_code], ["আবেদনকারীর ধরন", bnApplicant(extra.applicant_type)],
+    ["বোর্ড", extra.board], ["মাদরাসার ধরন", bnGender(extra.madrasa_gender)], ["শ্রেণি/জামাত", extra.class_name],
+    ["বিষয়/কিতাব", extra.subject_name], ["মোবাইল", member.mobile], ["ইমেইল", member.email], ["শিক্ষাবর্ষ", extra.exam_year]
+  ].filter(x => x[1] && x[1] !== "—");
+  const boardInfo = info.find(x => x[0] === "বোর্ড");
+  const pairedInfo = info.filter(x => x[0] !== "বোর্ড");
+  const infoRows = [];
+  for (let i = 0; i < pairedInfo.length; i += 2) {
+    const a = pairedInfo[i], b = pairedInfo[i + 1];
+    infoRows.push('<tr><th>' + esc(a[0]) + '</th><td>' + esc(en(a[1])) + '</td>' +
+      (b ? '<th>' + esc(b[0]) + '</th><td>' + esc(en(b[1])) + '</td>' : '<th></th><td></td>') + '</tr>');
+  }
+  const details = info.length
+    ? '<table class="invoice-info-table"><tbody>' +
+      (boardInfo ? '<tr><th>বোর্ড</th><td colspan="3">' + esc(en(boardInfo[1])) + '</td></tr>' : '') +
+      infoRows.join("") + '</tbody></table>'
+    : '<div class="empty">সদস্যের তথ্য পাওয়া যায়নি।</div>';
+  const discount = Number(extra.discount || 0);
+  const itemsHtml = items.length
+    ? items.map((it, n) => '<tr><td>' + num(n + 1) + '</td><td>' + esc(it.description) + '</td><td>' + num(it.quantity || 1) + '</td><td>৳' + num(it.unit_price || 0) + '</td><td>৳' + num(it.amount || 0) + '</td></tr>').join("")
+    : '<tr><td colspan="5">কোনো আইটেম নেই</td></tr>';
+  w.document.write('<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(en(inv.invoice_no || "")) + '</title><style>*{box-sizing:border-box}html,body{font-family:Arial,"Noto Sans Bengali",sans-serif;color:#172b25;line-height:1.4}body{position:relative;margin:28px auto;padding:0 24px;max-width:900px;font-size:14px}body:before{content:"";position:fixed;inset:0;background-image:url("' + origin + '/favicon.svg");background-repeat:no-repeat;background-position:center center;background-size:330px 330px;opacity:.075;pointer-events:none;z-index:-1}header{display:flex;align-items:center;gap:16px;border-bottom:2px solid #17664e;padding-bottom:16px}header img{width:68px;height:68px}h1{font-size:25px;margin:0 0 7px;color:#17664e}header p{margin:0;color:#52665d}.topline{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;margin:18px 0}.meta{line-height:1.4;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0}.meta div{padding:1px 4px;border-bottom:1px solid #e0e8e3}.invoice-info-table{width:100%;border-collapse:collapse;margin:0 0 12px;table-layout:fixed}.invoice-info-table th,.invoice-info-table td{border:1px solid #d8e2dc;padding:5px 7px;text-align:left;vertical-align:top;overflow-wrap:anywhere}.invoice-info-table th{width:13%;background:#f3f7f4;font-weight:700}.invoice-info-table td{width:37%}table{width:100%;border-collapse:collapse;margin:16px 0}th,td{border:1px solid #ccd8d2;padding:10px;text-align:left}th{background:#eef5f1}.totals{margin-left:auto;width:min(100%,390px)}.totals div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #dbe5df}.total{font-size:19px;font-weight:bold;color:#155b43}.words{padding:12px;background:#f3f8f4;border-left:4px solid #18835d;margin:12px 0;text-align:right}.approval{margin-top:28px;padding:14px;border:1px dashed #94aa9d;border-radius:8px}.approval strong{color:#17664e}.foot{margin-top:28px;text-align:center;color:#64756c;font-size:12px;border-top:1px solid #dbe5df;padding-top:12px}@media print{body{margin:0 auto;padding:0 12mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}button{display:none}}</style></head><body><header><img src="' + origin + '/favicon.svg" alt="QSS"><div><h1>QSS — অফিসিয়াল ইনভয়েস</h1><p>অর্ডার ও পেমেন্টের অনুমোদিত রসিদ</p></div></header><div class="topline"><div><strong>ইনভয়েস নম্বর: ' + esc(en(inv.invoice_no || "")) + '</strong><br><strong>ইস্যুর তারিখ: ' + date(inv.created_at) + '</strong></div><div><strong>অর্ডার নম্বর: ' + esc(en(extra.order_code || order.display_no || order.source_id || inv.source_id)) + '</strong><br><strong>অর্ডারের ধরন: ' + esc(order.type_label || inv.source_type) + '</strong></div></div><div><h3>সদস্যের তথ্য</h3>' + details + '</div><div><h3>অর্ডারের বিবরণ</h3><table><thead><tr><th>ক্রম</th><th>বিবরণ</th><th>পরিমাণ</th><th>একক মূল্য</th><th>মোট</th></tr></thead><tbody>' + itemsHtml + '</tbody></table></div><div class="totals">' + (discount ? '<div><span>ছাড়</span><b>− ৳' + num(discount) + '</b></div>' : '') + '<div class="total"><span>সর্বমোট</span><span>৳' + num(inv.total_amount || 0) + '</span></div></div><div class="words"><b>কথায়:</b> ' + qssMoneyInWords(inv.total_amount) + '</div><div><h3>পেমেন্টের তথ্য</h3><div class="meta"><div><b>মাধ্যম:</b> ' + esc(en(payment.method || "—")) + '</div><div><b>ট্রানজ্যাকশন আইডি:</b> ' + esc(en(payment.transaction_id || "—")) + '</div><div><b>পেমেন্ট অবস্থা:</b> ' + esc(en(payment.status || "—")) + '</div><div><b>প্রেরকের মোবাইল:</b> ' + esc(en(payment.sender_mobile || "—")) + '</div></div></div><div class="approval"><strong>অনুমোদন ও যাচাই</strong><br>অনুমোদনকারী: ' + esc(en(approval.approver_name || approval.approver_email || "প্রশাসনিক কর্তৃপক্ষ")) + '<br>অনুমোদনের সময়: ' + approvedAt + '<br><span>এই ইনভয়েসটি QSS কর্তৃপক্ষ কর্তৃক যাচাইকৃত ও অনুমোদিত।</span></div><div class="foot">QSS • Questions Solve Site<br>এটি একটি কম্পিউটার-জেনারেটেড ইনভয়েস; স্বাক্ষরের প্রয়োজন নেই।</div></body></html>');
+  w.document.close();
+  w.focus();
+  if (autoPrint) setTimeout(() => w.print(), 350);
+}
+
+if (!window.__qssInvoiceBound) {
+  window.__qssInvoiceBound = true;
+  document.addEventListener("click", async (e) => {
+    const refresh = e.target.closest("#invoice-refresh");
+    if (refresh) { await loadAdminInvoices(); return; }
+    const create = e.target.closest("[data-invoice-create]");
+    if (create) {
+      const rec = (window.qssInvoiceCandidates || {})[create.dataset.invoiceCreate];
+      if (!rec) { alert("অর্ডারের তথ্য পাওয়া যায়নি। রিফ্রেশ করুন।"); return; }
+      create.disabled = true;
+      try {
+        await api("qss_invoices", "POST", "", {
+          source_type: rec.source_type, source_id: rec.source_id, user_id: rec.user_id,
+          invoice_snapshot: rec.snapshot, total_amount: rec.total_amount, status: "pending"
+        });
+        await loadAdminInvoices();
+      } catch (err) { alert("ইনভয়েস তৈরি হয়নি: " + err.message); create.disabled = false; }
+      return;
+    }
+    const approve = e.target.closest("[data-invoice-approve]");
+    if (approve) {
+      approve.disabled = true;
+      try {
+        const current = (cache.qss_invoices || []).find(x => x.invoice_id === approve.dataset.invoiceApprove);
+        const profile = (cache.qss_invoice_profiles || []).find(x => x.user_id === adminSession.user.id) || {};
+        const authMeta = adminSession.user.user_metadata || {};
+        const approverName = profile.name || authMeta.full_name || authMeta.name || adminSession.user.email || "প্রশাসনিক কর্তৃপক্ষ";
+        const approvedAt = new Date().toISOString();
+        const snapshot = { ...(current?.invoice_snapshot || {}), approval: { approver_name: approverName, approver_email: adminSession.user.email || "", approver_member_code: profile.member_code || profile.code || "", approved_at: approvedAt } };
+        await api("qss_invoices", "PATCH", "invoice_id=eq." + encodeURIComponent(approve.dataset.invoiceApprove), {
+          status: "approved", approved_at: approvedAt, approved_by: adminSession.user.id, invoice_snapshot: snapshot
+        });
+        await loadAdminInvoices();
+        alert("ইনভয়েস অনুমোদিত হয়েছে এবং সদস্য ড্যাশবোর্ডে কপি যুক্ত হয়েছে।");
+      } catch (err) { alert("অনুমোদন হয়নি: " + err.message); approve.disabled = false; }
+      return;
+    }
+    const reject = e.target.closest("[data-invoice-reject]");
+    if (reject) {
+      try {
+        await api("qss_invoices", "PATCH", "invoice_id=eq." + encodeURIComponent(reject.dataset.invoiceReject), { status: "rejected" });
+        await loadAdminInvoices();
+      } catch (err) { alert(err.message); }
+      return;
+    }
+    const print = e.target.closest("[data-invoice-print],[data-invoice-admin-print]");
+    if (print) {
+      const id = print.dataset.invoicePrint || print.dataset.invoiceAdminPrint;
+      const inv = (cache.qss_invoices || []).find(x => x.invoice_id === id);
+      if (inv) qssInvoicePrint(inv, true);
+      return;
+    }
+  });
+  document.addEventListener("input", e => {
+    if (e.target.id === "invoice-search") {
+      const q = qssNormalizeSearch(e.target.value);
+      document.querySelectorAll("#admin-invoice-list tbody tr").forEach(row =>
+        row.hidden = !qssNormalizeSearch(row.textContent).includes(q));
+    }
+  });
+}
+window.loadAdminInvoices();
 </script>
 </section>
