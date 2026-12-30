@@ -241,8 +241,10 @@
     host.innerHTML=rows.length?rows.map(l=>{
       const s=cache.listingAnswers.find(x=>x.submission_id===l.submission_id);
       const access=cache.purchasesAccess?.some(x=>x.listing_id===l.listing_id);
-      const requested=cache.answerRequests?.some(x=>x.listing_id===l.listing_id&&x.status==="pending");
-      return '<article class="paper-order-card"><h4>'+esc(s.subject_name)+'</h4><p>'+esc(s.exam_year)+' • '+esc(s.board_name||"")+' • '+esc(s.class_name)+' • '+esc(s.answer_type)+'</p><b>'+money(l.price)+'</b><p>'+(access?'<button class="btn btn-primary btn-small" data-answer-open="'+esc(l.submission_id)+'">উত্তরপত্র খুলুন</button>':requested?'আপনার পেমেন্ট যাচাইাধীন':'<button class="btn btn-primary btn-small" data-answer-buy="'+esc(l.listing_id)+'">ক্রয় / পেমেন্ট</button>')+'</p><button class="btn btn-soft btn-small" data-favorite-type="answer" data-favorite-id="'+esc(l.listing_id)+'">☆ সংরক্ষণ</button></article>';
+      const request=cache.answerRequests?.find(x=>x.listing_id===l.listing_id);
+      const own=l.seller_id===userId;
+      const action=own?"আপনার প্রকাশিত উত্তরপত্র":access?'<button class="btn btn-primary btn-small" data-answer-open="'+esc(l.submission_id)+'">উত্তরপত্র খুলুন</button>':request?.status==="pending"?"আপনার পেমেন্ট যাচাইাধীন":request?.status==="rejected"?"অনুরোধ প্রত্যাখ্যাত • প্রশাসনের সঙ্গে যোগাযোগ করুন":'<button class="btn btn-primary btn-small" data-answer-buy="'+esc(l.listing_id)+'">ক্রয় / পেমেন্ট</button>';
+      return '<article class="paper-order-card"><h4>'+esc(s.subject_name)+'</h4><p>'+esc(s.exam_year)+' • '+esc(s.board_name||"")+' • '+esc(s.class_name)+' • '+esc(s.answer_type)+'</p><b>'+money(l.price)+'</b><p>'+action+'</p><button class="btn btn-soft btn-small" data-favorite-type="answer" data-favorite-id="'+esc(l.listing_id)+'">☆ সংরক্ষণ</button></article>';
     }).join(""):'<div class="empty">এখনো কোনো অনুমোদিত উত্তরপত্র প্রকাশিত হয়নি।</div>';
     const req=$("my-answer-purchases");
     if(req)req.innerHTML=(cache.answerRequests||[]).length?cache.answerRequests.map(x=>'<p class="paper-order-card">অর্ডার '+esc(x.display_order_no||"")+' • '+money(x.amount)+' • '+esc(x.status)+'</p>').join(""):'<div class="empty">কোনো ক্রয় অনুরোধ নেই।</div>';
@@ -437,19 +439,19 @@
       if(source){paths.source=userId+"/"+id+"/source"+(source.name.match(/\.[a-z0-9]+$/i)?.[0]||".bin");await uploadAnswerFile(source,paths.source);}
       if(!paths.pdf||!paths.source)throw new Error("PDF ও মূল ফাইল দুটিই আবশ্যক।");
     }else paths={pdf:null,source:null};
-    const payload=answerPayload(mode,finalSubmit?"pending":"draft",paths);
+    const payload=answerPayload(mode,"draft",paths);
     let row;
+    if(currentDraft)await api("answer_submission_items","DELETE",qs({submission_id:"eq."+id}),null,false).catch(()=>{});
     if(currentDraft){
       const updated=await api("answer_submissions","PATCH",qs({submission_id:"eq."+id}),payload,false);row=updated?.[0];
     }else{
       const created=await api("answer_submissions","POST","",Object.assign({submission_id:id},payload),false);row=created?.[0];
     }
-    if(mode==="typed"){
-      await api("answer_submission_items","DELETE",qs({submission_id:"eq."+id}),null,false).catch(()=>{});
-      await api("answer_submission_items","POST","",items.map(x=>Object.assign({submission_id:id},x)),false);
-    }
-    if(finalSubmit){currentDraft=null;status("ans-status","উত্তরপত্র জমা হয়েছে। অ্যাডমিন যাচাইয়ের পর অবস্থা আপডেট হবে।");form.reset();$("ans-items").innerHTML="";toggleAnswerMode();}
-    else{currentDraft=row||Object.assign({submission_id:id},payload);status("ans-status","খসড়া সংরক্ষিত হয়েছে। পরে এখান থেকেই চালিয়ে যেতে পারবেন।");}
+    if(mode==="typed")await api("answer_submission_items","POST","",items.map(x=>Object.assign({submission_id:id},x)),false);
+    if(finalSubmit){
+      await api("answer_submissions","PATCH",qs({submission_id:"eq."+id}),{status:"pending"},false);
+      currentDraft=null;status("ans-status","উত্তরপত্র জমা হয়েছে। অ্যাডমিন যাচাইয়ের পর অবস্থা আপডেট হবে।");form.reset();$("ans-items").innerHTML="";toggleAnswerMode();
+    }else{currentDraft=row||Object.assign({submission_id:id},payload);status("ans-status","খসড়া সংরক্ষিত হয়েছে। পরে এখান থেকেই চালিয়ে যেতে পারবেন।");}
     await loadMemberData();
   }
   async function resumeDraft(id){
