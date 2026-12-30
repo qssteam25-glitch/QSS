@@ -1,76 +1,262 @@
-<section class="panel admin-panel" id="manage-answer-submissions"><div class="panel-head"><div><h2>🖊️ উত্তরপত্র তৈরি ও জমা</h2><p class="sub">সদস্যদের জমা দেওয়া উত্তরপত্র স্বয়ংক্রিয়ভাবে সন, বোর্ড, মাদরাসার ধরন, জামাত ও বিষয় অনুযায়ী সাজানো, ডুপ্লিকেট শনাক্ত এবং যাচাই করুন।</p></div></div><div id="admin-answer-submissions"></div><style>
-#manage-answer-submissions .qss-admin-table-wrap{width:100%;overflow-x:auto;border:1px solid var(--line,#dbe4e8);border-radius:12px;margin:12px 0 22px}
-#manage-answer-submissions .qss-admin-data-table{width:100%;min-width:1450px;border-collapse:collapse;background:var(--card,#fff)}
-#manage-answer-submissions .qss-admin-data-table th,#manage-answer-submissions .qss-admin-data-table td{padding:12px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line,#e4eaee);white-space:normal}
-#manage-answer-submissions .qss-admin-data-table th{background:var(--soft,#f2f6f7);font-weight:700;color:var(--ink,#17332b)}
+<section class="panel admin-panel" id="manage-answer-submissions">
+<div class="panel-head">
+  <div><h2>🖊️ উত্তরপত্র তৈরি ও জমা</h2><p class="sub">সদস্যদের জমা দেওয়া উত্তরপত্র স্বয়ংক্রিয়ভাবে সন, বোর্ড, মাদরাসার ধরন, জামাত ও বিষয় অনুযায়ী সাজানো, ডুপ্লিকেট শনাক্ত এবং যাচাই করুন।</p></div>
+</div>
+<div id="admin-answer-submissions"></div>
+<style>
+#manage-answer-submissions .qss-admin-table-wrap{width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:12px 0 22px}
+#manage-answer-submissions .qss-admin-data-table{width:100%;min-width:1450px;border-collapse:collapse;background:var(--surface)}
+#manage-answer-submissions .qss-admin-data-table th,#manage-answer-submissions .qss-admin-data-table td{padding:12px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);white-space:normal}
+#manage-answer-submissions .qss-admin-data-table th{background:var(--surface-soft);font-weight:700;color:var(--ink)}
 #manage-answer-submissions .qss-admin-data-table tbody tr:last-child td{border-bottom:0}
 #manage-answer-submissions .qss-admin-data-table tbody tr:hover{background:rgba(20,120,90,.045)}
 #manage-answer-submissions .qss-as-note{display:block;font-size:11px;opacity:.72;margin-top:4px}
-#manage-answer-submissions .qss-as-answers{max-width:360px;max-height:240px;overflow:auto;padding:8px;border:1px solid var(--line,#e4eaee);border-radius:8px;margin-bottom:8px}
-#manage-answer-submissions .qss-as-answers p{margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line,#e4eaee);overflow-wrap:anywhere}
+#manage-answer-submissions .qss-as-answers{max-width:360px;max-height:240px;overflow:auto;padding:8px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px}
+#manage-answer-submissions .qss-as-answers p{margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 #manage-answer-submissions .qss-as-answers p:last-child{margin-bottom:0;border:0}
-#manage-answer-submissions .qss-as-detail-actions,#manage-answer-submissions .qss-as-review-actions{display:flex;flex-wrap:wrap;gap:6px;min-width:100px}\n#manage-answer-submissions .qss-answer-submissions-table th:nth-last-child(-n+2),#manage-answer-submissions .qss-answer-submissions-table td:nth-last-child(-n+2){min-width:105px;text-align:center}\n#manage-answer-submissions .qss-answer-submissions-table td:nth-child(6){min-width:125px}\n#manage-answer-submissions .qss-answer-submissions-table td:nth-child(9){min-width:210px}
-@media(max-width:760px){
- /* মোবাইলেও স্বাভাবিক টেবিল: হেডিং ওপরের সারিতে, প্রতিটি তথ্য নিজস্ব কলামে */
- #manage-answer-submissions .qss-admin-table-wrap{overflow-x:auto;overflow-y:hidden;border:1px solid var(--line,#dbe4e8);border-radius:10px;-webkit-overflow-scrolling:touch}
- #manage-answer-submissions .qss-admin-data-table{width:100%;min-width:1450px;display:table;border-collapse:collapse;border-spacing:0;background:var(--card,#fff)}
- #manage-answer-submissions .qss-admin-data-table thead{display:table-header-group;position:static;width:auto;height:auto;margin:0;overflow:visible;clip:auto;white-space:normal}
- #manage-answer-submissions .qss-admin-data-table tbody{display:table-row-group}
- #manage-answer-submissions .qss-admin-data-table tr{display:table-row;width:auto;padding:0;margin:0;border:0;border-radius:0;background:transparent}
- #manage-answer-submissions .qss-admin-data-table th,#manage-answer-submissions .qss-admin-data-table td{display:table-cell;padding:10px 9px;vertical-align:top}
- #manage-answer-submissions .qss-admin-data-table td:before{content:none}
- #manage-answer-submissions .qss-as-answers{max-width:300px;max-height:180px}
-}
-
+#manage-answer-submissions .qss-as-detail-actions,#manage-answer-submissions .qss-as-review-actions{display:flex;flex-wrap:wrap;gap:6px;min-width:100px}
 #manage-answer-submissions .qss-as-overview{display:grid;grid-template-columns:repeat(5,minmax(110px,1fr));gap:9px;margin:14px 0}
-#manage-answer-submissions .qss-as-stat{padding:12px;border:1px solid var(--line,#dbe4e8);border-radius:10px;background:var(--card,#fff);display:flex;flex-direction:column;gap:3px}
-#manage-answer-submissions .qss-as-stat b{font-size:21px;color:var(--ink,#17332b)}
-#manage-answer-submissions .qss-as-stat span{font-size:12px;color:var(--muted,#64748b)}
-#manage-answer-submissions .qss-as-filter-grid{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:10px;padding:13px;border:1px solid var(--line,#dbe4e8);border-radius:12px;background:var(--soft,#f7faf9)}
+#manage-answer-submissions .qss-as-stat{padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);display:flex;flex-direction:column;gap:3px}
+#manage-answer-submissions .qss-as-stat b{font-size:21px;color:var(--ink)}
+#manage-answer-submissions .qss-as-stat span{font-size:12px;color:var(--muted)}
+#manage-answer-submissions .qss-as-filter-grid{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:10px;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--surface-soft)}
 #manage-answer-submissions .qss-as-filter{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700}
-#manage-answer-submissions .qss-as-filter select{width:100%;min-width:0;padding:9px;border:1px solid var(--line,#cbd5e1);border-radius:8px;background:var(--card,#fff);color:var(--ink,#17332b)}
-#manage-answer-submissions .qss-as-filter-help{font-size:12px;color:var(--muted,#64748b);margin:9px 2px}
+#manage-answer-submissions .qss-as-filter select{width:100%;min-width:0;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+#manage-answer-submissions .qss-as-filter-help{font-size:12px;color:var(--muted);margin:9px 2px}
 #manage-answer-submissions .qss-as-result-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:14px 2px 8px;font-size:13px}
-#manage-answer-submissions .qss-as-result-head span{color:var(--muted,#64748b)}
+#manage-answer-submissions .qss-as-result-head span{color:var(--muted)}
 @media(max-width:900px){#manage-answer-submissions .qss-as-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#manage-answer-submissions .qss-as-overview{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:520px){#manage-answer-submissions .qss-as-filter-grid{grid-template-columns:1fr 1fr;gap:8px;padding:9px}#manage-answer-submissions .qss-as-overview{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style><script>
-window.renderAdminAnswerSubmissions=async function renderAdminAnswerSubmissions(){
- const el=$("admin-answer-submissions");if(!el)return;
- const all=(cache.answer_submissions||[]).filter(s=>String(s.status||"").toLowerCase()!=="draft"),users=cache.users||[];
- const fields=[["year","exam_year","সকল শিক্ষাবর্ষ"],["board","board_name","সকল বোর্ড"],["gender","madrasa_gender","সব ধরন"],["class","class_name","সকল জামাত"],["subject","subject_name","সকল বিষয়"]];
- const options=(key)=>[...new Set(all.map(x=>String(x[key]||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn"));
- const select=(id,label,values,placeholder)=>'<label class="qss-as-filter"><span>'+label+'</span><select id="'+id+'"><option value="">'+placeholder+'</option>'+values.map(v=>{const value=Array.isArray(v)?v[0]:v,title=Array.isArray(v)?v[1]:v;return '<option value="'+esc(value)+'">'+esc(title)+'</option>'}).join("")+'</select></label>';
- const existing=Object.fromEntries(["year","board","gender","class","subject","coverage","status","mode"].map(k=>[k,$("as-filter-"+k)?.value||""]));
- const statuses=[["pending","যাচাইাধীন"],["approved","অনুমোদিত"],["rejected","বাতিল"]];
- const modes=[["files","PDF + মূল ফাইল"],["typed","অনলাইনে লেখা"]],coverage=[["full","পূর্ণাঙ্গ"],["partial","আংশিক"],["unknown","পুরোনো / নির্ধারিত নয়"]];
- const grouped=new Map();
- for(const s of all){const k=s.category_key||[s.exam_year,s.board_name,s.madrasa_gender,s.class_name,s.subject_name].join("|").toLowerCase();grouped.set(k,(grouped.get(k)||0)+1)}
- const countStatus=status=>all.filter(s=>String(s.status||"pending").toLowerCase()===status).length;
- const controls='<div class="qss-as-overview"><div class="qss-as-stat"><b>'+all.length.toLocaleString("bn-BD")+'</b><span>মোট জমা</span></div><div class="qss-as-stat"><b>'+countStatus("pending").toLocaleString("bn-BD")+'</b><span>যাচাইাধীন</span></div><div class="qss-as-stat"><b>'+countStatus("approved").toLocaleString("bn-BD")+'</b><span>অনুমোদিত</span></div><div class="qss-as-stat"><b>'+countStatus("rejected").toLocaleString("bn-BD")+'</b><span>বাতিল</span></div><div class="qss-as-stat"><b>'+grouped.size.toLocaleString("bn-BD")+'</b><span>স্বয়ংক্রিয় বিভাগ</span></div></div><div class="qss-as-filter-grid">'+select("as-filter-year","শিক্ষাবর্ষ",options("exam_year"),"সকল শিক্ষাবর্ষ")+select("as-filter-board","বোর্ড",options("board_name"),"সকল বোর্ড")+select("as-filter-gender","মাদরাসার ধরন",options("madrasa_gender"),"সব ধরন")+select("as-filter-class","জামাত",options("class_name"),"সকল জামাত")+select("as-filter-subject","বিষয় / কিতাব",options("subject_name"),"সকল বিষয়")+select("as-filter-coverage","উত্তরপত্রের পরিধি",coverage,"সব পরিধি")+select("as-filter-status","অবস্থা",statuses,"সকল অবস্থা")+select("as-filter-mode","জমার ধরন",modes,"সব পদ্ধতি")+'</div><p class="qss-as-filter-help">বিভাগ স্বয়ংক্রিয়ভাবে শিক্ষাবর্ষ → বোর্ড → মাদরাসার ধরন → জামাত → বিষয়/কিতাব অনুযায়ী সাজানো। অনুমোদিত উত্তরপত্র সংশ্লিষ্ট ভলিউমে যুক্ত হবে।</p>';
- el.innerHTML=controls+'<div id="qss-as-results"></div>';
- for(const k of ["year","board","gender","class","subject","coverage","status","mode"]){const c=$("as-filter-"+k);if(c){c.value=existing[k];c.onchange=()=>renderAdminAnswerSubmissions()}}
- const filtered=all.filter(s=>(!$("as-filter-year").value||s.exam_year===$("as-filter-year").value)&&(!$("as-filter-board").value||s.board_name===$("as-filter-board").value)&&(!$("as-filter-gender").value||s.madrasa_gender===$("as-filter-gender").value)&&(!$("as-filter-class").value||s.class_name===$("as-filter-class").value)&&(!$("as-filter-subject").value||s.subject_name===$("as-filter-subject").value)&&(!$("as-filter-coverage").value||($("as-filter-coverage").value==="unknown"?!s.coverage_type:s.coverage_type===$("as-filter-coverage").value))&&(!$("as-filter-status").value||String(s.status||"pending").toLowerCase()===$("as-filter-status").value)&&(!$("as-filter-mode").value||s.submission_mode===$("as-filter-mode").value));
- const results=$("qss-as-results");
- if(!filtered.length){results.innerHTML='<div class="empty">নির্বাচিত ফিল্টারে কোনো উত্তরপত্র পাওয়া যায়নি।</div>';return}
- const statusLabel=s=>s==="approved"?"অনুমোদিত":s==="rejected"?"বাতিল":"যাচাইাধীন";
- const genderLabel=g=>g==="female"?"ছাত্রী":g==="male"?"ছাত্র":g==="both"?"উভয়":g||"—";
- const ordered=[...filtered].sort((a,b)=>[a.exam_year,a.board_name,a.madrasa_gender,a.class_name,a.subject_name].join("|").localeCompare([b.exam_year,b.board_name,b.madrasa_gender,b.class_name,b.subject_name].join("|"),"bn")||new Date(b.created_at)-new Date(a.created_at));
- let rows="";
- for(const s of ordered){
-  const items=s.submission_mode==="typed"?await api("answer_submission_items","GET","select=*&submission_id=eq."+s.submission_id+"&order=sort_order.asc"):[],owner=users.find(u=>String(u.user_id)===String(s.user_id))||{};
-  const memberId=owner.member_code||owner.code||qssMemberCode(s.user_id);
-  const code=s.answer_code?'<b>'+esc(s.answer_code)+'</b>':'<span class="status">অনুমোদনের পর তৈরি হবে</span>';
-  const details=s.submission_mode==="files"?'<div class="qss-as-detail-actions"><button class="btn btn-soft btn-small" data-as-file="'+esc(s.pdf_path||"")+'">PDF দেখুন</button><button class="btn btn-soft btn-small" data-as-file="'+esc(s.source_path||"")+'">মূল ফাইল দেখুন</button></div>':'<div class="qss-as-answers">'+(items.map(i=>'<article class="qss-admin-answer-item"><b>প্রশ্ন '+esc(i.question_number)+' • জুয '+esc(i.question_juz)+'</b><p class="qss-admin-question-text">'+esc(i.question||"")+'</p><div>'+qssCleanAnswerHtml(i.answer)+'</div><small>রেফারেন্স: '+esc(i.reference_page||"—")+'</small></article>').join("")||"উত্তর সংযুক্ত নেই")+'</div><button class="btn btn-soft btn-small" data-as-print="'+s.submission_id+'">প্রিন্ট / PDF তৈরি</button>';
-  const state=String(s.status||"pending").toLowerCase();
-  rows+='<tr><td>'+esc(s.exam_year||"—")+'</td><td>'+esc(s.board_name||"—")+'</td><td>'+esc(genderLabel(s.madrasa_gender))+'</td><td>'+esc(s.class_name||"—")+'</td><td>'+esc(s.subject_name||"—")+'</td><td>'+(s.coverage_type==="full"?"পূর্ণাঙ্গ":s.coverage_type==="partial"?"আংশিক":"নির্ধারিত নয়")+'</td><td><strong>'+esc(memberId)+'</strong>'+(owner.name?'<small class="qss-as-note">'+esc(owner.name)+'</small>':"")+'</td><td>'+code+'</td><td>'+esc(s.answer_type==="both"?"উভয়":s.answer_type||"—")+'<small class="qss-as-note">'+(s.submission_mode==="files"?"PDF + মূল ফাইল":"অনলাইনে লেখা")+'</small></td><td><span class="badge '+(state==="approved"?"ok":state==="rejected"?"off":"wait")+'">'+statusLabel(state)+'</span><small class="qss-as-note">'+new Date(s.created_at).toLocaleString("bn-BD")+'</small>'+details+'</td><td>'+(state==="pending"?'<button class="btn btn-primary btn-small" data-as-review="'+s.submission_id+'" data-state="approved">অনুমোদন</button>':"—")+'</td><td>'+(state==="pending"?'<button class="btn btn-danger btn-small" data-as-review="'+s.submission_id+'" data-state="rejected">বাতিল</button>':"—")+'</td></tr>';
- }
- results.innerHTML='<div class="qss-as-result-head"><b>ফলাফল: '+filtered.length.toLocaleString("bn-BD")+'টি</b><span>সাজানো বিভাগ: '+new Set(filtered.map(s=>s.category_key||[s.exam_year,s.board_name,s.madrasa_gender,s.class_name,s.subject_name].join("|"))).size.toLocaleString("bn-BD")+'টি</span></div><div class="qss-admin-table-wrap"><table class="qss-admin-data-table qss-answer-submissions-table"><thead><tr><th>শিক্ষাবর্ষ</th><th>বোর্ড</th><th>মাদরাসার ধরন</th><th>শ্রেণি</th><th>বিষয় / কিতাব</th><th>পরিধি</th><th>সদস্য আইডি</th><th>QSP কোড</th><th>উত্তরের ধরন</th><th>উত্তর / ফাইল ও অবস্থা</th><th>অনুমোদন</th><th>বাতিল</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
-}
-if(adminSession)window.renderAdminAnswerSubmissions();
+</style>
+<script>
+window.renderAdminAnswerSubmissions = async function () {
+  const el = $("admin-answer-submissions");
+  if (!el) return;
+  const all = (cache.answer_submissions || []).filter(s => String(s.status || "").toLowerCase() !== "draft");
+  const users = cache.users || [];
+  const options = (key) => [...new Set(all.map(x => String(x[key] || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "bn"));
+  const select = (id, label, values, placeholder) =>
+    '<label class="qss-as-filter"><span>' + label + '</span><select id="' + id + '"><option value="">' + placeholder + '</option>' +
+    values.map(v => {
+      const value = Array.isArray(v) ? v[0] : v;
+      const title = Array.isArray(v) ? v[1] : v;
+      return '<option value="' + esc(value) + '">' + esc(title) + '</option>';
+    }).join("") + '</select></label>';
+  const existing = Object.fromEntries(["year", "board", "gender", "class", "subject", "coverage", "status", "mode"].map(k => [k, $("as-filter-" + k)?.value || ""]));
+  const statuses = [["pending", "যাচাইাধীন"], ["approved", "অনুমোদিত"], ["rejected", "বাতিল"]];
+  const modes = [["files", "PDF + মূল ফাইল"], ["typed", "অনলাইনে লেখা"]];
+  const coverage = [["full", "পূর্ণাঙ্গ"], ["partial", "আংশিক"], ["unknown", "পুরোনো / নির্ধারিত নয়"]];
+  const grouped = new Map();
+  for (const s of all) {
+    const k = s.category_key || [s.exam_year, s.board_name, s.madrasa_gender, s.class_name, s.subject_name].join("|").toLowerCase();
+    grouped.set(k, (grouped.get(k) || 0) + 1);
+  }
+  const countStatus = status => all.filter(s => String(s.status || "pending").toLowerCase() === status).length;
+  const controls =
+    '<div class="qss-as-overview">' +
+    '<div class="qss-as-stat"><b>' + all.length.toLocaleString("bn-BD") + '</b><span>মোট জমা</span></div>' +
+    '<div class="qss-as-stat"><b>' + countStatus("pending").toLocaleString("bn-BD") + '</b><span>যাচাইাধীন</span></div>' +
+    '<div class="qss-as-stat"><b>' + countStatus("approved").toLocaleString("bn-BD") + '</b><span>অনুমোদিত</span></div>' +
+    '<div class="qss-as-stat"><b>' + countStatus("rejected").toLocaleString("bn-BD") + '</b><span>বাতিল</span></div>' +
+    '<div class="qss-as-stat"><b>' + grouped.size.toLocaleString("bn-BD") + '</b><span>স্বয়ংক্রিয় বিভাগ</span></div>' +
+    '</div>' +
+    '<div class="qss-as-filter-grid">' +
+    select("as-filter-year", "শিক্ষাবর্ষ", options("exam_year"), "সকল শিক্ষাবর্ষ") +
+    select("as-filter-board", "বোর্ড", options("board_name"), "সকল বোর্ড") +
+    select("as-filter-gender", "মাদরাসার ধরন", options("madrasa_gender"), "সব ধরন") +
+    select("as-filter-class", "জামাত", options("class_name"), "সকল জামাত") +
+    select("as-filter-subject", "বিষয় / কিতাব", options("subject_name"), "সকল বিষয়") +
+    select("as-filter-coverage", "উত্তরপত্রের পরিধি", coverage, "সব পরিধি") +
+    select("as-filter-status", "অবস্থা", statuses, "সকল অবস্থা") +
+    select("as-filter-mode", "জমার ধরন", modes, "সব পদ্ধতি") +
+    '</div>' +
+    '<p class="qss-as-filter-help">বিভাগ স্বয়ংক্রিয়ভাবে শিক্ষাবর্ষ → বোর্ড → মাদরাসার ধরন → জামাত → বিষয়/কিতাব অনুযায়ী সাজানো। অনুমোদিত উত্তরপত্র সংশ্লিষ্ট ভলিউমে যুক্ত হবে।</p>';
+  el.innerHTML = controls + '<div id="qss-as-results"></div>';
+  for (const k of ["year", "board", "gender", "class", "subject", "coverage", "status", "mode"]) {
+    const c = $("as-filter-" + k);
+    if (c) {
+      c.value = existing[k];
+      c.onchange = () => renderAdminAnswerSubmissions();
+    }
+  }
+  const filtered = all.filter(s =>
+    (!$("as-filter-year").value || s.exam_year === $("as-filter-year").value) &&
+    (!$("as-filter-board").value || s.board_name === $("as-filter-board").value) &&
+    (!$("as-filter-gender").value || s.madrasa_gender === $("as-filter-gender").value) &&
+    (!$("as-filter-class").value || s.class_name === $("as-filter-class").value) &&
+    (!$("as-filter-subject").value || s.subject_name === $("as-filter-subject").value) &&
+    (!$("as-filter-coverage").value || ($("as-filter-coverage").value === "unknown" ? !s.coverage_type : s.coverage_type === $("as-filter-coverage").value)) &&
+    (!$("as-filter-status").value || String(s.status || "pending").toLowerCase() === $("as-filter-status").value) &&
+    (!$("as-filter-mode").value || s.submission_mode === $("as-filter-mode").value)
+  );
+  const results = $("qss-as-results");
+  if (!filtered.length) {
+    results.innerHTML = '<div class="empty">নির্বাচিত ফিল্টারে কোনো উত্তরপত্র পাওয়া যায়নি।</div>';
+    return;
+  }
+  const statusLabel = s => s === "approved" ? "অনুমোদিত" : s === "rejected" ? "বাতিল" : "যাচাইাধীন";
+  const genderLabel = g => g === "female" ? "ছাত্রী" : g === "male" ? "ছাত্র" : g === "both" ? "উভয়" : g || "—";
+  const ordered = [...filtered].sort((a, b) =>
+    [a.exam_year, a.board_name, a.madrasa_gender, a.class_name, a.subject_name].join("|")
+      .localeCompare([b.exam_year, b.board_name, b.madrasa_gender, b.class_name, b.subject_name].join("|"), "bn") ||
+    new Date(b.created_at) - new Date(a.created_at)
+  );
+  const typedIds = ordered.filter(s => s.submission_mode === "typed").map(s => s.submission_id);
+  let itemsBySubmission = {};
+  if (typedIds.length) {
+    try {
+      const allItems = await api("answer_submission_items", "GET",
+        "select=*&submission_id=in.(" + typedIds.map(id => encodeURIComponent(id)).join(",") + ")&order=sort_order.asc");
+      (allItems || []).forEach(it => {
+        if (!itemsBySubmission[it.submission_id]) itemsBySubmission[it.submission_id] = [];
+        itemsBySubmission[it.submission_id].push(it);
+      });
+    } catch (e) { console.warn("Bulk items fetch failed", e); }
+  }
+  let rows = "";
+  for (const s of ordered) {
+    const items = s.submission_mode === "typed" ? (itemsBySubmission[s.submission_id] || []) : [];
+    const owner = users.find(u => String(u.user_id) === String(s.user_id)) || {};
+    const memberId = owner.member_code || owner.code || qssMemberCode(s.user_id);
+    const code = s.answer_code ? '<b>' + esc(s.answer_code) + '</b>' : '<span class="status">অনুমোদনের পর তৈরি হবে</span>';
+    const details = s.submission_mode === "files"
+      ? '<div class="qss-as-detail-actions">' +
+        '<button class="btn btn-soft btn-small" data-as-file="' + esc(s.pdf_path || "") + '">PDF দেখুন</button>' +
+        '<button class="btn btn-soft btn-small" data-as-file="' + esc(s.source_path || "") + '">মূল ফাইল দেখুন</button>' +
+        '</div>'
+      : '<div class="qss-as-answers">' +
+        (items.map(i =>
+          '<article class="qss-admin-answer-item"><b>প্রশ্ন ' + esc(i.question_number) + ' • জুয ' + esc(i.question_juz) + '</b>' +
+          '<p class="qss-admin-question-text">' + esc(i.question || "") + '</p>' +
+          '<div>' + qssCleanAnswerHtml(i.answer) + '</div>' +
+          '<small>রেফারেন্স: ' + esc(i.reference_page || "—") + '</small></article>'
+        ).join("") || "উত্তর সংযুক্ত নেই") +
+        '</div>' +
+        '<button class="btn btn-soft btn-small" data-as-print="' + s.submission_id + '">প্রিন্ট / PDF তৈরি</button>';
+    const state = String(s.status || "pending").toLowerCase();
+    rows += '<tr>' +
+      '<td>' + esc(s.exam_year || "—") + '</td>' +
+      '<td>' + esc(s.board_name || "—") + '</td>' +
+      '<td>' + esc(genderLabel(s.madrasa_gender)) + '</td>' +
+      '<td>' + esc(s.class_name || "—") + '</td>' +
+      '<td>' + esc(s.subject_name || "—") + '</td>' +
+      '<td>' + (s.coverage_type === "full" ? "পূর্ণাঙ্গ" : s.coverage_type === "partial" ? "আংশিক" : "নির্ধারিত নয়") + '</td>' +
+      '<td><strong>' + esc(memberId) + '</strong>' + (owner.name ? '<small class="qss-as-note">' + esc(owner.name) + '</small>' : "") + '</td>' +
+      '<td>' + code + '</td>' +
+      '<td>' + esc(s.answer_type === "both" ? "উভয়" : s.answer_type || "—") +
+        '<small class="qss-as-note">' + (s.submission_mode === "files" ? "PDF + মূল ফাইল" : "অনলাইনে লেখা") + '</small></td>' +
+      '<td><span class="badge ' + (state === "approved" ? "ok" : state === "rejected" ? "off" : "wait") + '">' +
+        statusLabel(state) + '</span>' +
+        '<small class="qss-as-note">' + new Date(s.created_at).toLocaleString("bn-BD") + '</small>' + details + '</td>' +
+      '<td>' + (state === "pending" ? '<button class="btn btn-primary btn-small" data-as-review="' + s.submission_id + '" data-state="approved">অনুমোদন</button>' : "—") + '</td>' +
+      '<td>' + (state === "pending" ? '<button class="btn btn-danger btn-small" data-as-review="' + s.submission_id + '" data-state="rejected">বাতিল</button>' : "—") + '</td>' +
+      '</tr>';
+  }
+  results.innerHTML =
+    '<div class="qss-as-result-head"><b>ফলাফল: ' + filtered.length.toLocaleString("bn-BD") + 'টি</b>' +
+    '<span>সাজানো বিভাগ: ' + new Set(filtered.map(s =>
+      s.category_key || [s.exam_year, s.board_name, s.madrasa_gender, s.class_name, s.subject_name].join("|"))
+    ).size.toLocaleString("bn-BD") + 'টি</span></div>' +
+    '<div class="qss-admin-table-wrap"><table class="qss-admin-data-table qss-answer-submissions-table"><thead><tr>' +
+    '<th>শিক্ষাবর্ষ</th><th>বোর্ড</th><th>মাদরাসার ধরন</th><th>শ্রেণি</th><th>বিষয় / কিতাব</th><th>পরিধি</th>' +
+    '<th>সদস্য আইডি</th><th>QSP কোড</th><th>উত্তরের ধরন</th><th>উত্তর / ফাইল ও অবস্থা</th><th>অনুমোদন</th><th>বাতিল</th>' +
+    '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+};
 
-if(!window.__qssAnswerSubmissionActionsBound){window.__qssAnswerSubmissionActionsBound=true;document.addEventListener("click",async e=>{
-let file=e.target.closest("[data-as-file]");if(file){try{let r=await fetch(SUPABASE_URL+"/storage/v1/object/sign/answer-submissions/"+file.dataset.asFile,{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+adminSession.access_token,"Content-Type":"application/json"},body:JSON.stringify({expiresIn:300})}),d=await r.json();if(!r.ok)throw Error("ফাইল লিংক তৈরি হয়নি");window.open(SUPABASE_URL+"/storage/v1"+d.signedURL,"_blank","noopener")}catch(x){alert(x.message)}return}let pr=e.target.closest("[data-as-print]");if(pr){let s=cache.answer_submissions.find(x=>x.submission_id===pr.dataset.asPrint),items=await api("answer_submission_items","GET","select=*&submission_id=eq."+pr.dataset.asPrint),w=window.open("","_blank");if(!w)throw Error("প্রিন্ট উইন্ডো খোলা যায়নি।");const bnDigits="০১২৩৪৫৬৭৮৯",questionNo=v=>{const raw=String(v??"").trim().replace(/[০-৯]/g,d=>String(bnDigits.indexOf(d)));const n=Number(raw);return Number.isFinite(n)?n:Number.MAX_SAFE_INTEGER};items=(items||[]).slice().sort((a,b)=>questionNo(a.question_number)-questionNo(b.question_number)||String(a.question_number||"").localeCompare(String(b.question_number||""),"bn",{numeric:true}));const author=s.author_name_snapshot||"সদস্য",memberCode=s.author_member_code_snapshot||"—",mobile=s.author_mobile_snapshot||"—",finished=s.completed_at?new Date(s.completed_at).toLocaleDateString("bn-BD"):"—",rtl=s.answer_type==="arabic";w.document.write('<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>'+esc(s.subject_name)+'</title><style>*{box-sizing:border-box}html,body{font-family:"Noto Serif Bengali","Noto Naskh Arabic",serif;color:#111;font-size:12pt;line-height:1!important}body{margin:0;padding:0}table{width:100%;border-collapse:collapse;margin:8px 0}th,td{border:1px solid #777;padding:6px}ul,ol{padding-inline-start:28px}h1{text-align:center;font-size:18pt;line-height:1!important;margin:0 0 8mm}.meta{text-align:center;border-bottom:1px solid #888;padding:0 0 5mm;margin:0 0 7mm;line-height:1!important}.q{break-inside:avoid;page-break-inside:avoid;margin:0 0 7mm}.q h3{font-size:13pt;line-height:1!important;margin:0 0 3mm}.answer{white-space:normal;text-align:justify;text-justify:inter-word;line-height:1!important;margin:0;unicode-bidi:plaintext}.answer p,.answer div,.answer li{ text-align:justify;text-justify:inter-word;line-height:1!important}.answer table{width:100%;border-collapse:collapse}.answer th,.answer td{border:1px solid #777;padding:6px}.answer-reference{line-height:1!important;margin:2mm 0 0;text-align:start}footer{position:fixed;bottom:-10mm;left:0;right:0;border-top:1px solid #777;padding-top:2mm;font-size:9pt;line-height:1!important;text-align:left}@page{size:A4;margin:16mm 18mm 20mm;@bottom-center{content:"পৃষ্ঠা " counter(page) " / " counter(pages) "  •  একাধিক পৃষ্ঠা হলে পরবর্তী পেজ দেখুন";font-size:9pt;line-height:1;font-family:serif}}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.qss-watermark{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:0;pointer-events:none;opacity:.11}.qss-watermark img{width:92mm;height:92mm;object-fit:contain}body>*:not(.qss-watermark){position:relative;z-index:1}}.qss-watermark{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:0;pointer-events:none;opacity:.11}.qss-watermark img{width:92mm;height:92mm;object-fit:contain}@media screen{body{max-width:174mm;margin:12mm auto;padding:12mm;box-shadow:0 0 8px #aaa}footer{position:static;margin-top:12mm}}</style></head><body><div class="qss-watermark" aria-hidden="true"><img src="/favicon.svg" alt=""></div><h1>'+esc(s.subject_name)+'</h1><div class="meta">সন: '+esc(s.exam_year)+' • বোর্ড: '+esc(s.board_name||"—")+' • জামাত: '+esc(s.class_name)+'</div>'+items.map(i=>'<section class="q"><h3>প্রশ্ন '+esc(i.question_number||"—")+' • জুজ '+esc(i.question_juz||"—")+'</h3><div class="question-text" dir="'+(rtl?"rtl":"ltr")+'">'+esc(i.question||"")+'</div><div class="answer" dir="'+(rtl?"rtl":"ltr")+'" style="direction:'+(rtl?"rtl":"ltr")+';text-align:justify;text-justify:inter-word">'+qssCleanAnswerHtml(i.answer)+'</div><p class="answer-reference" dir="'+(rtl?"rtl":"ltr")+'">রেফারেন্স: '+esc(i.reference_page||"—")+'</p></section>').join("")+'<footer>উত্তরপত্র প্রণয়ন: '+esc(author)+' • সদস্য আইডি: '+esc(memberCode)+' • মোবাইল: '+esc(mobile)+' • সম্পন্নের তারিখ: '+esc(finished)+'</footer></body></html>');w.document.close();w.focus();if(autoPrint)setTimeout(()=>w.print(),250);return}let b=e.target.closest("[data-as-review]");if(b)try{const row=(cache.answer_submissions||[]).find(x=>x.submission_id===b.dataset.asReview);await api("answer_submissions","PATCH","submission_id=eq."+b.dataset.asReview,{status:b.dataset.state,reviewed_at:new Date().toISOString(),reviewed_by:adminSession?.user?.id||null});if(b.dataset.state==="approved"&&row)await ensureQssVolumeForRecord("answer",row);await loadAdmin();if(b.dataset.state==="approved"&&row)await loadAdminPastPapers()}catch(x){alert(x.message)}
-});}
+if (!window.__qssAnswerSubmissionActionsBound) {
+  window.__qssAnswerSubmissionActionsBound = true;
+  document.addEventListener("click", async e => {
+    let file = e.target.closest("[data-as-file]");
+    if (file) {
+      try {
+        const path = file.dataset.asFile || "";
+        if (!path) { alert("ফাইল পাথ নেই।"); return; }
+        const r = await fetch(SUPABASE_URL + "/storage/v1/object/sign/answer-submissions/" + path.split("/").map(encodeURIComponent).join("/"), {
+          method: "POST",
+          headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + token(), "Content-Type": "application/json" },
+          body: JSON.stringify({ expiresIn: 300 })
+        });
+        const d = await r.json();
+        if (!r.ok) throw Error("ফাইল লিংক তৈরি হয়নি");
+        window.open(SUPABASE_URL + "/storage/v1" + d.signedURL, "_blank", "noopener");
+      } catch (x) { alert(x.message); }
+      return;
+    }
+    let pr = e.target.closest("[data-as-print]");
+    if (pr) {
+      try {
+        const s = (cache.answer_submissions || []).find(x => x.submission_id === pr.dataset.asPrint);
+        const items = await api("answer_submission_items", "GET",
+          "select=*&submission_id=eq." + encodeURIComponent(pr.dataset.asPrint));
+        const w = window.open("", "_blank");
+        if (!w) throw Error("প্রিন্ট উইন্ডো খোলা যায়নি।");
+        const bnDigits = "০১২৩৪৫৬৭৮৯";
+        const questionNo = v => {
+          const raw = String(v ?? "").trim().replace(/[০-৯]/g, d => String(bnDigits.indexOf(d)));
+          const n = Number(raw);
+          return Number.isFinite(n) ? n : Number.MAX_SAFE_INTEGER;
+        };
+        const sorted = (items || []).slice().sort((a, b) =>
+          questionNo(a.question_number) - questionNo(b.question_number) ||
+          String(a.question_number || "").localeCompare(String(b.question_number || ""), "bn", { numeric: true }));
+        const author = s.author_name_snapshot || "সদস্য";
+        const memberCode = s.author_member_code_snapshot || "—";
+        const mobile = s.author_mobile_snapshot || "—";
+        const finished = s.completed_at ? new Date(s.completed_at).toLocaleDateString("bn-BD") : "—";
+        const rtl = s.answer_type === "arabic";
+        w.document.write('<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>' + esc(s.subject_name) + '</title><style>' +
+          '*{box-sizing:border-box}html,body{font-family:"Noto Serif Bengali","Noto Naskh Arabic",serif;color:#111;font-size:12pt;line-height:1.5}body{margin:0;padding:0}' +
+          'table{width:100%;border-collapse:collapse;margin:8px 0}th,td{border:1px solid #777;padding:6px}' +
+          'h1{text-align:center;font-size:18pt;margin:0 0 8mm}' +
+          '.meta{text-align:center;border-bottom:1px solid #888;padding:0 0 5mm;margin:0 0 7mm}' +
+          '.q{break-inside:avoid;page-break-inside:avoid;margin:0 0 7mm}.q h3{font-size:13pt;margin:0 0 3mm}' +
+          '.answer{white-space:normal;text-align:justify;text-justify:inter-word;margin:0;unicode-bidi:plaintext}' +
+          '.answer p,.answer div,.answer li{text-align:justify;text-justify:inter-word}' +
+          '.answer table{width:100%;border-collapse:collapse}.answer th,.answer td{border:1px solid #777;padding:6px}' +
+          '.answer-reference{margin:2mm 0 0;text-align:start}' +
+          'footer{position:fixed;bottom:-10mm;left:0;right:0;border-top:1px solid #777;padding-top:2mm;font-size:9pt;text-align:left}' +
+          '@page{size:A4;margin:16mm 18mm 20mm;@bottom-center{content:"পৃষ্ঠা " counter(page) " / " counter(pages);font-size:9pt;font-family:serif}}' +
+          '@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+          '.qss-watermark{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:0;pointer-events:none;opacity:.11}' +
+          '.qss-watermark img{width:92mm;height:92mm;object-fit:contain}body>*:not(.qss-watermark){position:relative;z-index:1}}' +
+          '.qss-watermark{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:0;pointer-events:none;opacity:.11}' +
+          '.qss-watermark img{width:92mm;height:92mm;object-fit:contain}' +
+          '@media screen{body{max-width:174mm;margin:12mm auto;padding:12mm;box-shadow:0 0 8px #aaa}footer{position:static;margin-top:12mm}}' +
+          '</style></head><body><div class="qss-watermark" aria-hidden="true"><img src="/favicon.svg" alt=""></div>' +
+          '<h1>' + esc(s.subject_name) + '</h1>' +
+          '<div class="meta">সন: ' + esc(s.exam_year) + ' • বোর্ড: ' + esc(s.board_name || "—") + ' • জামাত: ' + esc(s.class_name) + '</div>' +
+          sorted.map(i =>
+            '<section class="q"><h3>প্রশ্ন ' + esc(i.question_number || "—") + ' • জুজ ' + esc(i.question_juz || "—") + '</h3>' +
+            '<div class="question-text" dir="' + (rtl ? "rtl" : "ltr") + '">' + esc(i.question || "") + '</div>' +
+            '<div class="answer" dir="' + (rtl ? "rtl" : "ltr") + '">' + qssCleanAnswerHtml(i.answer) + '</div>' +
+            '<p class="answer-reference" dir="' + (rtl ? "rtl" : "ltr") + '">রেফারেন্স: ' + esc(i.reference_page || "—") + '</p></section>'
+          ).join("") +
+          '<footer>উত্তরপত্র প্রণয়ন: ' + esc(author) + ' • সদস্য আইডি: ' + esc(memberCode) +
+          ' • মোবাইল: ' + esc(mobile) + ' • সম্পন্নের তারিখ: ' + esc(finished) + '</footer></body></html>');
+        w.document.close();
+        w.focus();
+        setTimeout(() => w.print(), 250);
+      } catch (x) { alert(x.message); }
+      return;
+    }
+    let b = e.target.closest("[data-as-review]");
+    if (b) {
+      try {
+        const row = (cache.answer_submissions || []).find(x => x.submission_id === b.dataset.asReview);
+        await api("answer_submissions", "PATCH", "submission_id=eq." + b.dataset.asReview, {
+          status: b.dataset.state,
+          reviewed_at: new Date().toISOString(),
+          reviewed_by: adminSession?.user?.id || null
+        });
+        if (b.dataset.state === "approved" && row && typeof ensureQssVolumeForRecord === "function") {
+          try { await ensureQssVolumeForRecord("answer", row); } catch (e) { console.warn("volume ensure failed", e); }
+        }
+        await loadAdmin();
+      } catch (x) { alert(x.message); }
+    }
+  });
+}
+
+if (typeof adminSession !== "undefined" && adminSession) window.renderAdminAnswerSubmissions();
 </script>
 </section>
