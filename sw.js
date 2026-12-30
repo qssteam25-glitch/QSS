@@ -1,10 +1,54 @@
-const CACHE_NAME="qss-shell-v31";
-const APP_SHELL=["/","/index.html","/smart-search.html","/digital-library.html","/user.html","/user_dashboard.html","/admin_panel.html","/admin_dashboard.html","/assets/css/qss.css","/assets/js/qss-app.js","/assets/js/qss-smart-search.js","/assets/js/qss-digital-library.js","/favicon.svg","/manifest.webmanifest","/offline.html","/super_admin_hub.html","/assets/js/qss-admin-module-loader.js","/admin/modules/manage-questions.html","/admin/modules/manage-paper-boards.html","/admin/modules/manage-paper-classes.html","/admin/modules/manage-paper-subjects.html","/admin/modules/manage-answer-submissions.html","/admin/modules/manage-answer-sales.html","/admin/modules/manage-past-papers.html","/admin/modules/manage-question-volumes.html","/admin/modules/manage-answer-volumes.html","/admin/modules/manage-paper-orders.html","/admin/modules/manage-paper-payments.html","/admin/modules/manage-invoices.html","/admin/modules/manage-books.html","/admin/modules/manage-users.html","/admin/modules/manage-orders.html","/admin/modules/manage-payments.html","/admin/modules/manage-marhala.html","/admin/modules/manage-categories.html","/admin/modules/manage-promo.html","/admin/modules/manage-homepage.html","/admin/modules/manage-settings.html","/admin/modules/manage-practice.html","/admin/modules/manage-notifications.html","/admin/modules/manage-audit.html","/admin/modules/manage-support.html","/admin/modules/manage-library.html","/admin/modules/manage-reports.html","/admin/modules/manage-admins.html"];
+const CACHE_NAME="qss-shell-v32";
+
+const APP_SHELL=[
+  "/","/index.html","/user.html","/user_dashboard.html",
+  "/admin_panel.html","/super_admin_hub.html","/offline.html",
+  "/smart-search.html","/digital-library.html",
+  "/assets/css/qss.css","/assets/js/qss-app.js",
+  "/assets/js/qss-smart-search.js","/assets/js/qss-digital-library.js",
+  "/assets/js/qss-admin-module-loader.js",
+  "/favicon.svg","/manifest.webmanifest",
+  "/admin/modules/manage-questions.html",
+  "/admin/modules/manage-paper-boards.html",
+  "/admin/modules/manage-paper-classes.html",
+  "/admin/modules/manage-paper-subjects.html",
+  "/admin/modules/manage-answer-submissions.html",
+  "/admin/modules/manage-member-demands.html",
+  "/admin/modules/manage-answer-sales.html",
+  "/admin/modules/manage-past-papers.html",
+  "/admin/modules/manage-question-volumes.html",
+  "/admin/modules/manage-answer-volumes.html",
+  "/admin/modules/manage-paper-orders.html",
+  "/admin/modules/manage-paper-payments.html",
+  "/admin/modules/manage-invoices.html",
+  "/admin/modules/manage-books.html",
+  "/admin/modules/manage-users.html",
+  "/admin/modules/manage-orders.html",
+  "/admin/modules/manage-payments.html",
+  "/admin/modules/manage-marhala.html",
+  "/admin/modules/manage-categories.html",
+  "/admin/modules/manage-promo.html",
+  "/admin/modules/manage-homepage.html",
+  "/admin/modules/manage-settings.html",
+  "/admin/modules/manage-practice.html",
+  "/admin/modules/manage-notifications.html",
+  "/admin/modules/manage-audit.html",
+  "/admin/modules/manage-support.html",
+  "/admin/modules/manage-library.html",
+  "/admin/modules/manage-reports.html",
+  "/admin/modules/manage-admins.html"
+];
 const API_PREFIXES=["/rest/","/auth/","/functions/","/storage/"];
 self.addEventListener("install",event=>{
  event.waitUntil((async()=>{
   const cache=await caches.open(CACHE_NAME);
-  await Promise.all(APP_SHELL.map(async path=>{try{const response=await fetch(path,{cache:"reload"});if(response.ok)await cache.put(path,response);}catch(e){}}));
+  await Promise.all(APP_SHELL.map(async path=>{
+   try{
+    const response=await fetch(path,{cache:"reload"});
+    if(response.ok){await cache.put(path,response);}
+    else{console.warn("SW preload failed:",path,response.status);}
+   }catch(e){console.warn("SW preload error:",path,e.message);}
+  }));
   await self.skipWaiting();
  })());
 });
@@ -22,7 +66,9 @@ self.addEventListener("fetch",event=>{
     const response=await fetch(request,{cache:"no-store"});
     if(response.ok){const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put(url.pathname,copy));}
     return response;
-   }catch(e){return await caches.match(url.pathname)||await caches.match("/index.html")||await caches.match("/offline.html")||Response.error();}
+   }catch(e){
+    return await caches.match(url.pathname)||await caches.match("/index.html")||await caches.match("/offline.html")||Response.error();
+   }
   })());
   return;
  }
