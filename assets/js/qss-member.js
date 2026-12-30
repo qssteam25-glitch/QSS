@@ -1,0 +1,566 @@
+/* QSS member dashboard feature controller
+ * Uses the existing Supabase session, REST API, RLS policies and QSS edge function.
+ */
+(() => {
+  "use strict";
+  if (document.body.dataset.qssPage !== "user-dashboard") return;
+  if (window.__qssMemberFeaturesReady) return;
+  window.__qssMemberFeaturesReady = true;
+
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const money = v => "৳" + Number(v || 0).toLocaleString("bn-BD");
+  const date = v => v ? new Date(v).toLocaleString("bn-BD",{dateStyle:"medium",timeStyle:"short"}) : "—";
+  const qs = o => Object.entries(o).filter(([,v])=>v!==undefined&&v!==null&&v!=="").map(([k,v])=>k+"="+encodeURIComponent(v)).join("&");
+  const api = (...args) => window.api(...args);
+  const cache = {
+    profile:null, boards:[], classes:[], subjects:[], settings:{}, submissions:[], demands:[],
+    orders:[], paperPurchases:[], volumePurchases:[], listings:[], listingAnswers:[],
+    pastPapers:[], volumes:[], notifications:[], tickets:[], favorites:[], downloads:[],
+    invoices:[], questions:[], practiceHistory:[], library:[]
+  };
+  let userId = "";
+  let currentDraft = null;
+  let practiceQuestions = [];
+  let practiceResult = null;
+  let selectedListing = null;
+
+  function status(id, message, error=false) {
+    const el=$(id); if(!el)return;
+    el.textContent=message;
+    el.style.color=error?"#b42318":"";
+  }
+  function empty(host,message){ if(host)host.innerHTML='<div class="empty">'+esc(message)+'</div>'; }
+  function opts(el, rows, value, label, first="নির্বাচন করুন") {
+    if(!el)return;
+    const old=el.value;
+    el.innerHTML='<option value="">'+esc(first)+'</option>'+rows.map(r=>'<option value="'+esc(r[value])+'">'+esc(r[label])+'</option>').join("");
+    if(rows.some(r=>String(r[value])===old))el.value=old;
+  }
+  function profileApproved() {
+    return !!cache.profile && cache.profile.is_active===true && String(cache.profile.status||"").toLowerCase()==="approved";
+  }
+  function requireApproved() {
+    if(profileApproved())return true;
+    alert("আপনার সদস্যপদ এখনো অনুমোদিত/সক্রিয় নয়। অনুমোদনের পর এই সুবিধা ব্যবহার করতে পারবেন।");
+    return false;
+  }
+  async function loadRows(table, query) {
+    try { const r=await api(table,"GET",query,null,false); return Array.isArray(r)?r:[]; }
+    catch(e){ console.warn("QSS member load",table,e); return []; }
+  }
+  async function loadSettings() {
+    const rows=await loadRows("settings","select=key,value");
+    cache.settings=Object.fromEntries(rows.map(r=>[r.key,r.value]));
+  }
+  async function loadMemberData() {
+    const s=window.getMemberSession?.();
+    if(!s?.user?.id)throw new Error("সদস্য সেশন পাওয়া যায়নি। আবার লগইন করুন।");
+    userId=s.user.id;
+    const [profile,boards,classes,subjects,submissions,demands,orders,papers,volPurchases,
+      listings,past,volumes,notifications,tickets,favorites,downloads,invoices,questions,
+      practiceHistory,library]=await Promise.all([
+      loadRows("users",qs({select:"*",user_id:"eq."+userId})),
+      loadRows("paper_boards","select=*&is_active=eq.true&order=sort_order.asc,board_name.asc"),
+      loadRows("paper_classes","select=*&is_active=eq.true&order=sort_order.asc,class_name.asc"),
+      loadRows("paper_subjects","select=*&is_active=eq.true&order=subject_name.asc"),
+      loadRows("answer_submissions",qs({select:"*",user_id:"eq."+userId,order:"created_at.desc"})),
+      loadRows("qss_member_demands",qs({select:"*",user_id:"eq."+userId,order:"created_at.desc"})),
+      loadRows("question_paper_orders",qs({select:"*",user_id:"eq."+userId,order:"created_at.desc"})),
+      loadRows("qss_paper_purchases",qs({select:"*",user_id:"eq."+userId,order:"created_at.desc"})),
+      loadRows("qss_volume_purchases",qs({select:"*",user_id:"eq."+userId,order:"created_at.desc"})),
+      loadRows("answer_marketplace_listings","select=*&status=eq.approved&order=created_at.desc"),
+      loadRows("qss_past_papers","select=*&is_published=eq.true&order=created_at.desc"),
+      loadRows("qss_paper_volumes","select=*&is_published=eq.true&order=created_at.desc"),
+      loadRows("qss_notifications",qs({select:"*",user_id:"eq."+userId,order:"created_at.desc"})),
+      loadRows("qss_support_tickets",qs({select:"*",user_id:"eq."+userId,order:"created_at.desc"})),
+      loadRows("qss_favorites",qs({select:"*",user_id:"eq."+userId,order:"created_at.desc"})),
+      loadRows("qss_download_logs",qs({select:"*",user_id:"eq."+userId,order:"created_at.desc"})),
+      loadRows("qss_invoices",qs({select:"*",user_id:"eq."+userId,order:"created_at.desc"})),
+      loadRows("questions",qs({select:"*",user_id:"eq."+userId,order:"created_at.desc"})),
+      loadRows("qss_practice_attempts",qs({select:"*",user_id:"eq."+userId,order:"created_at.desc"})),
+      loadRows("qss_library_resources","select=*&is_active=eq.true&order=sort_order.asc,created_at.desc")
+    ]);
+    cache.profile=profile[0]||null; cache.boards=boards; cache.classes=classes; cache.subjects=subjects;
+    cache.submissions=submissions; cache.demands=demands; cache.orders=orders; cache.paperPurchases=papers;
+    cache.volumePurchases=volPurchases; cache.listings=listings; cache.pastPapers=past; cache.volumes=volumes;
+    cache.notifications=notifications; cache.tickets=tickets; cache.favorites=favorites; cache.downloads=downloads;
+    cache.invoices=invoices; cache.questions=questions; cache.practiceHistory=practiceHistory; cache.library=library;
+    await loadSettings();
+    const listingIds=listings.map(x=>x.submission_id).filter(Boolean);
+    if(listingIds.length){
+      const ids="("+listingIds.join(",")+")";
+      cache.listingAnswers=await loadRows("answer_submissions","select=submission_id,exam_year,class_name,subject_name,answer_type,coverage_type,answer_code,created_at,submission_mode&submission_id=in."+encodeURIComponent(ids));
+    }
+    renderAll();
+  }
+
+  function renderAll(){
+    const p=cache.profile||{};
+    const name=p.name||window.getMemberSession?.()?.user?.user_metadata?.full_name||"সদস্য";
+    const code=p.member_code||p.code||"—";
+    if($("member-welcome"))$("member-welcome").textContent="স্বাগতম, "+name;
+    if($("member-summary"))$("member-summary").innerHTML='<b>সদস্য আইডি:</b> '+esc(code)+'　<span class="badge">'+esc(p.status||"অবস্থা যাচাই হয়নি")+'</span>'+
+      (p.rejection_reason?'<p>'+esc(p.rejection_reason)+'</p>':"");
+    if($("member-overview-name"))$("member-overview-name").textContent=name;
+    if($("member-overview-code"))$("member-overview-code").textContent="সদস্য আইডি: "+code;
+    if($("member-overview-answer-total"))$("member-overview-answer-total").textContent=cache.submissions.length.toLocaleString("bn-BD");
+    if($("member-overview-answer-approved"))$("member-overview-answer-approved").textContent=cache.submissions.filter(x=>x.status==="approved").length.toLocaleString("bn-BD");
+    if($("member-overview-answer-pending"))$("member-overview-answer-pending").textContent=cache.submissions.filter(x=>["pending","draft"].includes(x.status)).length.toLocaleString("bn-BD");
+    if($("member-overview-order-total"))$("member-overview-order-total").textContent=(cache.orders.length+cache.paperPurchases.length+cache.volumePurchases.length).toLocaleString("bn-BD");
+    if($("member-overview-download-total"))$("member-overview-download-total").textContent=cache.downloads.length.toLocaleString("bn-BD");
+    renderSelects(); renderSubmissions(); renderDemands(); renderOrders(); renderPastPapers(); renderVolumes();
+    renderMarketplace(); renderQuestions(); renderInvoices(); renderNotifications(); renderTickets();
+    renderFavorites(); renderDownloads(); renderPracticeHistory(); renderPaymentInstructions();
+  }
+
+  function renderSelects(){
+    const boardRows=cache.boards;
+    ["past-board","qvol-board","avol-board","ans-board","demand-board","paper-board","avm-board"].forEach(id=>opts($(id),boardRows,"board_name","board_name","সকল বোর্ড"));
+    const years=[...new Set(cache.pastPapers.map(x=>x.exam_year).concat(cache.volumes.map(x=>x.exam_year)).filter(Boolean))].sort().reverse().map(x=>({v:x}));
+    ["past-year","qvol-year","avol-year","avm-year","ans-year"].forEach(id=>opts($(id),years,"v","v","সকল সন"));
+    ["past-board","qvol-board","avol-board","ans-board","demand-board","paper-board"].forEach(id=>$(id)?.addEventListener("change",()=>refreshClasses(id)));
+    ["past-gender","qvol-gender","avol-gender","ans-gender","demand-gender","paper-gender"].forEach(id=>$(id)?.addEventListener("change",()=>refreshClasses(id)));
+    ["past-class","qvol-class","avol-class","ans-class","demand-class","paper-class"].forEach(id=>$(id)?.addEventListener("change",()=>refreshSubjects(id)));
+    $("ans-year")?.addEventListener("change",updateAnswerMode);
+    $("ans-type")?.addEventListener("change",updateAnswerMode);
+    $("ans-mode")?.addEventListener("change",toggleAnswerMode);
+    $("paper-subject")?.addEventListener("change",updatePaperPrice);
+    ["past-year","past-board","past-gender","past-class","past-subject","qvol-year","qvol-board","qvol-gender","qvol-class","avol-year","avol-board","avol-gender","avol-class","avol-subject","avm-year","avm-board","avm-gender","avm-class","avm-subject"].forEach(id=>$(id)?.addEventListener("change",()=>{renderPastPapers();renderVolumes();renderMarketplace();}));
+    refreshClasses("past-board");refreshClasses("qvol-board");refreshClasses("avol-board");refreshClasses("ans-board");refreshClasses("demand-board");refreshClasses("paper-board");
+  }
+  function genderFor(id){
+    const map={"past-board":"past-gender","qvol-board":"qvol-gender","avol-board":"avol-gender","ans-board":"ans-gender","demand-board":"demand-gender","paper-board":"paper-gender"};
+    return $(map[id])?.value||"";
+  }
+  function classFor(id){
+    const map={"past-board":"past-class","qvol-board":"qvol-class","avol-board":"avol-class","ans-board":"ans-class","demand-board":"demand-class","paper-board":"paper-class"};
+    return $(map[id]);
+  }
+  function subjectFor(id){
+    const map={"past-board":"past-subject","avol-board":"avol-subject","ans-board":"ans-subject","demand-board":"demand-subject","paper-board":"paper-subject"};
+    return $(map[id]);
+  }
+  function refreshClasses(boardId){
+    const board=$(boardId)?.value||"",gender=genderFor(boardId),el=classFor(boardId);
+    if(!el)return;
+    const rows=cache.classes.filter(x=>(!board||x.board_name===board)&&(!gender||x.madrasa_gender===gender));
+    opts(el,rows,"class_name","class_name","শ্রেণি নির্বাচন করুন");
+    el.disabled=!rows.length;
+    if(subjectFor(boardId)){opts(subjectFor(boardId),[],"subject_id","subject_name","আগে শ্রেণি নির্বাচন করুন");subjectFor(boardId).disabled=true;}
+    refreshSubjects(boardId);
+  }
+  function refreshSubjects(boardId){
+    const board=$(boardId)?.value||"",gender=genderFor(boardId),klass=classFor(boardId)?.value||"",el=subjectFor(boardId);
+    if(!el)return;
+    const rows=cache.subjects.filter(x=>(!board||x.board===board)&&(!gender||x.madrasa_gender===gender)&&(!klass||x.class_name===klass));
+    opts(el,rows,"subject_id","subject_name","বিষয় / কিতাব নির্বাচন করুন");
+    el.disabled=!klass||!rows.length;
+    if(boardId==="ans-board")updateAnswerMode();
+    if(boardId==="paper-board")updatePaperPrice();
+  }
+
+  function renderSubmissions(){
+    const host=$("my-answer-submissions");if(!host)return;
+    if(!cache.submissions.length){empty(host,"এখনো কোনো উত্তরপত্র জমা দেননি।");return;}
+    host.innerHTML=cache.submissions.map(s=>'<article class="paper-order-card"><h4>'+esc(s.subject_name)+' • '+esc(s.exam_year)+'</h4><p class="sub">'+esc(s.board_name||"")+' • '+esc(s.class_name)+' • '+esc(s.answer_type)+'</p><p>অবস্থা: <b>'+esc(s.status)+'</b> '+(s.answer_code?'• কোড: '+esc(s.answer_code):"")+'</p><p class="sub">'+date(s.created_at)+'</p>'+(s.admin_note?'<p>'+esc(s.admin_note)+'</p>':"")+(s.pdf_path?'<button class="btn btn-soft btn-small" data-own-answer="'+esc(s.submission_id)+'">নিজের PDF দেখুন</button>':"")+(s.status==="draft"?'<button class="btn btn-soft btn-small" data-resume-draft="'+esc(s.submission_id)+'">খসড়া চালু করুন</button>':"")+'</article>').join("");
+  }
+  function renderDemands(){
+    const host=$("member-demand-list");if(!host)return;
+    if(!cache.demands.length){empty(host,"এখনো কোনো চাহিদা জমা দেননি।");return;}
+    host.innerHTML=cache.demands.map(x=>'<article class="paper-order-card"><b>'+esc(x.subject_name)+'</b><p>'+esc(x.exam_year)+' • '+esc(x.board_name)+' • '+esc(x.class_name)+'</p><p>অবস্থা: '+esc(x.status)+' '+(x.price!=null?'• মূল্য: '+money(x.price):"")+'</p>'+(x.admin_note?'<p>'+esc(x.admin_note)+'</p>':"")+'<small>'+date(x.created_at)+'</small></article>').join("");
+  }
+  function renderOrders(){
+    const host=$("member-paper-orders");if(host){
+      const rows=cache.orders;
+      host.innerHTML=rows.length?rows.map(x=>'<article class="paper-order-card"><b>'+esc(x.subject_name)+'</b><p>'+esc(x.order_code||x.display_order_no||"অর্ডার")+' • '+money(x.amount)+'</p><p>অবস্থা: '+esc(x.status)+'</p>'+(x.admin_note?'<p>'+esc(x.admin_note)+'</p>':"")+(x.file_path&&x.status==="approved"?'<button class="btn btn-soft btn-small" data-question-order="'+esc(x.order_id)+'">PDF ডাউনলোড</button>':"")+'</article>').join(""):'<div class="empty">কোনো অর্ডার নেই।</div>';
+    }
+    const list=$("member-invoice-list");
+    if(list&&cache.invoices.length)renderInvoices();
+  }
+  function renderPastPapers(){
+    const host=$("past-paper-list");if(!host)return;
+    const f={exam_year:$("past-year")?.value,board_name:$("past-board")?.value,madrasa_gender:$("past-gender")?.value,class_name:$("past-class")?.value,subject_name:$("past-subject")?.value};
+    const rows=cache.pastPapers.filter(x=>Object.entries(f).every(([k,v])=>!v||String(x[k]||"")===v));
+    host.innerHTML=rows.length?rows.map(x=>{
+      const purchase=cache.paperPurchases.find(p=>p.paper_id===x.paper_id&&p.status==="approved");
+      const pending=cache.paperPurchases.some(p=>p.paper_id===x.paper_id&&p.status==="pending");
+      return '<article class="paper-order-card"><h4>'+esc(x.title||x.subject_name)+'</h4><p>'+esc(x.exam_year)+' • '+esc(x.board_name||"")+' • '+esc(x.class_name)+' • '+esc(x.subject_name)+'</p><b>'+ (Number(x.price)>0?money(x.price):"বিনামূল্যে")+'</b><p>'+(Number(x.price)===0||purchase?'<button class="btn btn-primary btn-small" data-past-download="'+esc(x.paper_id)+'">PDF দেখুন / ডাউনলোড</button>':pending?'পেমেন্ট যাচাইাধীন':'<button class="btn btn-primary btn-small" data-past-buy="'+esc(x.paper_id)+'">ক্রয় করুন</button>')+'</p><button class="btn btn-soft btn-small" data-favorite-type="past_paper" data-favorite-id="'+esc(x.paper_id)+'">☆ সংরক্ষণ</button></article>';
+    }).join(""):'<div class="empty">নির্বাচিত শর্তে কোনো প্রশ্নপত্র পাওয়া যায়নি।</div>';
+  }
+  function renderVolumes(){
+    const q=$("question-volume-list"),a=$("answer-volume-list");
+    const render=(host,type,filters)=>{
+      if(!host)return;
+      const rows=cache.volumes.filter(v=>v.volume_type===type&&Object.entries(filters).every(([k,val])=>!val||String(v[k]||"")===val));
+      host.innerHTML=rows.length?rows.map(v=>{
+        const purchase=cache.volumePurchases.find(p=>p.volume_id===v.volume_id&&p.status==="approved");
+        const pending=cache.volumePurchases.some(p=>p.volume_id===v.volume_id&&p.status==="pending");
+        return '<article class="paper-order-card"><h4>'+esc(v.title)+'</h4><p>'+esc(v.exam_year)+' • '+esc(v.board_name||"")+' • '+esc(v.class_name)+' • '+esc(v.subject_name||"")+'</p><b>'+money(v.price)+'</b><p>'+(Number(v.price)===0||purchase?'<button class="btn btn-primary btn-small" data-volume-open="'+esc(v.volume_id)+'">ভলিউম খুলুন</button>':pending?'পেমেন্ট যাচাইাধীন':'<button class="btn btn-primary btn-small" data-volume-buy="'+esc(v.volume_id)+'">ভলিউম ক্রয় করুন</button>')+'</p><button class="btn btn-soft btn-small" data-favorite-type="volume" data-favorite-id="'+esc(v.volume_id)+'">☆ সংরক্ষণ</button></article>';
+      }).join(""):'<div class="empty">কোনো প্রকাশিত ভলিউম পাওয়া যায়নি।</div>';
+    };
+    render(q,"question",{exam_year:$("qvol-year")?.value,board_name:$("qvol-board")?.value,madrasa_gender:$("qvol-gender")?.value,class_name:$("qvol-class")?.value});
+    render(a,"answer",{exam_year:$("avol-year")?.value,board_name:$("avol-board")?.value,madrasa_gender:$("avol-gender")?.value,class_name:$("avol-class")?.value,subject_name:$("avol-subject")?.value});
+  }
+  function renderMarketplace(){
+    const host=$("answer-purchase-listings");if(!host)return;
+    const f={exam_year:$("avm-year")?.value,board_name:$("avm-board")?.value,madrasa_gender:$("avm-gender")?.value,class_name:$("avm-class")?.value};
+    const rows=cache.listings.filter(l=>{const s=cache.listingAnswers.find(x=>x.submission_id===l.submission_id);return s&&Object.entries(f).every(([k,v])=>!v||String(s[k]||"")===v);});
+    host.innerHTML=rows.length?rows.map(l=>{
+      const s=cache.listingAnswers.find(x=>x.submission_id===l.submission_id);
+      const access=cache.purchasesAccess?.some(x=>x.listing_id===l.listing_id);
+      const requested=cache.answerRequests?.some(x=>x.listing_id===l.listing_id&&x.status==="pending");
+      return '<article class="paper-order-card"><h4>'+esc(s.subject_name)+'</h4><p>'+esc(s.exam_year)+' • '+esc(s.board_name||"")+' • '+esc(s.class_name)+' • '+esc(s.answer_type)+'</p><b>'+money(l.price)+'</b><p>'+(access?'<button class="btn btn-primary btn-small" data-answer-open="'+esc(l.submission_id)+'">উত্তরপত্র খুলুন</button>':requested?'আপনার পেমেন্ট যাচাইাধীন':'<button class="btn btn-primary btn-small" data-answer-buy="'+esc(l.listing_id)+'">ক্রয় / পেমেন্ট</button>')+'</p><button class="btn btn-soft btn-small" data-favorite-type="answer" data-favorite-id="'+esc(l.listing_id)+'">☆ সংরক্ষণ</button></article>';
+    }).join(""):'<div class="empty">এখনো কোনো অনুমোদিত উত্তরপত্র প্রকাশিত হয়নি।</div>';
+    const req=$("my-answer-purchases");
+    if(req)req.innerHTML=(cache.answerRequests||[]).length?cache.answerRequests.map(x=>'<p class="paper-order-card">অর্ডার '+esc(x.display_order_no||"")+' • '+money(x.amount)+' • '+esc(x.status)+'</p>').join(""):'<div class="empty">কোনো ক্রয় অনুরোধ নেই।</div>';
+    const purchased=$("my-purchased-answers");
+    if(purchased)purchased.innerHTML=(cache.purchasesAccess||[]).length?cache.purchasesAccess.map(x=>'<p class="paper-order-card"><button class="btn btn-soft btn-small" data-answer-open="'+esc(x.submission_id)+'">ক্রয়কৃত উত্তরপত্র খুলুন</button></p>').join(""):'<div class="empty">এখনো কোনো উত্তরপত্র ক্রয় করেননি।</div>';
+  }
+  function renderQuestions(){
+    const host=$("my-questions");if(!host)return;
+    host.innerHTML='<div class="panel-head"><div><h3>❓ আমার প্রশ্ন</h3><p class="sub">প্রশ্ন জমা দিন এবং উত্তর/অবস্থা দেখুন।</p></div></div><form id="member-question-form"><div class="field"><label>প্রশ্ন *</label><textarea id="member-question-text" rows="4" maxlength="5000" required placeholder="আপনার প্রশ্ন লিখুন"></textarea></div><button class="btn btn-primary" type="submit">প্রশ্ন জমা দিন</button><p id="member-question-status" class="status"></p></form><div class="divider"></div><div id="member-question-list"></div>';
+    $("member-question-list").innerHTML=cache.questions.length?cache.questions.map(q=>'<article class="paper-order-card"><b>'+esc(q.question)+'</b><p>অবস্থা: '+esc(q.status)+'</p>'+(q.answer?'<div class="notice">'+esc(q.answer)+'</div>':"")+'<small>'+date(q.created_at)+'</small></article>').join(""):'<div class="empty">এখনো কোনো প্রশ্ন জমা দেননি।</div>';
+  }
+  function renderInvoices(){
+    const host=$("member-invoice-list");if(!host)return;
+    host.innerHTML=cache.invoices.length?cache.invoices.map(i=>{
+      const snap=i.invoice_snapshot||{};
+      return '<article class="paper-order-card"><h4>ইনভয়েস #'+esc(i.invoice_no)+'</h4><p>'+esc(i.source_type)+' • '+money(i.total_amount)+' • '+esc(i.status)+'</p><small>'+date(i.created_at)+'</small><button class="btn btn-soft btn-small" data-print-invoice="'+esc(i.invoice_id)+'">প্রিন্ট</button><pre style="white-space:pre-wrap">'+esc(JSON.stringify(snap,null,2))+'</pre></article>';
+    }).join(""):'<div class="empty">অনুমোদিত ইনভয়েস এখনো নেই।</div>';
+  }
+  function renderNotifications(){
+    const host=$("member-notification-list");if(!host)return;
+    host.innerHTML=cache.notifications.length?cache.notifications.map(n=>'<article class="paper-order-card"><b>'+esc(n.title)+'</b><p>'+esc(n.message)+'</p><small>'+date(n.created_at)+' • '+(n.is_read?"পঠিত":"অপঠিত")+'</small>'+(n.is_read?"":'<button class="btn btn-soft btn-small" data-read-notification="'+esc(n.notification_id)+'">পড়েছি</button>')+'</article>').join(""):'<div class="empty">কোনো নোটিফিকেশন নেই।</div>';
+  }
+  function renderTickets(){
+    const host=$("member-support-list");if(!host)return;
+    host.innerHTML=cache.tickets.length?cache.tickets.map(t=>'<article class="paper-order-card"><b>'+esc(t.subject)+'</b><p>'+esc(t.message)+'</p><p>অবস্থা: '+esc(t.status)+'</p>'+(t.admin_reply?'<div class="notice">অ্যাডমিনের উত্তর: '+esc(t.admin_reply)+'</div>':"")+'<small>'+date(t.created_at)+'</small></article>').join(""):'<div class="empty">কোনো সহায়তা অনুরোধ নেই।</div>';
+  }
+  function favoriteTitle(f){
+    const type=f.resource_type,id=f.resource_id;
+    const rows=type==="past_paper"?cache.pastPapers:type==="volume"?cache.volumes:type==="library"?cache.library:type==="answer"?cache.listings:[];
+    const x=rows.find(r=>String(r.paper_id||r.volume_id||r.resource_id||r.listing_id)===String(id));
+    return x?.title||x?.subject_name||x?.book_name||x?.title||"সংরক্ষিত রিসোর্স";
+  }
+  function renderFavorites(){
+    const host=$("member-favorites-list");if(!host)return;
+    host.innerHTML=cache.favorites.length?cache.favorites.map(f=>'<article class="paper-order-card"><b>'+esc(favoriteTitle(f))+'</b><p>'+esc(f.resource_type)+'</p><button class="btn btn-soft btn-small" data-remove-favorite="'+esc(f.favorite_id)+'">সরিয়ে দিন</button></article>').join(""):'<div class="empty">আপনি এখনো কিছু সংরক্ষণ করেননি।</div>';
+  }
+  function renderDownloads(){
+    const host=$("member-download-history");if(!host)return;
+    host.innerHTML=cache.downloads.length?cache.downloads.map(d=>'<article class="paper-order-card"><b>'+esc(d.resource_label||d.resource_type)+'</b><p>'+esc(d.resource_type)+' • '+date(d.created_at)+'</p></article>').join(""):'<div class="empty">কোনো ডাউনলোড ইতিহাস নেই।</div>';
+  }
+  function renderPracticeHistory(){
+    const host=$("practice-history");if(!host)return;
+    host.innerHTML=cache.practiceHistory.length?cache.practiceHistory.map(x=>'<article class="paper-order-card"><b>'+esc(x.subject)+'</b><p>'+x.correct_answers+'/'+x.total_questions+' সঠিক • '+Number(x.score).toLocaleString("bn-BD")+'%</p><small>'+date(x.created_at)+'</small></article>').join(""):'<div class="empty">এখনো কোনো অনুশীলন সম্পন্ন করেননি।</div>';
+    const subjects=[...new Set(cache.practiceHistory.map(x=>x.subject).concat(cache.subjects.map(x=>x.subject_name)).filter(Boolean))].map(x=>({name:x}));
+    opts($("practice-subject"),subjects,"name","name","বিষয় নির্বাচন করুন");
+  }
+  function renderPaymentInstructions(){
+    const method=$("paper-method")?.value||"";
+    const info=$("paper-payment-info");
+    if(info)info.textContent=method?(cache.settings["payment_"+method.toLowerCase()]||"পেমেন্টের তথ্য অ্যাডমিনের কাছ থেকে সংগ্রহ করুন।"):"পেমেন্ট মাধ্যম নির্বাচন করলে পরিশোধের নির্দেশনা দেখানো হবে।";
+  }
+  function updatePaperPrice(){
+    const s=cache.subjects.find(x=>x.subject_id===$("paper-subject")?.value);
+    if($("paper-price"))$("paper-price").value=s?money(s.price):"বিষয় নির্বাচন করুন";
+  }
+
+  async function edgePast(action, fields={}){
+    const session=window.getMemberSession?.();
+    const fd=new FormData();fd.set("action",action);
+    Object.entries(fields).forEach(([k,v])=>fd.set(k,String(v)));
+    const response=await fetch(window.SUPABASE_URL+"/functions/v1/qss-past-papers",{method:"POST",headers:{apikey:window.SUPABASE_ANON_KEY,Authorization:"Bearer "+session.access_token},body:fd});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data.error||"অনুরোধ সম্পন্ন হয়নি");
+    return data;
+  }
+  async function logDownload(type,id,label){
+    try{await api("rpc/qss_log_download","POST","",{p_resource_type:type,p_resource_id:String(id),p_resource_label:label},false);}
+    catch(e){console.warn("download log",e);}
+  }
+  async function signedAnswerFile(path){
+    const session=window.getMemberSession?.();
+    const res=await fetch(window.SUPABASE_URL+"/storage/v1/object/sign/answer-submissions/"+path.split("/").map(encodeURIComponent).join("/") ,{
+      method:"POST",headers:{apikey:window.SUPABASE_ANON_KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({expiresIn:300})
+    });
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok)throw new Error(data.message||"ফাইল খোলা যায়নি");
+    return data.signedURL||data.signedUrl;
+  }
+  async function openAnswer(submissionId){
+    const s=cache.submissions.find(x=>x.submission_id===submissionId);
+    const access=(cache.purchasesAccess||[]).find(x=>x.submission_id===submissionId);
+    if(!s&&!access)throw new Error("ক্রয় অনুমোদিত হয়নি।");
+    if(s?.submission_mode==="typed"){
+      const items=await loadRows("answer_submission_items",qs({select:"*",submission_id:"eq."+submissionId,order:"sort_order.asc"}));
+      const w=window.open("","_blank");if(!w)throw new Error("পপ-আপ অনুমতি দিন।");
+      w.document.write("<!doctype html><html lang='bn'><meta charset='utf-8'><title>QSS উত্তরপত্র</title><body style='font-family:serif;padding:24px'>"+items.map(x=>"<h3>"+esc(x.question_number||"প্রশ্ন")+" "+esc(x.question||"")+"</h3><p style='white-space:pre-wrap'>"+esc(x.answer)+"</p>").join("")+"</body></html>");w.document.close();return;
+    }
+    const path=s?.pdf_path;
+    if(!path)throw new Error("PDF ফাইলের ঠিকানা পাওয়া যায়নি।");
+    const url=await signedAnswerFile(path);window.open(url,"_blank","noopener");
+    await logDownload("answer",submissionId,s.subject_name||"উত্তরপত্র");
+  }
+
+  function updateAnswerMode(){
+    const ready=!!$("ans-year")?.value&&!!$("ans-board")?.value&&!!$("ans-gender")?.value&&!!$("ans-class")?.value&&!!$("ans-subject")?.value&&!!$("ans-type")?.value;
+    const mode=$("ans-mode");if(mode)mode.disabled=!ready;
+    if(!ready){$("ans-mode-hint").textContent="সন, বোর্ড, ধরন, জামাত, বিষয় ও ভাষা নির্বাচন করুন।";return;}
+    $("ans-mode-hint").textContent="PDF/মূল ফাইল আপলোড অথবা অনলাইনে উত্তর লিখুন।";
+    checkAnswerMatch().catch(e=>status("ans-match-status",e.message,true));
+  }
+  async function checkAnswerMatch(){
+    const r=await api("rpc/check_answer_submission_match","POST","",{p_exam_year:$("ans-year").value,p_subject_name:$("ans-subject").selectedOptions[0]?.textContent||"",p_juz:null},false);
+    if(r?.full_uploaded)status("ans-match-status","এই সন ও কিতাবের পূর্ণাঙ্গ ফাইল আগে জমা হয়েছে। পুনরায় জমা দেওয়ার আগে যাচাই করুন।",true);
+    else status("ans-match-status","তথ্য যাচাই সম্পন্ন। জমা দেওয়া যাবে।");
+  }
+  function toggleAnswerMode(){
+    const mode=$("ans-mode")?.value,files=mode==="files",typed=mode==="typed";
+    $("ans-file-fields")?.classList.toggle("hidden",!files);
+    $("ans-typed-fields")?.classList.toggle("hidden",!typed);
+    ["ans-pdf","ans-source"].forEach(id=>{const el=$(id);if(el){el.disabled=!files;el.required=files;}});
+    if(typed&&!$("ans-items").children.length)addAnswerItem();
+  }
+  function addAnswerItem(item={}){
+    const host=$("ans-items");if(!host)return;
+    const box=document.createElement("div");box.className="paper-order-box answer-item";
+    box.innerHTML='<div class="form-row"><div class="field"><label>প্রশ্ন নম্বর</label><input class="ai-number" maxlength="30" value="'+esc(item.question_number||"")+'"></div><div class="field"><label>জুয / অংশ</label><input class="ai-juz" maxlength="80" value="'+esc(item.question_juz||"")+'"></div></div><div class="field"><label>প্রশ্ন (ঐচ্ছিক)</label><textarea class="ai-question" rows="2">'+esc(item.question||"")+'</textarea></div><div class="field"><label>উত্তর *</label><textarea class="ai-answer" rows="5" required>'+esc(item.answer||"")+'</textarea></div><div class="field"><label>রেফারেন্স পৃষ্ঠা</label><input class="ai-reference" maxlength="40" value="'+esc(item.reference_page||"")+'"></div><button type="button" class="btn btn-soft btn-small ai-remove">এই প্রশ্ন মুছুন</button>';
+    host.appendChild(box);box.querySelector(".ai-remove").addEventListener("click",()=>box.remove());box.querySelectorAll("textarea,input").forEach(el=>el.addEventListener("input",renderAnswerPreview));renderAnswerPreview();
+  }
+  function renderAnswerPreview(){
+    const items=[...document.querySelectorAll("#ans-items .answer-item")];
+    $("ans-live-preview-page").innerHTML=items.length?items.map((x,i)=>'<article style="margin-bottom:18px"><b>'+esc(x.querySelector(".ai-number").value||("প্রশ্ন "+(i+1)))+'</b><p>'+esc(x.querySelector(".ai-question").value)+'</p><div style="white-space:pre-wrap">'+esc(x.querySelector(".ai-answer").value)+'</div></article>').join(""):'<div class="empty">প্রশ্ন নম্বর নির্বাচন করে উত্তর লিখলে প্রিভিউ দেখা যাবে।';
+  }
+  async function uploadAnswerFile(file,path){
+    const session=window.getMemberSession?.();
+    const res=await fetch(window.SUPABASE_URL+"/storage/v1/object/answer-submissions/"+path.split("/").map(encodeURIComponent).join("/"),{
+      method:"POST",headers:{apikey:window.SUPABASE_ANON_KEY,Authorization:"Bearer "+session.access_token,"Content-Type":file.type||"application/octet-stream","x-upsert":"false"},body:file
+    });
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok)throw new Error(data.message||data.error||"ফাইল আপলোড ব্যর্থ");
+  }
+  function answerPayload(mode,statusValue,paths={}){
+    return {user_id:userId,exam_year:$("ans-year").value,board_name:$("ans-board").value,madrasa_gender:$("ans-gender").value,class_name:$("ans-class").value,subject_name:$("ans-subject").selectedOptions[0]?.textContent||"",answer_type:$("ans-type").value,coverage_type:$("ans-coverage").value,submission_mode:mode,pdf_path:paths.pdf||null,source_path:paths.source||null,status:statusValue};
+  }
+  function collectTyped(){
+    return [...document.querySelectorAll("#ans-items .answer-item")].map((x,i)=>({
+      question_number:x.querySelector(".ai-number").value.trim()||String(i+1),
+      question_juz:x.querySelector(".ai-juz").value.trim()||null,
+      question:x.querySelector(".ai-question").value.trim(),
+      answer:x.querySelector(".ai-answer").value.trim(),
+      reference_page:x.querySelector(".ai-reference").value.trim()||null,
+      sort_order:i
+    })).filter(x=>x.answer);
+  }
+  async function saveAnswer(finalSubmit){
+    if(!requireApproved())return;
+    const form=$("answer-submission-form"),mode=$("ans-mode").value;
+    if(!form.reportValidity())return;
+    if(!mode)throw new Error("জমার পদ্ধতি নির্বাচন করুন।");
+    const items=mode==="typed"?collectTyped():[];
+    if(mode==="typed"&&!items.length)throw new Error("কমপক্ষে একটি উত্তর লিখুন।");
+    const pdf=$("ans-pdf").files[0],source=$("ans-source").files[0];
+    if(mode==="files"&&(!pdf||!source)&&!currentDraft)throw new Error("PDF ও মূল ফাইল দুটিই নির্বাচন করুন।");
+    if(mode==="files"&&((pdf&&pdf.type!=="application/pdf")|| (source&&!/\.(doc|docx|odt|zip)$/i.test(source.name))))throw new Error("অনুমোদিত ফাইল ফরম্যাট নির্বাচন করুন।");
+    status("ans-status",finalSubmit?"জমা দেওয়া হচ্ছে…":"খসড়া সংরক্ষণ হচ্ছে…");
+    const id=currentDraft?.submission_id||crypto.randomUUID();
+    let paths={pdf:currentDraft?.pdf_path||null,source:currentDraft?.source_path||null};
+    if(mode==="files"){
+      if(pdf){paths.pdf=userId+"/"+id+"/answer.pdf";await uploadAnswerFile(pdf,paths.pdf);}
+      if(source){paths.source=userId+"/"+id+"/source"+(source.name.match(/\.[a-z0-9]+$/i)?.[0]||".bin");await uploadAnswerFile(source,paths.source);}
+      if(!paths.pdf||!paths.source)throw new Error("PDF ও মূল ফাইল দুটিই আবশ্যক।");
+    }else paths={pdf:null,source:null};
+    const payload=answerPayload(mode,finalSubmit?"pending":"draft",paths);
+    let row;
+    if(currentDraft){
+      const updated=await api("answer_submissions","PATCH",qs({submission_id:"eq."+id}),payload,false);row=updated?.[0];
+    }else{
+      const created=await api("answer_submissions","POST","",Object.assign({submission_id:id},payload),false);row=created?.[0];
+    }
+    if(mode==="typed"){
+      await api("answer_submission_items","DELETE",qs({submission_id:"eq."+id}),null,false).catch(()=>{});
+      await api("answer_submission_items","POST","",items.map(x=>Object.assign({submission_id:id},x)),false);
+    }
+    if(finalSubmit){currentDraft=null;status("ans-status","উত্তরপত্র জমা হয়েছে। অ্যাডমিন যাচাইয়ের পর অবস্থা আপডেট হবে।");form.reset();$("ans-items").innerHTML="";toggleAnswerMode();}
+    else{currentDraft=row||Object.assign({submission_id:id},payload);status("ans-status","খসড়া সংরক্ষিত হয়েছে। পরে এখান থেকেই চালিয়ে যেতে পারবেন।");}
+    await loadMemberData();
+  }
+  async function resumeDraft(id){
+    const d=cache.submissions.find(x=>x.submission_id===id);if(!d)return;
+    currentDraft=d;
+    ["ans-year","ans-board","ans-gender","ans-class","ans-subject","ans-type","ans-coverage"].forEach((id)=>{const el=$(id);if(el)el.value=({ "ans-year":d.exam_year,"ans-board":d.board_name,"ans-gender":d.madrasa_gender,"ans-class":d.class_name,"ans-subject":cache.subjects.find(s=>s.subject_name===d.subject_name)?.subject_id,"ans-type":d.answer_type,"ans-coverage":d.coverage_type})[id]||"";});
+    $("ans-mode").value=d.submission_mode;updateAnswerMode();toggleAnswerMode();
+    if(d.submission_mode==="typed"){
+      const items=await loadRows("answer_submission_items",qs({select:"*",submission_id:"eq."+id,order:"sort_order.asc"}));
+      $("ans-items").innerHTML="";items.forEach(addAnswerItem);
+    }
+    location.hash="#answer-submission-area";document.getElementById("answer-submission-area").scrollIntoView({behavior:"smooth"});
+    status("ans-status","আপনার সংরক্ষিত খসড়া চালু হয়েছে।");
+  }
+
+  async function submitDemand(e){
+    e.preventDefault();if(!requireApproved())return;
+    const data={user_id:userId,exam_year:$("demand-year").value.trim(),board_name:$("demand-board").value,madrasa_gender:$("demand-gender").value,class_name:$("demand-class").value,subject_name:$("demand-subject").selectedOptions[0]?.textContent||"",juz:$("demand-juz").value.trim()||null,details:$("demand-details").value.trim()||null,status:"submitted"};
+    status("demand-form-status","জমা হচ্ছে…");
+    await api("qss_member_demands","POST","",data,false);e.target.reset();status("demand-form-status","চাহিদা জমা হয়েছে।");await loadMemberData();
+  }
+  async function submitPaperOrder(e){
+    e.preventDefault();if(!requireApproved())return;
+    const subject=cache.subjects.find(x=>x.subject_id===$("paper-subject").value);
+    if(!subject)throw new Error("বিষয় নির্বাচন করুন।");
+    const memberCode=$("paper-member-code").value.trim()||(cache.profile?.member_code||cache.profile?.code||"");
+    const trx=$("paper-transaction-id").value.trim();
+    if(!memberCode&&!trx)throw new Error("সদস্য কোড অথবা ট্রানজেকশন আইডি দিন।");
+    const payload={user_id:userId,applicant_type:$("paper-applicant-type").value,madrasa_gender:$("paper-gender").value,board:$("paper-board").value,class_name:$("paper-class").value,subject_id:subject.subject_id,subject_name:subject.subject_name,amount:Number(subject.price||0),payment_method:$("paper-method").value,member_code:memberCode||null,transaction_id:trx||null,status:"pending"};
+    status("paper-order-status","অর্ডার জমা হচ্ছে…");
+    await api("question_paper_orders","POST","",payload,false);e.target.reset();updatePaperPrice();renderPaymentInstructions();status("paper-order-status","অর্ডার জমা হয়েছে। অনুমোদনের পর PDF পাবেন।");await loadMemberData();
+  }
+  async function submitQuestion(e){
+    e.preventDefault();if(!requireApproved())return;
+    const question=$("member-question-text").value.trim();if(!question)return;
+    status("member-question-status","জমা হচ্ছে…");
+    await api("questions","POST","",{user_id:userId,question,status:"pending",answer:null},false);
+    $("member-question-text").value="";status("member-question-status","প্রশ্ন জমা হয়েছে। উত্তর প্রকাশ হলে এখানে দেখা যাবে।");await loadMemberData();
+  }
+  async function submitSupport(e){
+    e.preventDefault();
+    status("support-status","অনুরোধ পাঠানো হচ্ছে…");
+    await api("qss_support_tickets","POST","",{user_id:userId,subject:$("support-subject").value.trim(),message:$("support-message").value.trim(),status:"open",priority:"normal"},false);
+    e.target.reset();status("support-status","সহায়তা অনুরোধ পাঠানো হয়েছে।");await loadMemberData();
+  }
+
+  function openPurchaseModal(listing){
+    selectedListing=listing;
+    const s=cache.listingAnswers.find(x=>x.submission_id===listing.submission_id);
+    $("answer-purchase-listing").value=listing.listing_id;
+    $("answer-purchase-title").textContent="উত্তরপত্র ক্রয়";
+    $("answer-purchase-message").textContent=(s?.subject_name||"এই উত্তরপত্র")+" — এটি দেখতে মূল্য পরিশোধ করতে হবে।";
+    $("answer-purchase-price").textContent=money(listing.price);
+    $("answer-purchase-instructions").textContent=cache.settings["payment_"+String($("answer-purchase-method").value||"bkash").toLowerCase()]||"পেমেন্ট মাধ্যম নির্বাচন করে নির্দেশনা দেখুন।";
+    $("answer-purchase-modal").classList.add("open");
+  }
+  function closePurchaseModal(){$("answer-purchase-modal")?.classList.remove("open");selectedListing=null;}
+  async function submitPurchase(e){
+    e.preventDefault();if(!requireApproved()||!selectedListing)return;
+    const payload={listing_id:selectedListing.listing_id,buyer_id:userId,amount:Number(selectedListing.price),payment_method:$("answer-purchase-method").value,transaction_id:$("answer-purchase-transaction").value.trim(),sender_mobile:$("answer-purchase-sender").value.trim()||null,status:"pending"};
+    status("answer-purchase-status","পেমেন্ট তথ্য জমা হচ্ছে…");
+    await api("answer_purchase_requests","POST","",payload,false);
+    status("answer-purchase-status","পেমেন্ট তথ্য জমা হয়েছে। অ্যাডমিন অনুমোদনের পর PDF খুলতে পারবেন।");
+    await loadMemberData();setTimeout(closePurchaseModal,1200);
+  }
+  async function purchaseCatalog(type,id){
+    if(!requireApproved())return;
+    const isVolume=type==="volume",table=isVolume?"qss_paper_volumes":"qss_past_papers",key=isVolume?"volume_id":"paper_id";
+    const item=(isVolume?cache.volumes:cache.pastPapers).find(x=>x[key]===id);
+    if(!item)return;
+    const method=prompt("পেমেন্ট মাধ্যম লিখুন: bKash / Nagad / Rocket / CellFin / Bank");if(!method)return;
+    const valid=["bKash","Nagad","Rocket","CellFin","Bank"].find(x=>x.toLowerCase()===method.trim().toLowerCase());
+    if(!valid)throw new Error("সঠিক পেমেন্ট মাধ্যম নির্বাচন করুন।");
+    const trx=prompt("পেমেন্টের ট্রানজেকশন আইডি লিখুন:");if(!trx?.trim())return;
+    const purchaseTable=isVolume?"qss_volume_purchases":"qss_paper_purchases";
+    const fk=isVolume?"volume_id":"paper_id";
+    const existing=await loadRows(purchaseTable,qs({select:"purchase_id,status",user_id:"eq."+userId,[fk]:"eq."+id}));
+    if(existing.some(x=>x.status==="pending"))throw new Error("এই রিসোর্সের পেমেন্ট ইতোমধ্যে যাচাইাধীন।");
+    if(existing.some(x=>x.status==="approved"))throw new Error("এই রিসোর্সের ক্রয় ইতোমধ্যে অনুমোদিত।");
+    await api(purchaseTable,"POST","",{user_id:userId,[fk]:id,amount:Number(item.price),status:"pending",payment_method:valid,transaction_id:trx.trim()},false);
+    alert("ক্রয়ের অনুরোধ জমা হয়েছে। অ্যাডমিন অনুমোদনের পর ব্যবহার করতে পারবেন।");await loadMemberData();
+  }
+  async function openPastPaper(id){
+    const result=await edgePast("signed-url",{paper_id:id});
+    window.open(result.url,"_blank","noopener");
+    const p=cache.pastPapers.find(x=>x.paper_id===id);await logDownload("book",id,p?.title||p?.subject_name||"প্রশ্নপত্র");
+  }
+  async function openVolume(id){
+    const result=await edgePast("volume-files",{volume_id:id});
+    if(!result.files?.length)throw new Error("এই ভলিউমে এখনো কোনো ফাইল সংযুক্ত নেই।");
+    const html=result.files.map(f=>f.type==="typed"?"<article><h3>"+esc(f.title)+"</h3>"+(f.answers||[]).map(a=>"<h4>"+esc(a.question_number||"")+"</h4><p style='white-space:pre-wrap'>"+esc(a.answer)+"</p>").join("")+"</article>":"<p><a href='"+esc(f.url)+"' target='_blank' rel='noopener'>"+esc(f.title)+" — PDF খুলুন</a></p>").join("");
+    const w=window.open("","_blank");if(!w)throw new Error("পপ-আপ অনুমতি দিন।");
+    w.document.write("<!doctype html><html lang='bn'><meta charset='utf-8'><title>QSS ভলিউম</title><body style='font-family:serif;padding:24px'>"+html+"</body></html>");w.document.close();
+    await logDownload("book",id,"ভলিউম");
+  }
+  async function openQuestionOrder(id){
+    const order=cache.orders.find(x=>x.order_id===id);if(!order?.file_path)throw new Error("PDF পাওয়া যায়নি।");
+    const session=window.getMemberSession?.();
+    const res=await fetch(window.SUPABASE_URL+"/storage/v1/object/sign/question-papers/"+order.file_path.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:{apikey:window.SUPABASE_ANON_KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({expiresIn:300})});
+    const data=await res.json();if(!res.ok)throw new Error(data.message||"PDF খোলা যায়নি");
+    window.open(data.signedURL||data.signedUrl,"_blank","noopener");await logDownload("book",id,order.subject_name);
+  }
+  async function openOwnAnswer(id){
+    const row=cache.submissions.find(x=>x.submission_id===id);if(row?.submission_mode==="typed"){await openAnswer(id);return;}
+    const url=await signedAnswerFile(row.pdf_path);window.open(url,"_blank","noopener");await logDownload("answer",id,row.subject_name);
+  }
+  async function favorite(type,id){
+    const old=cache.favorites.find(x=>x.resource_type===type&&x.resource_id===String(id));
+    if(old){await api("qss_favorites","DELETE",qs({favorite_id:"eq."+old.favorite_id}),null,false);}
+    else{await api("qss_favorites","POST","",{user_id:userId,resource_type:type,resource_id:String(id)},false);}
+    await loadMemberData();
+  }
+  async function startPractice(){
+    if(!requireApproved())return;
+    const subject=$("practice-subject").value;if(!subject)throw new Error("বিষয় নির্বাচন করুন।");
+    const result=await api("rpc/qss_get_practice_questions","POST","",{p_subject:subject,p_limit:10},false);
+    practiceQuestions=Array.isArray(result)?result:[];
+    if(!practiceQuestions.length){empty($("practice-quiz"),"এই বিষয়ে এখনো অনুশীলনী প্রশ্ন যোগ করা হয়নি।");$("practice-submit").hidden=true;return;}
+    $("practice-quiz").innerHTML=practiceQuestions.map((q,i)=>'<article class="paper-order-card"><b>'+ (i+1)+'. '+esc(q.question_text)+'</b><div>'+ (Array.isArray(q.options)?q.options:[]).map((v,n)=>'<label style="display:block;margin:8px 0"><input type="radio" name="practice-'+i+'" value="'+n+'"> '+esc(v)+'</label>').join("")+'</div></article>').join("");
+    $("practice-submit").hidden=false;$("practice-result").textContent="";
+  }
+  async function submitPractice(){
+    const answers=practiceQuestions.map((q,i)=>({question_id:q.question_id,selected_option:Number(document.querySelector('input[name="practice-'+i+'"]:checked')?.value)}));
+    if(answers.some(x=>!Number.isInteger(x.selected_option)||x.selected_option<0||x.selected_option>3))throw new Error("সব প্রশ্নের উত্তর নির্বাচন করুন।");
+    const result=await api("rpc/qss_submit_practice_attempt","POST","",{p_subject:$("practice-subject").value,p_answers:answers},false);
+    practiceResult=result;
+    $("practice-result").textContent="ফলাফল: "+result.correct+"/"+result.total+" সঠিক • "+Number(result.score).toLocaleString("bn-BD")+"%";
+    $("practice-quiz").innerHTML=practiceQuestions.map((q,i)=>{
+      const r=result.results?.find(x=>x.question_id===q.question_id);
+      return '<article class="paper-order-card"><b>'+esc(q.question_text)+'</b><p>আপনার উত্তর: '+esc(q.options?.[r?.selected_option]||"")+' • সঠিক উত্তর: '+esc(q.options?.[r?.correct_option]||"")+'</p>'+(r?.explanation?'<p>'+esc(r.explanation)+'</p>':"")+'</article>';
+    }).join("");
+    $("practice-submit").hidden=true;await loadMemberData();
+  }
+
+  document.addEventListener("click",async e=>{
+    const b=e.target.closest("button");if(!b)return;
+    try{
+      if(b.dataset.pastBuy)await purchaseCatalog("paper",b.dataset.pastBuy);
+      else if(b.dataset.pastDownload)await openPastPaper(b.dataset.pastDownload);
+      else if(b.dataset.volumeBuy)await purchaseCatalog("volume",b.dataset.volumeBuy);
+      else if(b.dataset.volumeOpen)await openVolume(b.dataset.volumeOpen);
+      else if(b.dataset.answerBuy){const l=cache.listings.find(x=>x.listing_id===b.dataset.answerBuy);if(l)openPurchaseModal(l);}
+      else if(b.dataset.answerOpen)await openAnswer(b.dataset.answerOpen);
+      else if(b.dataset.ownAnswer)await openOwnAnswer(b.dataset.ownAnswer);
+      else if(b.dataset.resumeDraft)await resumeDraft(b.dataset.resumeDraft);
+      else if(b.dataset.readNotification){await api("qss_notifications","PATCH",qs({notification_id:"eq."+b.dataset.readNotification}),{is_read:true,read_at:new Date().toISOString()},false);await loadMemberData();}
+      else if(b.dataset.removeFavorite){await api("qss_favorites","DELETE",qs({favorite_id:"eq."+b.dataset.removeFavorite}),null,false);await loadMemberData();}
+      else if(b.dataset.favoriteType)await favorite(b.dataset.favoriteType,b.dataset.favoriteId);
+      else if(b.dataset.questionOrder)await openQuestionOrder(b.dataset.questionOrder);
+      else if(b.dataset.printInvoice){const invoice=cache.invoices.find(x=>x.invoice_id===b.dataset.printInvoice);if(invoice){const w=window.open("","_blank");w.document.write("<pre>"+esc(JSON.stringify(invoice.invoice_snapshot||{},null,2))+"</pre>");w.document.close();w.print();}}
+    }catch(err){alert(err.message||"অনুরোধ সম্পন্ন হয়নি");}
+  });
+  $("answer-submission-form")?.addEventListener("submit",e=>{e.preventDefault();saveAnswer(true).catch(err=>status("ans-status",err.message,true));});
+  $("ans-save-draft")?.addEventListener("click",()=>saveAnswer(false).catch(err=>status("ans-status",err.message,true)));
+  $("ans-add")?.addEventListener("click",()=>addAnswerItem());
+  $("member-demand-form")?.addEventListener("submit",e=>submitDemand(e).catch(err=>status("demand-form-status",err.message,true)));
+  $("paper-order-form")?.addEventListener("submit",e=>submitPaperOrder(e).catch(err=>status("paper-order-status",err.message,true)));
+  $("member-support-form")?.addEventListener("submit",e=>submitSupport(e).catch(err=>status("support-status",err.message,true)));
+  $("answer-purchase-form")?.addEventListener("submit",e=>submitPurchase(e).catch(err=>status("answer-purchase-status",err.message,true)));
+  $("answer-purchase-close")?.addEventListener("click",closePurchaseModal);
+  $("answer-purchase-cancel")?.addEventListener("click",closePurchaseModal);
+  $("answer-purchase-method")?.addEventListener("change",()=>{$("answer-purchase-instructions").textContent=cache.settings["payment_"+$("answer-purchase-method").value.toLowerCase()]||"পেমেন্টের নির্দেশনা অ্যাডমিনের কাছ থেকে সংগ্রহ করুন।";});
+  $("paper-method")?.addEventListener("change",renderPaymentInstructions);
+  $("practice-start")?.addEventListener("click",()=>startPractice().catch(e=>status("practice-result",e.message,true)));
+  $("practice-submit")?.addEventListener("click",()=>submitPractice().catch(e=>status("practice-result",e.message,true)));
+  $("member-question-form")?.addEventListener("submit",e=>submitQuestion(e).catch(err=>status("member-question-status",err.message,true)));
+
+  async function boot(){
+    try{
+      await loadMemberData();
+      const draft=cache.submissions.find(x=>x.status==="draft");
+      if(draft){currentDraft=draft;status("ans-status","আপনার একটি অসম্পূর্ণ খসড়া আছে। “খসড়া চালু করুন” বাটনে চাপ দিয়ে চালিয়ে যান।");}
+    }catch(e){
+      console.error("QSS member dashboard boot",e);
+      status("member-welcome","সদস্যের তথ্য লোড করা যায়নি: "+e.message,true);
+    }
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});else boot();
+})();
