@@ -262,12 +262,36 @@
     host.innerHTML='<div class="panel-head"><div><h3>❓ আমার প্রশ্ন</h3><p class="sub">প্রশ্ন জমা দিন এবং উত্তর/অবস্থা দেখুন।</p></div></div><form id="member-question-form"><div class="field"><label>প্রশ্ন *</label><textarea id="member-question-text" rows="4" maxlength="5000" required placeholder="আপনার প্রশ্ন লিখুন"></textarea></div><button class="btn btn-primary" type="submit">প্রশ্ন জমা দিন</button><p id="member-question-status" class="status"></p></form><div class="divider"></div><div id="member-question-list"></div>';
     $("member-question-list").innerHTML=cache.questions.length?cache.questions.map(q=>'<article class="paper-order-card"><b>'+esc(q.question)+'</b><p>অবস্থা: '+esc(q.status)+'</p>'+(q.answer?'<div class="notice">'+esc(q.answer)+'</div>':"")+'<small>'+date(q.created_at)+'</small></article>').join(""):'<div class="empty">এখনো কোনো প্রশ্ন জমা দেননি।</div>';
   }
+  function invoiceDetails(i){
+    const s=i.invoice_snapshot||{},extra=s.extra||{},order=s.order||{},member=s.member||{},payment=s.payment||{};
+    const items=Array.isArray(s.items)?s.items:[];
+    const total=Number(i.total_amount??items.reduce((n,x)=>n+Number(x.amount??Number(x.unit_price||0)*Number(x.quantity||1)),0));
+    const sourceLabel=order.type_label||({question_paper_orders:"প্রশ্নপত্র অর্ডার",qss_paper_purchases:"উত্তরপত্র ক্রয়",qss_volume_purchases:"ভলিউম ক্রয়"}[i.source_type]||i.source_type||"অর্ডার");
+    const statusLabel=({approved:"অনুমোদিত",paid:"পরিশোধিত",pending:"যাচাইাধীন",rejected:"প্রত্যাখ্যাত"}[String(i.status||order.source_status||"").toLowerCase()]||i.status||"—");
+    return {s,extra,order,member,payment,items,total,sourceLabel,statusLabel,
+      memberCode:extra.member_code||member.member_code||cache.profile?.member_code||"—",
+      orderCode:extra.order_code||"—",invoiceNo:i.invoice_no||"—",
+      issuedAt:i.created_at||order.date||null};
+  }
+  function invoiceMarkup(i,print=false){
+    const d=invoiceDetails(i),{extra,order,member,payment,items,total,sourceLabel,statusLabel}=d;
+    const itemRows=items.length?items.map((x,n)=>'<tr><td>'+(n+1).toLocaleString("bn-BD")+'</td><td>'+esc(x.description||x.subject_name||"পণ্য/সেবা")+'</td><td>'+Number(x.quantity||1).toLocaleString("bn-BD")+'</td><td>'+money(x.unit_price??x.amount??0)+'</td><td>'+money(x.amount??Number(x.unit_price||0)*Number(x.quantity||1))+'</td></tr>').join(""):'<tr><td colspan="5">কোনো আইটেমের বিবরণ পাওয়া যায়নি।</td></tr>';
+    const info=(label,value)=>'<div class="inv-field"><span>'+label+'</span><b>'+esc(value||"—")+'</b></div>';
+    return '<div class="qss-invoice '+(print?"qss-invoice-print":"")+'"><div class="inv-head"><div><div class="inv-brand">QSS</div><h2>প্রশ্নপত্র সমাধান সাইট</h2><p>ইনভয়েস / অর্থপ্রদানের রসিদ</p></div><div class="inv-number"><small>ইনভয়েস নম্বর</small><strong>#'+esc(d.invoiceNo)+'</strong><span>'+esc(date(d.issuedAt))+'</span></div></div>'+
+      '<div class="inv-status">'+esc(statusLabel)+'</div><h3>সদস্যের তথ্য</h3><div class="inv-grid">'+info("নাম",member.name||cache.profile?.name)+info("সদস্য আইডি",d.memberCode)+info("মোবাইল",member.mobile)+info("ইমেইল",member.email)+'</div>'+
+      '<h3>অর্ডারের তথ্য</h3><div class="inv-grid">'+info("অর্ডারের ধরন",d.sourceLabel)+info("অর্ডার কোড",d.orderCode)+info("বোর্ড",extra.board)+info("শ্রেণি / জামাত",extra.class_name)+info("মাদরাসার ধরন",extra.madrasa_gender)+info("পরীক্ষার্থী / আবেদনকারীর ধরন",extra.applicant_type)+info("অর্ডার নম্বর",order.display_no)+'</div>'+
+      '<h3>পণ্য / সেবার বিবরণ</h3><div class="inv-table-wrap"><table class="inv-table"><thead><tr><th>ক্রম</th><th>বিবরণ</th><th>পরিমাণ</th><th>একক মূল্য</th><th>মোট</th></tr></thead><tbody>'+itemRows+'</tbody><tfoot><tr><th colspan="4">সর্বমোট</th><th>'+money(total)+'</th></tr></tfoot></table></div>'+
+      '<h3>পেমেন্টের তথ্য</h3><div class="inv-grid">'+info("পেমেন্ট মাধ্যম",payment.method)+info("পেমেন্টের অবস্থা",({approved:"অনুমোদিত",paid:"পরিশোধিত",pending:"যাচাইাধীন",rejected:"প্রত্যাখ্যাত"}[String(payment.status||"").toLowerCase()]||payment.status||"—"))+info("ট্রানজেকশন আইডি",payment.transaction_id)+'</div>'+
+      '<p class="inv-thanks">QSS-এর সেবা গ্রহণের জন্য ধন্যবাদ।</p></div>';
+  }
   function renderInvoices(){
     const host=$("member-invoice-list");if(!host)return;
-    host.innerHTML=cache.invoices.length?cache.invoices.map(i=>{
-      const snap=i.invoice_snapshot||{};
-      return '<article class="paper-order-card"><h4>ইনভয়েস #'+esc(i.invoice_no)+'</h4><p>'+esc(i.source_type)+' • '+money(i.total_amount)+' • '+esc(i.status)+'</p><small>'+date(i.created_at)+'</small><button class="btn btn-soft btn-small" data-print-invoice="'+esc(i.invoice_id)+'">প্রিন্ট</button><pre style="white-space:pre-wrap">'+esc(JSON.stringify(snap,null,2))+'</pre></article>';
-    }).join(""):'<div class="empty">অনুমোদিত ইনভয়েস এখনো নেই।</div>';
+    host.innerHTML=cache.invoices.length?cache.invoices.map(i=>'<article class="paper-order-card qss-invoice-card">'+invoiceMarkup(i)+'<button class="btn btn-primary btn-small" data-print-invoice="'+esc(i.invoice_id)+'">🖨️ ইনভয়েস প্রিন্ট করুন</button></article>').join(""):'<div class="empty">অনুমোদিত ইনভয়েস এখনো নেই।</div>';
+  }
+  function printInvoice(i){
+    const w=window.open("","_blank");if(!w){alert("প্রিন্ট উইন্ডো খুলতে পারেনি। ব্রাউজারের পপ-আপ অনুমতি দিন।");return;}
+    w.document.write('<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ইনভয়েস #'+esc(i.invoice_no)+'</title><style>*{box-sizing:border-box}body{font-family:Arial,"Noto Sans Bengali",sans-serif;color:#182b24;margin:0;padding:24px;background:#fff}.qss-invoice{max-width:850px;margin:auto;border:1px solid #d8e5dc;padding:28px;border-radius:12px}.inv-head{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #176b49;padding-bottom:18px}.inv-brand{font-size:26px;font-weight:900;color:#087b50}.inv-head h2{margin:3px 0}.inv-head p,.inv-number span{color:#65766d;margin:4px 0}.inv-number{text-align:right}.inv-number strong{display:block;font-size:20px}.inv-status{display:inline-block;margin:18px 0;padding:6px 14px;background:#e6f5eb;border-radius:20px;color:#176b49;font-weight:bold}.qss-invoice h3{font-size:16px;margin:22px 0 10px;color:#176b49}.inv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 22px}.inv-field{border-bottom:1px solid #e6ece8;padding:7px 0;display:flex;justify-content:space-between;gap:12px}.inv-field span{color:#65766d}.inv-field b{text-align:right;overflow-wrap:anywhere}.inv-table{width:100%;border-collapse:collapse}.inv-table th,.inv-table td{border:1px solid #dce6df;padding:10px;text-align:left}.inv-table thead,.inv-table tfoot{background:#edf6f0}.inv-thanks{text-align:center;margin:28px 0 0;color:#60766a}@media print{body{padding:0}.qss-invoice{border:0;border-radius:0;padding:8mm;max-width:none}@page{size:A4;margin:12mm}}@media(max-width:560px){body{padding:10px}.qss-invoice{padding:15px}.inv-head{flex-direction:column}.inv-number{text-align:left}.inv-grid{grid-template-columns:1fr}.inv-field{flex-direction:column;gap:3px}.inv-field b{text-align:left}.inv-table{font-size:12px}.inv-table th,.inv-table td{padding:6px}}</style></head><body>'+invoiceMarkup(i,true)+'</body></html>');
+    w.document.close();w.focus();setTimeout(()=>w.print(),350);
   }
   function playMemberNotificationSound(){
     if(!notificationSoundEnabled)return;
@@ -609,7 +633,7 @@
       else if(b.dataset.removeFavorite){await api("qss_favorites","DELETE",qs({favorite_id:"eq."+b.dataset.removeFavorite}),null,false);await loadMemberData();}
       else if(b.dataset.favoriteType)await favorite(b.dataset.favoriteType,b.dataset.favoriteId);
       else if(b.dataset.questionOrder)await openQuestionOrder(b.dataset.questionOrder);
-      else if(b.dataset.printInvoice){const invoice=cache.invoices.find(x=>x.invoice_id===b.dataset.printInvoice);if(invoice){const w=window.open("","_blank");w.document.write("<pre>"+esc(JSON.stringify(invoice.invoice_snapshot||{},null,2))+"</pre>");w.document.close();w.print();}}
+      else if(b.dataset.printInvoice){const invoice=cache.invoices.find(x=>x.invoice_id===b.dataset.printInvoice);if(invoice)printInvoice(invoice);}
     }catch(err){alert(err.message||"অনুরোধ সম্পন্ন হয়নি");}
   });
   $("answer-submission-form")?.addEventListener("submit",e=>{e.preventDefault();saveAnswer(true).catch(err=>status("ans-status",err.message,true));});
