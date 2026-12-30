@@ -75,6 +75,11 @@
   let adminSession = null;
   window.getMemberSession = () => memberSession;
   window.getAdminSession = () => adminSession;
+  Object.defineProperty(window, "adminSession", {
+    configurable: true,
+    get: () => adminSession,
+    set: (value) => { adminSession = value || null; },
+  });
 
   function token() {
     if (adminSession && adminSession.access_token) return adminSession.access_token;
@@ -560,10 +565,24 @@
       if (!r.ok) throw new Error("ইমেইল/পাসওয়ার্ড ভুল।");
       const data = await r.json();
       adminSession = { access_token: data.access_token, refresh_token: data.refresh_token, user: data.user };
+      const accountRows = await api(
+        "qss_admin_accounts",
+        "GET",
+        "select=user_id,is_super_admin,is_active&user_id=eq." + encodeURIComponent(data.user.id)
+      ).catch(() => []);
+      const allowedSuperAdmin =
+        (Array.isArray(accountRows) && accountRows.some((account) => account.is_super_admin === true && account.is_active !== false)) ||
+        data.user.app_metadata?.qss_super_admin === true;
+      if (!allowedSuperAdmin) {
+        adminSession = null;
+        throw new Error("এই অ্যাকাউন্ট Super Admin হিসেবে অনুমোদিত নয়।");
+      }
       localStorage.setItem("qss_admin_session", JSON.stringify(adminSession));
       document.body.classList.add("is-admin");
-      status.textContent = "প্রবেশ সফল।";
+      status.textContent = "প্রবেশ সফল। ড্যাশবোর্ড খুলছে...";
+      window.dispatchEvent(new Event("qss-admin-login-success"));
       if (typeof window.qssOnAdminLoginSuccess === "function") window.qssOnAdminLoginSuccess();
+      window.location.assign("/super_admin_hub.html");
     } catch (err) { status.textContent = "ব্যর্থ: " + err.message; }
   });
 
