@@ -740,7 +740,7 @@
       '<article class="paper-order-card"><h4>' + esc(b.book_name) + '</h4>' +
       (b.category ? '<p class="sub">' + esc(b.category) + '</p>' : '') +
       '<p class="sub">৳' + Number(b.price || 0).toLocaleString("bn-BD") + '</p>' +
-      (b.file_url ? '<a class="btn btn-soft btn-small" href="' + esc(b.file_url) + '" target="_blank" rel="noopener">ডাউনলোড</a>' : '') +
+      (safePublicUrl(b.file_url) ? '<a class="btn btn-soft btn-small" href="' + esc(safePublicUrl(b.file_url)) + '" target="_blank" rel="noopener noreferrer">ডাউনলোড</a>' : '') +
       '</article>'
     ).join("") : '<div class="empty">' + (rows.length ? "আপনার অনুসন্ধানের সঙ্গে মেলে এমন বই পাওয়া যায়নি।" : "এখনো কোনো বই প্রকাশিত হয়নি।") + '</div>';
   }
@@ -757,7 +757,7 @@
       '<article class="paper-order-card"><h4>' + esc(r.title) + '</h4>' +
       '<p class="sub">' + esc(r.author || "লেখক উল্লেখ নেই") + ' • ' + esc(r.resource_type || "রিসোর্স") + '</p>' +
       (r.description ? '<p class="sub">' + esc(r.description) + '</p>' : '') +
-      (r.external_url ? '<a class="btn btn-soft btn-small" href="' + esc(r.external_url) + '" target="_blank" rel="noopener">দেখুন</a>' : '') +
+      (safePublicUrl(r.external_url) ? '<a class="btn btn-soft btn-small" href="' + esc(safePublicUrl(r.external_url)) + '" target="_blank" rel="noopener noreferrer">দেখুন</a>' : '') +
       '</article>'
     ).join("") : '<div class="empty">' + (rows.length ? "কোনো মিল পাওয়া যায়নি।" : "লাইব্রেরিতে এখনো কোনো রিসোর্স প্রকাশিত হয়নি।") + '</div>';
   }
@@ -794,6 +794,8 @@
       r.content_type === "slide" && r.is_active !== false
     );
     if (!slides.length) {
+      if (qssSlideTimer) clearInterval(qssSlideTimer);
+      qssSlideTimer = null;
       slider.classList.remove("has-slide-image");
       slider.style.backgroundImage = "";
       dots.innerHTML = "";
