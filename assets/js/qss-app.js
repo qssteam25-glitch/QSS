@@ -682,91 +682,262 @@
   /* ---------- Public: books, library, questions, homepage content ---------- */
   async function loadPublic() {
     try {
-      const [books, library, questions, homepage] = await Promise.all([
+      const [books, library, questions, homepage, marhala] = await Promise.all([
         api("books", "GET", "select=*&is_active=eq.true&order=book_name.asc", null, false).catch(() => []),
         api("qss_library_resources", "GET", "select=*&is_active=eq.true&order=created_at.desc", null, false).catch(() => []),
         api("questions", "GET", "select=*&order=created_at.desc", null, false).catch(() => []),
         api("qss_homepage_content", "GET", "select=*&order=sort_order.asc", null, false).catch(() => []),
+        api("marhala", "GET", "select=marhala_id,marhala_name&order=marhala_name.asc", null, false).catch(() => []),
       ]);
-      cache.books = books; cache.qss_library_resources = library;
-      cache.questions = questions; cache.qss_homepage_content = homepage;
-      renderPublicBooks(); renderPublicLibrary(); renderPublicQuestions(); renderHomepageContent();
+      cache.books = Array.isArray(books) ? books : [];
+      cache.qss_library_resources = Array.isArray(library) ? library : [];
+      cache.questions = Array.isArray(questions) ? questions : [];
+      cache.qss_homepage_content = Array.isArray(homepage) ? homepage : [];
+      cache.marhala = Array.isArray(marhala) ? marhala : [];
+      renderMarhalaOptions();
+      renderPublicBooks();
+      renderPublicLibrary();
+      renderPublicQuestions();
+      renderHomepageContent();
       renderPublicStats();
-    } catch (e) { console.warn("loadPublic", e); }
+    } catch (e) {
+      console.warn("loadPublic", e);
+      ["public-books", "public-library-resources", "public-questions"].forEach(id => {
+        const host = $(id);
+        if (host && !host.innerHTML.trim()) host.innerHTML = '<div class="empty">তথ্য লোড করা যায়নি। কিছুক্ষণ পর আবার চেষ্টা করুন।</div>';
+      });
+    }
   }
   window.loadPublic = loadPublic;
+
+  function renderMarhalaOptions() {
+    const rows = cache.marhala || [];
+    const selects = [ $("public-marhala"), $("q-marhala") ].filter(Boolean);
+    selects.forEach(select => {
+      const current = select.value;
+      const first = select.id === "public-marhala"
+        ? '<option value="">সকল মারহালা</option>'
+        : '<option value="">মারহালা নির্বাচন করুন</option>';
+      select.innerHTML = first + rows.map(m =>
+        '<option value="' + esc(m.marhala_id) + '">' + esc(m.marhala_name) + '</option>'
+      ).join("");
+      if (current && rows.some(m => String(m.marhala_id) === current)) select.value = current;
+    });
+  }
 
   function renderPublicBooks() {
     const host = $("public-books"); if (!host) return;
     const rows = cache.books || [];
-    const total = $("book-total"); if (total) total.textContent = rows.length.toLocaleString("bn-BD") + "টি বই";
-    host.innerHTML = rows.length ? rows.map((b) =>
-      '<article class="paper-order-card"><h4>' + esc(b.book_name) + '</h4><p class="sub">৳' + Number(b.price || 0).toLocaleString("bn-BD") + '</p>' +
+    const total = $("book-total");
+    if (total) total.textContent = rows.length.toLocaleString("bn-BD") + "টি বই";
+    const search = ($("public-book-search")?.value || "").trim().toLocaleLowerCase();
+    const marhalaId = $("public-marhala")?.value || "";
+    const filtered = rows.filter(b => {
+      const text = [b.book_name, b.category, b.description].filter(Boolean).join(" ").toLocaleLowerCase();
+      return (!search || text.includes(search)) && (!marhalaId || String(b.marhala_id || "") === marhalaId);
+    });
+    host.innerHTML = filtered.length ? filtered.map(b =>
+      '<article class="paper-order-card"><h4>' + esc(b.book_name) + '</h4>' +
+      (b.category ? '<p class="sub">' + esc(b.category) + '</p>' : '') +
+      '<p class="sub">৳' + Number(b.price || 0).toLocaleString("bn-BD") + '</p>' +
       (b.file_url ? '<a class="btn btn-soft btn-small" href="' + esc(b.file_url) + '" target="_blank" rel="noopener">ডাউনলোড</a>' : '') +
       '</article>'
-    ).join("") : '<div class="empty">কোনো বই নেই।</div>';
+    ).join("") : '<div class="empty">' + (rows.length ? "আপনার অনুসন্ধানের সঙ্গে মেলে এমন বই পাওয়া যায়নি।" : "এখনো কোনো বই প্রকাশিত হয়নি।") + '</div>';
   }
   window.renderPublicBooks = renderPublicBooks;
 
   function renderPublicLibrary() {
     const host = $("public-library-resources"); if (!host) return;
     const rows = cache.qss_library_resources || [];
-    host.innerHTML = rows.length ? rows.map((r) =>
-      '<article class="paper-order-card"><h4>' + esc(r.title) + '</h4><p class="sub">' + esc(r.author || "") + ' • ' + esc(r.resource_type || "") + '</p>' +
-      '<p class="sub">' + esc(r.description || "") + '</p>' +
+    const search = ($("library-search")?.value || "").trim().toLocaleLowerCase();
+    const filtered = rows.filter(r =>
+      [r.title, r.author, r.description, r.resource_type].filter(Boolean).join(" ").toLocaleLowerCase().includes(search)
+    );
+    host.innerHTML = filtered.length ? filtered.map(r =>
+      '<article class="paper-order-card"><h4>' + esc(r.title) + '</h4>' +
+      '<p class="sub">' + esc(r.author || "লেখক উল্লেখ নেই") + ' • ' + esc(r.resource_type || "রিসোর্স") + '</p>' +
+      (r.description ? '<p class="sub">' + esc(r.description) + '</p>' : '') +
       (r.external_url ? '<a class="btn btn-soft btn-small" href="' + esc(r.external_url) + '" target="_blank" rel="noopener">দেখুন</a>' : '') +
       '</article>'
-    ).join("") : '<div class="empty">লাইব্রেরি খালি।</div>';
+    ).join("") : '<div class="empty">' + (rows.length ? "কোনো মিল পাওয়া যায়নি।" : "লাইব্রেরিতে এখনো কোনো রিসোর্স প্রকাশিত হয়নি।") + '</div>';
   }
   window.renderPublicLibrary = renderPublicLibrary;
 
   function renderPublicQuestions() {
     const host = $("public-questions"); if (!host) return;
-    const rows = (cache.questions || []).filter((q) => String(q.status || "").toLowerCase() === "answered");
-    const cnt = $("answer-count"); if (cnt) cnt.textContent = rows.length.toLocaleString("bn-BD") + "টি";
-    host.innerHTML = rows.length ? rows.map((q) =>
-      '<article class="question"><h3>' + esc(q.question) + '</h3><p>' + esc(q.name || "") + ' • ' + esc(q.marhala || "") + '</p>' +
+    const rows = (cache.questions || []).filter(q => String(q.status || "").toLowerCase() === "answered" && String(q.answer || "").trim());
+    const cnt = $("answer-count");
+    if (cnt) cnt.textContent = rows.length.toLocaleString("bn-BD") + "টি";
+    host.innerHTML = rows.length ? rows.slice(0, 30).map(q =>
+      '<article class="question"><h3>' + esc(q.question) + '</h3><p>' +
+      esc(q.name || "প্রশ্নকারী") + (q.marhala ? ' • ' + esc(q.marhala) : '') + '</p>' +
       '<div class="answer">' + esc(q.answer || "") + '</div></article>'
-    ).join("") : '<div class="empty">কোনো প্রকাশিত প্রশ্ন নেই।</div>';
+    ).join("") : '<div class="empty">এখনো কোনো প্রশ্নোত্তর প্রকাশিত হয়নি।</div>';
   }
   window.renderPublicQuestions = renderPublicQuestions;
 
+  function safePublicUrl(value) {
+    try {
+      const url = new URL(String(value || ""), window.location.origin);
+      return url.protocol === "https:" || url.protocol === "http:" ? url.href : "";
+    } catch (_) { return ""; }
+  }
+
+  let qssSlideIndex = 0;
+  let qssSlideTimer = null;
+  function renderHomeSlider() {
+    const slider = $("qss-home-slider");
+    const copy = slider?.querySelector(".qss-slide-copy");
+    const dots = $("qss-slide-dots");
+    if (!slider || !copy || !dots) return;
+    const slides = (cache.qss_homepage_content || []).filter(r =>
+      r.content_type === "slide" && r.is_active !== false
+    );
+    if (!slides.length) {
+      slider.classList.remove("has-slide-image");
+      slider.style.backgroundImage = "";
+      dots.innerHTML = "";
+      slider.querySelector(".qss-slider-controls")?.setAttribute("hidden", "");
+      return;
+    }
+    slider.querySelector(".qss-slider-controls")?.removeAttribute("hidden");
+    qssSlideIndex = ((qssSlideIndex % slides.length) + slides.length) % slides.length;
+    const slide = slides[qssSlideIndex];
+    const imageUrl = safePublicUrl(slide.media_url);
+    slider.classList.toggle("has-slide-image", !!imageUrl);
+    slider.style.backgroundImage = imageUrl
+      ? 'linear-gradient(90deg, rgba(225,245,250,.96), rgba(225,245,250,.78) 58%, rgba(225,245,250,.18)), url("' + imageUrl.replace(/"/g, "%22") + '")'
+      : "";
+    const target = safePublicUrl(slide.link_url);
+    copy.innerHTML =
+      '<span class="eyebrow">QSS • ঘোষণা</span>' +
+      '<h2>' + esc(slide.title || "QSS-এ স্বাগতম") + '</h2>' +
+      (slide.body ? '<p>' + esc(slide.body) + '</p>' : '') +
+      '<div class="hero-cta"><a class="btn btn-primary" href="' + (target ? esc(target) : "#resources") + '">' +
+      (target ? "বিস্তারিত দেখুন" : "বই ও রিসোর্স দেখুন") + '</a>' +
+      '<a class="btn btn-green" href="#ask">প্রশ্ন জমা দিন</a></div>';
+    dots.innerHTML = slides.map((_, i) =>
+      '<button type="button" class="' + (i === qssSlideIndex ? "active" : "") +
+      '" data-slide-index="' + i + '" aria-label="স্লাইড ' + (i + 1) + '" aria-current="' + (i === qssSlideIndex ? "true" : "false") + '"></button>'
+    ).join("");
+    if (qssSlideTimer) clearInterval(qssSlideTimer);
+    if (slides.length > 1) qssSlideTimer = setInterval(() => {
+      qssSlideIndex = (qssSlideIndex + 1) % slides.length;
+      renderHomeSlider();
+    }, 6500);
+  }
+
   function renderHomepageContent() {
     const rows = cache.qss_homepage_content || [];
-    const notices = rows.filter((r) => r.content_type === "notice" && r.is_active !== false);
+    const notices = rows.filter(r => r.content_type === "notice" && r.is_active !== false);
     const track = $("qss-ticker-track");
-    if (track && notices.length) {
-      track.textContent = notices.map((n) => n.title).join("  •  ");
-    }
+    if (track) track.textContent = notices.length
+      ? notices.map(n => n.title).join("  •  ")
+      : "QSS-এর শিক্ষামূলক আপডেট ও ঘোষণা এখানে প্রকাশিত হবে।";
     const archive = $("qss-notice-archive");
-    if (archive) {
-      archive.innerHTML = notices.length ? notices.map((n) =>
-        '<div class="qss-notice-item"><b>' + esc(n.title) + '</b><p>' + esc(n.body || "") + '</p></div>'
-      ).join("") : '<p class="sub">প্রকাশিত নোটিশ এখানে দেখা যাবে।</p>';
-    }
-    const links = rows.filter((r) => r.content_type === "website_link" && r.is_active !== false);
+    if (archive) archive.innerHTML = notices.length ? notices.map(n =>
+      '<div class="qss-notice-item"><b>' + esc(n.title) + '</b><p>' + esc(n.body || "") + '</p></div>'
+    ).join("") : '<p class="sub">এখনো কোনো নোটিশ প্রকাশিত হয়নি।</p>';
+    const links = rows.filter(r => r.content_type === "website_link" && r.is_active !== false);
     const linksHost = $("qss-important-links");
-    if (linksHost) {
-      linksHost.innerHTML = links.length ? links.map((l) =>
-        '<a class="qss-important-link" href="' + esc(l.link_url || "#") + '" target="_blank" rel="noopener">' + esc(l.title) + '</a>'
-      ).join("") : '<p class="sub">গুরুত্বপূর্ণ লিংক এখানে দেখা যাবে।</p>';
-    }
+    if (linksHost) linksHost.innerHTML = links.length ? links.map(l => {
+      const url = safePublicUrl(l.link_url);
+      return url ? '<a class="qss-important-link" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.title) + '</a>' : "";
+    }).join("") : '<p class="sub">গুরুত্বপূর্ণ লিংক শীঘ্রই যুক্ত হবে।</p>';
+    renderHomeSlider();
   }
   window.renderHomepageContent = renderHomepageContent;
 
   function renderPublicStats() {
-    const host = $("qss-home-stats"); if (!host) return;
-    const items = [
-      ["সদস্য", cache.users.length || 0],
-      ["প্রশ্ন", (cache.questions || []).length],
-      ["উত্তরপত্র", (cache.answer_submissions || []).length],
-      ["বই", (cache.books || []).length],
+    const statsHost = $("qss-home-stats");
+    const books = cache.books || [];
+    const library = cache.qss_library_resources || [];
+    const answered = (cache.questions || []).filter(q =>
+      String(q.status || "").toLowerCase() === "answered" && String(q.answer || "").trim()
+    );
+    const defaults = [
+      ["প্রকাশিত বই", books.length],
+      ["লাইব্রেরি রিসোর্স", library.length],
+      ["প্রকাশিত প্রশ্নোত্তর", answered.length],
+      ["মোট শিক্ষাসামগ্রী", books.length + library.length + answered.length],
     ];
-    host.innerHTML = items.map(([l, n]) =>
-      '<div class="qss-stat-tile"><strong>' + Number(n).toLocaleString("bn-BD") + '</strong><span>' + l + '</span></div>'
-    ).join("");
+    const custom = (cache.qss_homepage_content || []).filter(r =>
+      r.content_type === "stat" && r.is_active !== false
+    );
+    if (statsHost) {
+      const items = custom.length ? custom : defaults;
+      statsHost.innerHTML = items.map(item => {
+        const label = custom.length ? item.title : item[0];
+        const value = custom.length ? Number(item.metric_value || 0) : item[1];
+        return '<div class="qss-stat-tile"><strong>' + value.toLocaleString("bn-BD") +
+          '</strong><span>' + esc(label) + '</span></div>';
+      }).join("");
+    }
+    const chart = $("qss-home-chart");
+    if (chart) {
+      const bars = [["বই", books.length], ["প্রশ্নোত্তর", answered.length], ["লাইব্রেরি", library.length]];
+      const max = Math.max(1, ...bars.map(x => x[1]));
+      chart.innerHTML = bars.map(([label, value]) =>
+        '<div class="qss-chart-bar" title="' + esc(label) + ': ' + value.toLocaleString("bn-BD") + '">' +
+        '<b>' + value.toLocaleString("bn-BD") + '</b><i style="height:' + Math.max(4, value / max * 125) +
+        'px"></i><span>' + label + '</span></div>'
+      ).join("");
+    }
+    const trend = $("qss-home-trend");
+    if (trend) {
+      const now = new Date();
+      const months = Array.from({ length: 12 }, (_, i) => new Date(now.getFullYear(), now.getMonth() - 11 + i, 1));
+      const sources = [
+        { key: "books", rows: books, cls: "members" },
+        { key: "questions", rows: answered, cls: "questions" },
+        { key: "library", rows: library, cls: "answers" },
+      ];
+      const buckets = months.map(month => ({ month, values: { books: 0, questions: 0, library: 0 } }));
+      sources.forEach(source => source.rows.forEach(row => {
+        const date = new Date(row.created_at || row.updated_at || "");
+        if (Number.isNaN(date.getTime())) return;
+        const key = date.getFullYear() + "-" + date.getMonth();
+        const bucket = buckets.find(b => b.month.getFullYear() + "-" + b.month.getMonth() === key);
+        if (bucket) bucket.values[source.key]++;
+      }));
+      const max = Math.max(1, ...buckets.flatMap(b => Object.values(b.values)));
+      trend.innerHTML = buckets.map(bucket => {
+        const vals = [
+          ["books", "members"], ["questions", "questions"], ["library", "answers"]
+        ];
+        const bars = vals.map(([key, cls]) =>
+          '<i class="qss-trend-bar ' + cls + '" style="height:' +
+          Math.max(bucket.values[key] ? 4 : 1, bucket.values[key] / max * 95) + 'px" title="' +
+          bucket.values[key].toLocaleString("bn-BD") + '"></i>'
+        ).join("");
+        return '<div class="qss-trend-month"><div class="qss-trend-bars">' + bars +
+          '</div><span>' + bucket.month.toLocaleDateString("bn-BD", { month: "short" }) + '</span></div>';
+      }).join("");
+    }
   }
   window.renderPublicStats = renderPublicStats;
+
+  function initHomepageInteractions() {
+    if (window.__qssHomepageInteractionsBound) return;
+    window.__qssHomepageInteractionsBound = true;
+    $("public-book-search")?.addEventListener("input", renderPublicBooks);
+    $("public-marhala")?.addEventListener("change", renderPublicBooks);
+    $("library-search")?.addEventListener("input", renderPublicLibrary);
+    $("qss-home-slider")?.addEventListener("click", event => {
+      const prev = event.target.closest("[data-slide-prev]");
+      const next = event.target.closest("[data-slide-next]");
+      const dot = event.target.closest("[data-slide-index]");
+      const slides = (cache.qss_homepage_content || []).filter(r =>
+        r.content_type === "slide" && r.is_active !== false
+      );
+      if (!slides.length) return;
+      if (prev) qssSlideIndex = (qssSlideIndex - 1 + slides.length) % slides.length;
+      else if (next) qssSlideIndex = (qssSlideIndex + 1) % slides.length;
+      else if (dot) qssSlideIndex = Number(dot.dataset.slideIndex) || 0;
+      else return;
+      renderHomeSlider();
+    });
+  }
 
   /* ---------- Ask question (public) ---------- */
   $("question-form")?.addEventListener("submit", async (e) => {
@@ -819,6 +990,7 @@
   async function init() {
     const page = document.body.dataset.qssPage || "";
     if (page === "home") {
+      initHomepageInteractions();
       await loadPublic();
     }
     if (page === "user-dashboard" || page === "user") {

@@ -1129,3 +1129,20 @@ body.is-member main > #member-dashboard { display: block !important; }
   .qss-feature-nav { gap:7px; }
   .qss-feature-nav a { flex:1 1 calc(50% - 7px); font-size:12px; padding:9px 8px; }
 }
+
+
+/* Homepage functional slide image treatment */
+.qss-slider.has-slide-image {
+  background-size: cover;
+  background-position: center;
+}
+.qss-slider.has-slide-image .qss-slide-copy {
+  max-width: min(760px, 88%);
+  padding: 10px 0;
+}
+.qss-slider-controls[hidden] { display: none !important; }
+.qss-slider-controls button:focus-visible,
+#qss-slide-dots button:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 3px;
+}
