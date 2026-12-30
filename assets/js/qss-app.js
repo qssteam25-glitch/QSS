@@ -7,8 +7,8 @@
   "use strict";
 
   /* ---------- Config ---------- */
-  const SUPABASE_URL = window.QSS_SUPABASE_URL || "https://YOUR-PROJECT.supabase.co";
-  const SUPABASE_ANON_KEY = window.QSS_SUPABASE_ANON_KEY || "YOUR-ANON-KEY";
+  const SUPABASE_URL = window.QSS_SUPABASE_URL || "https://kyioyzhzcpbjsuohuvxi.supabase.co";
+  const SUPABASE_ANON_KEY = window.QSS_SUPABASE_ANON_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt5aW95emh6Y3BianN1b2h1dnhpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxMTA2ODAsImV4cCI6MjExMzY4NjY4MH0.egoxtK6V50w6Lia6piKFot-V51Vt5HwzSvfyyYq15pQ";
   window.SUPABASE_URL = SUPABASE_URL;
   window.SUPABASE_ANON_KEY = SUPABASE_ANON_KEY;
 
