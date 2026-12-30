@@ -1,4 +1,4 @@
-const CACHE_NAME="qss-shell-v37";
+const CACHE_NAME="qss-shell-v38";
 
 const APP_SHELL=[
   "/","/index.html","/user.html","/user_dashboard.html",
