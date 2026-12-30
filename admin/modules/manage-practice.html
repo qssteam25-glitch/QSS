@@ -1,9 +1,104 @@
-<section class="panel admin-panel" id="manage-practice"><div class="panel-head"><div><h2>📝 অনুশীলনী প্রশ্ন ব্যাংক</h2><p class="sub">বিষয়ভিত্তিক MCQ প্রশ্ন তৈরি করুন; সঠিক উত্তর সদস্যরা জমা দেওয়ার পরই দেখতে পাবেন।</p></div></div><form id="practice-question-form"><div class="form-row"><div class="field"><label>বিষয় *</label><input id="practice-admin-subject" required maxlength="180"></div><div class="field"><label>বোর্ড (ঐচ্ছিক)</label><input id="practice-admin-board" maxlength="200"></div></div><div class="field"><label>প্রশ্ন *</label><textarea id="practice-admin-question" required maxlength="5000"></textarea></div><div class="form-row"><div class="field"><label>বিকল্প A *</label><input id="practice-option-0" required maxlength="500"></div><div class="field"><label>বিকল্প B *</label><input id="practice-option-1" required maxlength="500"></div></div><div class="form-row"><div class="field"><label>বিকল্প C *</label><input id="practice-option-2" required maxlength="500"></div><div class="field"><label>বিকল্প D *</label><input id="practice-option-3" required maxlength="500"></div></div><div class="form-row"><div class="field"><label>সঠিক উত্তর</label><select id="practice-correct"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></div><div class="field"><label>শ্রেণি (ঐচ্ছিক)</label><input id="practice-admin-class" maxlength="100"></div></div><div class="field"><label>ব্যাখ্যা (ঐচ্ছিক)</label><textarea id="practice-admin-explanation" maxlength="3000"></textarea></div><label class="check-row"><input id="practice-active" type="checkbox"> সদস্যদের অনুশীলনের জন্য প্রকাশ করুন</label><button class="btn btn-primary" type="submit">প্রশ্ন সংরক্ষণ করুন</button><span id="practice-save-status" class="status"></span></form><div class="divider"></div><h3>প্রশ্ন ব্যাংক</h3><div id="admin-practice-questions"></div><script>
-window.renderAdminPracticeQuestions=function renderAdminPracticeQuestions(){const el=document.getElementById("admin-practice-questions");if(!el)return;const rows=cache.qss_practice_questions||[];el.innerHTML=rows.length?rows.map(q=>'<article class="paper-order-admin"><b>'+esc(q.subject)+'</b><p>'+esc(q.question_text)+'</p><p>'+esc((q.options||[]).join(" • "))+'</p><p>সঠিক উত্তর: '+["A","B","C","D"][q.correct_option]+' • '+(q.is_active?"প্রকাশিত":"খসড়া")+'</p><div class="toolbar"><button class="btn btn-soft btn-small" data-practice-toggle="'+q.question_id+'" data-active="'+(!q.is_active)+'">'+(q.is_active?"খসড়া করুন":"প্রকাশ করুন")+'</button><button class="btn btn-danger btn-small" data-practice-delete="'+q.question_id+'">মুছুন</button></div></article>').join(""):'<div class="empty">প্রশ্ন ব্যাংকে এখনো কোনো প্রশ্ন নেই।</div>'};
-if(!window.__qssPracticeAdminBound){window.__qssPracticeAdminBound=true;
-document.getElementById("practice-question-form")?.addEventListener("submit",async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;try{await api("qss_practice_questions","POST","",{subject:document.getElementById("practice-admin-subject").value.trim(),board:document.getElementById("practice-admin-board").value.trim()||null,class_name:document.getElementById("practice-admin-class").value.trim()||null,question_text:document.getElementById("practice-admin-question").value.trim(),options:[0,1,2,3].map(i=>document.getElementById("practice-option-"+i).value.trim()),correct_option:Number(document.getElementById("practice-correct").value),explanation:document.getElementById("practice-admin-explanation").value.trim()||null,is_active:document.getElementById("practice-active").checked,created_by:adminSession.user.id});e.target.reset();document.getElementById("practice-save-status").textContent="প্রশ্ন সংরক্ষিত হয়েছে।";await loadAdmin()}catch(err){document.getElementById("practice-save-status").textContent="সংরক্ষণ হয়নি: "+err.message}finally{btn.disabled=false}});
-document.addEventListener("click",async e=>{const pt=e.target.closest("[data-practice-toggle]");if(pt){try{await api("qss_practice_questions","PATCH","question_id=eq."+pt.dataset.practiceToggle,{is_active:pt.dataset.active==="true",updated_at:new Date().toISOString()});await loadAdmin()}catch(err){alert(err.message)}return}const pd=e.target.closest("[data-practice-delete]");if(pd&&confirm("প্রশ্নটি মুছে ফেলবেন?")){try{await api("qss_practice_questions","DELETE","question_id=eq."+pd.dataset.practiceDelete);await loadAdmin()}catch(err){alert(err.message)}return}});
+<section class="panel admin-panel" id="manage-practice">
+  <div class="panel-head">
+    <div><h2>📝 অনুশীলনী প্রশ্ন ব্যাংক</h2><p class="sub">বিষয়ভিত্তিক MCQ প্রশ্ন তৈরি করুন; সঠিক উত্তর সদস্যরা জমা দেওয়ার পরই দেখতে পাবেন।</p></div>
+  </div>
+  <form id="practice-question-form">
+    <div class="form-row">
+      <div class="field"><label>বিষয় *</label><input id="practice-admin-subject" required maxlength="180"></div>
+      <div class="field"><label>বোর্ড (ঐচ্ছিক)</label><input id="practice-admin-board" maxlength="200"></div>
+    </div>
+    <div class="field"><label>প্রশ্ন *</label><textarea id="practice-admin-question" required maxlength="5000"></textarea></div>
+    <div class="form-row">
+      <div class="field"><label>বিকল্প A *</label><input id="practice-option-0" required maxlength="500"></div>
+      <div class="field"><label>বিকল্প B *</label><input id="practice-option-1" required maxlength="500"></div>
+    </div>
+    <div class="form-row">
+      <div class="field"><label>বিকল্প C *</label><input id="practice-option-2" required maxlength="500"></div>
+      <div class="field"><label>বিকল্প D *</label><input id="practice-option-3" required maxlength="500"></div>
+    </div>
+    <div class="form-row">
+      <div class="field"><label>সঠিক উত্তর</label>
+        <select id="practice-correct">
+          <option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option>
+        </select>
+      </div>
+      <div class="field"><label>শ্রেণি (ঐচ্ছিক)</label><input id="practice-admin-class" maxlength="100"></div>
+    </div>
+    <div class="field"><label>ব্যাখ্যা (ঐচ্ছিক)</label><textarea id="practice-admin-explanation" maxlength="3000"></textarea></div>
+    <label class="check-row"><input id="practice-active" type="checkbox"> সদস্যদের অনুশীলনের জন্য প্রকাশ করুন</label>
+    <button class="btn btn-primary" type="submit">প্রশ্ন সংরক্ষণ করুন</button>
+    <span id="practice-save-status" class="status"></span>
+  </form>
+  <div class="divider"></div>
+  <h3>প্রশ্ন ব্যাংক</h3>
+  <div id="admin-practice-questions"></div>
+  <script>
+window.renderAdminPracticeQuestions = function () {
+  const el = document.getElementById("admin-practice-questions");
+  if (!el) return;
+  const rows = cache.qss_practice_questions || [];
+  const optionLabels = ["A", "B", "C", "D"];
+  el.innerHTML = rows.length
+    ? rows.map(q =>
+        '<article class="paper-order-admin"><b>' + esc(q.subject) + '</b>' +
+        '<p>' + esc(q.question_text) + '</p>' +
+        '<p>' + esc((q.options || []).join(" • ")) + '</p>' +
+        '<p>সঠিক উত্তর: ' + (optionLabels[q.correct_option] || "—") +
+        ' • ' + (q.is_active ? "প্রকাশিত" : "খসড়া") + '</p>' +
+        '<div class="toolbar">' +
+        '<button class="btn btn-soft btn-small" data-practice-toggle="' + q.question_id + '" data-active="' + (!q.is_active) + '">' + (q.is_active ? "খসড়া করুন" : "প্রকাশ করুন") + '</button>' +
+        '<button class="btn btn-danger btn-small" data-practice-delete="' + q.question_id + '">মুছুন</button>' +
+        '</div></article>'
+      ).join("")
+    : '<div class="empty">প্রশ্ন ব্যাংকে এখনো কোনো প্রশ্ন নেই।</div>';
+};
+
+if (!window.__qssPracticeAdminBound) {
+  window.__qssPracticeAdminBound = true;
+  document.addEventListener("submit", async e => {
+    if (e.target?.id !== "practice-question-form") return;
+    e.preventDefault();
+    const btn = e.submitter;
+    btn.disabled = true;
+    try {
+      await api("qss_practice_questions", "POST", "", {
+        subject: document.getElementById("practice-admin-subject").value.trim(),
+        board: document.getElementById("practice-admin-board").value.trim() || null,
+        class_name: document.getElementById("practice-admin-class").value.trim() || null,
+        question_text: document.getElementById("practice-admin-question").value.trim(),
+        options: [0, 1, 2, 3].map(i => document.getElementById("practice-option-" + i).value.trim()),
+        correct_option: Number(document.getElementById("practice-correct").value),
+        explanation: document.getElementById("practice-admin-explanation").value.trim() || null,
+        is_active: document.getElementById("practice-active").checked,
+        created_by: adminSession.user.id
+      });
+      e.target.reset();
+      document.getElementById("practice-save-status").textContent = "প্রশ্ন সংরক্ষিত হয়েছে।";
+      await loadAdmin();
+    } catch (err) {
+      document.getElementById("practice-save-status").textContent = "সংরক্ষণ হয়নি: " + err.message;
+    } finally { btn.disabled = false; }
+  });
+  document.addEventListener("click", async e => {
+    const pt = e.target.closest("[data-practice-toggle]");
+    if (pt) {
+      try {
+        await api("qss_practice_questions", "PATCH", "question_id=eq." + pt.dataset.practiceToggle,
+          { is_active: pt.dataset.active === "true", updated_at: new Date().toISOString() });
+        await loadAdmin();
+      } catch (err) { alert(err.message); }
+      return;
+    }
+    const pd = e.target.closest("[data-practice-delete]");
+    if (pd && confirm("প্রশ্নটি মুছে ফেলবেন?")) {
+      try {
+        await api("qss_practice_questions", "DELETE", "question_id=eq." + pd.dataset.practiceDelete);
+        await loadAdmin();
+      } catch (err) { alert(err.message); }
+      return;
+    }
+  });
 }
 window.renderAdminPracticeQuestions();
-</script>
+  </script>
 </section>
