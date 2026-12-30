@@ -1,21 +1,112 @@
-<section class="panel admin-panel" id="manage-paper-orders"><div class="panel-head"><div><h2>📑 প্রশ্নপত্র অর্ডার যাচাই</h2><p class="sub">কিতাব কোড, সদস্যের পেমেন্ট তথ্য ও PDF যাচাই করে অনুমোদন দিন।</p></div><span class="badge wait" id="pending-paper-count">০টি অপেক্ষমাণ</span></div><div id="admin-paper-orders"></div><script>
-function renderAdminPaperOrders(){
- const el=$("admin-paper-orders");if(!el)return;
- const rows=(cache.question_paper_orders||[]).slice().sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
- const pending=rows.filter(x=>String(x.status||"").trim().toLowerCase()==="pending");
- $("pending-paper-count").textContent=pending.length+"টি অপেক্ষমাণ";
- const table=(items,isPending)=>items.length?'<div class="table-wrap"><table class="admin-order-table"><thead><tr><th>অর্ডার / কিতাব কোড</th><th>সদস্য</th><th>বোর্ড ও শ্রেণি</th><th>মূল্য</th><th>পেমেন্ট তথ্য</th><th>তারিখ</th><th>অবস্থা</th><th>কার্যক্রম</th></tr></thead><tbody>'+items.map(o=>{
-  const user=cache.users.find(u=>u.user_id===o.user_id)||{},status=String(o.status||"").toLowerCase();
-  const action=status==="pending"?'<input type="file" accept="application/pdf,.pdf" id="paper-file-'+esc(o.order_id)+'" aria-label="PDF নির্বাচন"><button class="btn btn-primary btn-small" data-paper-approve="'+esc(o.order_id)+'">PDF আপলোড ও অনুমোদন</button><button class="btn btn-danger btn-small" data-paper-reject="'+esc(o.order_id)+'">বাতিল</button>':(o.file_path?'<span class="status">PDF সংযুক্ত</span>':'—');
-  return '<tr><td>'+(o.order_code?'<b>'+esc(o.order_code)+'</b>':'<span class="status">অনুমোদনের পর কোড</span>')+'<br>'+esc(o.subject_name||"—")+'<br><small>'+esc(o.order_id)+'</small></td><td>'+esc(user.name||"—")+'<br>'+esc(user.mobile||"—")+'<br>সদস্য কোড: '+esc(o.member_code||"—")+'</td><td>'+esc(o.board||"—")+'<br>'+esc(o.class_name||"—")+'<br>'+(o.madrasa_gender==="male"?"পুরুষ":"মহিলা")+'</td><td>৳'+Number(o.amount||0).toLocaleString("bn-BD")+'</td><td>'+esc(o.payment_method||"—")+'<br>TrxID: <b>'+esc(o.transaction_id||"—")+'</b></td><td>'+new Date(o.created_at).toLocaleString("bn-BD")+'</td><td><span class="badge '+(status==="approved"?"ok":status==="rejected"?"off":"wait")+'">'+(status==="approved"?"অনুমোদিত":status==="rejected"?"বাতিল":"পেন্ডিং")+'</span></td><td>'+action+'</td></tr>';
- }).join("")+'</tbody></table></div>':'<div class="empty">'+(isPending?"কোনো পেন্ডিং অর্ডার নেই।":"এখনো কোনো অর্ডার জমা হয়নি।")+'</div>';
- el.innerHTML='<h3>⏳ পেন্ডিং অর্ডার ('+pending.length+')</h3>'+table(pending,true)+'<div class="divider"></div><h3>📋 সকল অর্ডার ('+rows.length+')</h3>'+table(rows,false);
-}
-if(!window.__qssPaperOrdersAdminBound){window.__qssPaperOrdersAdminBound=true;document.addEventListener("click",async e=>{
- const pap=e.target.closest("[data-paper-approve]");if(pap){const id=pap.dataset.paperApprove,o=cache.question_paper_orders.find(x=>x.order_id===id),file=$("paper-file-"+id)?.files?.[0];if(!file){alert("অনুমোদনের আগে PDF ফাইল নির্বাচন করুন।");return}if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf")){alert("শুধুমাত্র PDF ফাইল গ্রহণযোগ্য।");return}if(file.size>20*1024*1024){alert("PDF ফাইল ২০ MB-এর মধ্যে হতে হবে।");return}if(!confirm("PDF আপলোড করে অর্ডার অনুমোদন করবেন? অনুমোদনের পর স্বয়ংক্রিয়ভাবে ৮ সংখ্যার QSP কোড তৈরি হবে।"))return;pap.disabled=true;try{const path=o.order_id+".pdf";const up=await fetch(SUPABASE_URL+"/storage/v1/object/question-papers/"+encodeURIComponent(path),{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+adminSession.access_token,"Content-Type":"application/pdf","x-upsert":"true"},body:file});if(!up.ok)throw Error((await up.text()).slice(0,250));await api("question_paper_orders","PATCH","order_id=eq."+encodeURIComponent(id),{status:"approved",file_path:path,reviewed_at:new Date().toISOString(),admin_note:null});await loadAdmin();const approvedOrder=cache.question_paper_orders.find(x=>x.order_id===id);alert("PDF আপলোড হয়েছে এবং সদস্যের ড্যাশবোর্ডে অনুমোদিত হয়েছে। কিতাব কোড: "+(approvedOrder?.order_code||"তৈরি হয়নি"))}catch(err){alert("অনুমোদন ব্যর্থ: "+err.message);pap.disabled=false}return}
- const pno=e.target.closest("[data-paper-reject]");if(pno){const id=pno.dataset.paperReject;if(confirm("এই প্রশ্নপত্র অর্ডারটি বাতিল করবেন?"))try{await api("question_paper_orders","PATCH","order_id=eq."+encodeURIComponent(id),{status:"rejected",reviewed_at:new Date().toISOString()});await loadAdmin()}catch(err){alert(err.message)}return}
+<section class="panel admin-panel" id="manage-paper-orders">
+  <div class="panel-head">
+    <div><h2>📑 প্রশ্নপত্র অর্ডার যাচাই</h2><p class="sub">কিতাব কোড, সদস্যের পেমেন্ট তথ্য ও PDF যাচাই করে অনুমোদন দিন।</p></div>
+    <span class="badge wait" id="pending-paper-count">০টি অপেক্ষমাণ</span>
+  </div>
+  <div id="admin-paper-orders"></div>
+  <script>
+window.renderAdminPaperOrders = function () {
+  const el = $("admin-paper-orders");
+  if (!el) return;
+  const rows = (cache.question_paper_orders || []).slice().sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+  const pending = rows.filter(x => String(x.status || "").trim().toLowerCase() === "pending");
+  const pc = $("pending-paper-count");
+  if (pc) pc.textContent = pending.length.toLocaleString("bn-BD") + "টি অপেক্ষমাণ";
+  const table = (items, isPending) => items.length
+    ? '<div class="table-wrap"><table class="admin-order-table"><thead><tr>' +
+      '<th>অর্ডার / কিতাব কোড</th><th>সদস্য</th><th>বোর্ড ও শ্রেণি</th><th>মূল্য</th>' +
+      '<th>পেমেন্ট তথ্য</th><th>তারিখ</th><th>অবস্থা</th><th>কার্যক্রম</th>' +
+      '</tr></thead><tbody>' +
+      items.map(o => {
+        const user = (cache.users || []).find(u => u.user_id === o.user_id) || {};
+        const status = String(o.status || "").toLowerCase();
+        const action = status === "pending"
+          ? '<input type="file" accept="application/pdf,.pdf" id="paper-file-' + esc(o.order_id) + '" aria-label="PDF নির্বাচন">' +
+            '<button class="btn btn-primary btn-small" data-paper-approve="' + esc(o.order_id) + '">PDF আপলোড ও অনুমোদন</button>' +
+            '<button class="btn btn-danger btn-small" data-paper-reject="' + esc(o.order_id) + '">বাতিল</button>'
+          : (o.file_path ? '<span class="status">PDF সংযুক্ত</span>' : '—');
+        return '<tr><td>' +
+          (o.order_code ? '<b>' + esc(o.order_code) + '</b>' : '<span class="status">অনুমোদনের পর কোড</span>') +
+          '<br>' + esc(o.subject_name || "—") + '<br><small>' + esc(o.order_id) + '</small></td>' +
+          '<td>' + esc(user.name || "—") + '<br>' + esc(user.mobile || "—") +
+          '<br>সদস্য কোড: ' + esc(o.member_code || "—") + '</td>' +
+          '<td>' + esc(o.board || "—") + '<br>' + esc(o.class_name || "—") +
+          '<br>' + (o.madrasa_gender === "male" ? "পুরুষ" : "মহিলা") + '</td>' +
+          '<td>৳' + Number(o.amount || 0).toLocaleString("bn-BD") + '</td>' +
+          '<td>' + esc(o.payment_method || "—") + '<br>TrxID: <b>' + esc(o.transaction_id || "—") + '</b></td>' +
+          '<td>' + new Date(o.created_at).toLocaleString("bn-BD") + '</td>' +
+          '<td><span class="badge ' + (status === "approved" ? "ok" : status === "rejected" ? "off" : "wait") + '">' +
+            (status === "approved" ? "অনুমোদিত" : status === "rejected" ? "বাতিল" : "পেন্ডিং") + '</span></td>' +
+          '<td>' + action + '</td></tr>';
+      }).join("") + '</tbody></table></div>'
+    : '<div class="empty">' + (isPending ? "কোনো পেন্ডিং অর্ডার নেই।" : "এখনো কোনো অর্ডার জমা হয়নি।") + '</div>';
+  el.innerHTML =
+    '<h3>⏳ পেন্ডিং অর্ডার (' + pending.length.toLocaleString("bn-BD") + ')</h3>' + table(pending, true) +
+    '<div class="divider"></div>' +
+    '<h3>📋 সকল অর্ডার (' + rows.length.toLocaleString("bn-BD") + ')</h3>' + table(rows, false);
+};
 
-});}
+if (!window.__qssPaperOrdersAdminBound) {
+  window.__qssPaperOrdersAdminBound = true;
+  document.addEventListener("click", async e => {
+    const pap = e.target.closest("[data-paper-approve]");
+    if (pap) {
+      const id = pap.dataset.paperApprove;
+      const o = (cache.question_paper_orders || []).find(x => x.order_id === id);
+      const file = $("paper-file-" + id)?.files?.[0];
+      if (!file) { alert("অনুমোদনের আগে PDF ফাইল নির্বাচন করুন।"); return; }
+      if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+        alert("শুধুমাত্র PDF ফাইল গ্রহণযোগ্য।"); return;
+      }
+      if (file.size > 20 * 1024 * 1024) {
+        alert("PDF ফাইল ২০ MB-এর মধ্যে হতে হবে।"); return;
+      }
+      if (!confirm("PDF আপলোড করে অর্ডার অনুমোদন করবেন? অনুমোদনের পর স্বয়ংক্রিয়ভাবে ৮ সংখ্যার QSP কোড তৈরি হবে।")) return;
+      pap.disabled = true;
+      try {
+        const path = o.order_id + "-" + Date.now() + ".pdf";
+        const up = await fetch(SUPABASE_URL + "/storage/v1/object/question-papers/" + encodeURIComponent(path), {
+          method: "POST",
+          headers: {
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: "Bearer " + token(),
+            "Content-Type": "application/pdf",
+            "x-upsert": "true"
+          },
+          body: file
+        });
+        if (!up.ok) throw Error((await up.text()).slice(0, 250));
+        await api("question_paper_orders", "PATCH", "order_id=eq." + encodeURIComponent(id), {
+          status: "approved",
+          file_path: path,
+          reviewed_at: new Date().toISOString(),
+          admin_note: null
+        });
+        await loadAdmin();
+        const approvedOrder = (cache.question_paper_orders || []).find(x => x.order_id === id);
+        alert("PDF আপলোড হয়েছে এবং সদস্যের ড্যাশবোর্ডে অনুমোদিত হয়েছে। কিতাব কোড: " +
+          (approvedOrder?.order_code || "তৈরি হয়নি"));
+      } catch (err) {
+        alert("অনুমোদন ব্যর্থ: " + err.message);
+        pap.disabled = false;
+      }
+      return;
+    }
+    const pno = e.target.closest("[data-paper-reject]");
+    if (pno) {
+      const id = pno.dataset.paperReject;
+      if (!confirm("এই প্রশ্নপত্র অর্ডারটি বাতিল করবেন?")) return;
+      try {
+        await api("question_paper_orders", "PATCH", "order_id=eq." + encodeURIComponent(id), {
+          status: "rejected",
+          reviewed_at: new Date().toISOString()
+        });
+        await loadAdmin();
+      } catch (err) { alert(err.message); }
+      return;
+    }
+  });
+}
 window.renderAdminPaperOrders();
-</script>
+  </script>
 </section>
