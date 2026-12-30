@@ -1,10 +1,10 @@
-const CACHE_NAME="qss-shell-v36";
+const CACHE_NAME="qss-shell-v37";
 
 const APP_SHELL=[
   "/","/index.html","/user.html","/user_dashboard.html",
   "/admin_panel.html","/super_admin_hub.html","/offline.html",
   "/smart-search.html","/digital-library.html",
-  "/assets/css/qss.css","/assets/js/qss-app.js",
+  "/assets/css/qss.css","/assets/js/qss-app.js","/assets/js/qss-member.js",
   "/assets/js/qss-smart-search.js","/assets/js/qss-digital-library.js",
   "/assets/js/qss-admin-module-loader.js",
   "/favicon.svg","/manifest.webmanifest",
