@@ -221,7 +221,7 @@
     const render=(host,type,filters)=>{
       if(!host)return;
       const chosen=type==="question"?[...document.querySelectorAll("#qvol-subject-options input:checked")].map(x=>x.value):[];
-      const rows=cache.volumes.filter(v=>v.volume_type===type&&Object.entries(filters).every(([k,val])=>!val||String(v[k]||"")===val)&&(!chosen.length||type!=="question"||(chosen.includes(String(v.subject_name||""))||cache.volumeItems.some(i=>i.volume_id===v.volume_id&&chosen.includes(String(cache.pastPapers.find(p=>p.paper_id===i.paper_id)?.subject_name||""))))));
+      const rows=cache.volumes.filter(v=>v.volume_type===type&&Object.entries(filters).every(([k,val])=>!val||!v[k]||String(v[k])===val)&&(!chosen.length||type!=="question"||(chosen.includes(String(v.subject_name||""))||cache.volumeItems.some(i=>i.volume_id===v.volume_id&&chosen.includes(String(cache.pastPapers.find(p=>p.paper_id===i.paper_id)?.subject_name||""))))));
       host.innerHTML=rows.length?rows.map(v=>{
         const purchase=cache.volumePurchases.find(p=>p.volume_id===v.volume_id&&p.status==="approved");
         const pending=cache.volumePurchases.some(p=>p.volume_id===v.volume_id&&p.status==="pending");
