@@ -1,4 +1,19 @@
-<section class="panel admin-panel" id="manage-payments"><div class="panel-head"><div><h2>পেমেন্ট</h2><p class="sub">পেমেন্ট যাচাই ও স্ট্যাটাস</p></div></div><div id="table-payments"></div><script>
-Object.assign(cfg,{"payments":{"title":"পেমেন্ট","key":"payment_id","fields":[["status","পেমেন্ট স্ট্যাটাস","select",true,["Pending","Paid","Failed","Refunded"]],["method","মাধ্যম","text"],["transaction_id","ট্রানজেকশন আইডি","text"]]}});
+<section class="panel admin-panel" id="manage-payments">
+<div class="panel-head">
+  <div><h2>পেমেন্ট</h2><p class="sub">পেমেন্ট যাচাই ও স্ট্যাটাস</p></div>
+</div>
+<div id="table-payments"></div>
+<script>
+Object.assign(cfg, {
+  "payments": {
+    title: "পেমেন্ট",
+    key: "payment_id",
+    fields: [
+      ["status", "পেমেন্ট স্ট্যাটাস", "select", true, ["Pending", "Paid", "Failed", "Refunded"]],
+      ["method", "মাধ্যম", "text"],
+      ["transaction_id", "ট্রানজেকশন আইডি", "text"]
+    ]
+  }
+});
 </script>
 </section>
