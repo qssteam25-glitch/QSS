@@ -628,11 +628,23 @@
   /* ---------- Restore sessions ---------- */
   (function restoreSessions() {
     try {
+      const page = document.body.dataset.qssPage || "";
       const ms = localStorage.getItem("qss_member_session");
-      if (ms) { memberSession = JSON.parse(ms); document.body.classList.add("is-member"); }
+      if (ms) {
+        memberSession = JSON.parse(ms);
+        // Apply the member-only layout only on the member dashboard.
+        // A saved login must never hide the public homepage or login form.
+        if (page === "user-dashboard") document.body.classList.add("is-member");
+      }
       const as = localStorage.getItem("qss_admin_session");
-      if (as) { adminSession = JSON.parse(as); document.body.classList.add("is-admin"); }
-    } catch (e) {}
+      if (as) {
+        adminSession = JSON.parse(as);
+        // Apply the admin-only layout only on the admin dashboard.
+        if (page === "super-admin-hub") document.body.classList.add("is-admin");
+      }
+    } catch (e) {
+      console.warn("QSS session restore failed", e);
+    }
   })();
 
   /* ---------- Notification dropdown toggle ---------- */
