@@ -1,4 +1,21 @@
-<section class="panel admin-panel" id="manage-paper-boards"><div class="panel-head"><div><h2>🏛️ বোর্ড ব্যবস্থাপনা</h2><p class="sub">বোর্ড যোগ, সম্পাদনা, সক্রিয়/নিষ্ক্রিয় ও ডিলিট করুন।</p></div><button class="btn btn-primary btn-small" data-add="paper_boards">+ বোর্ড যোগ</button></div><div id="table-paper_boards"></div><script>
-Object.assign(cfg,{"paper_boards":{"title":"বোর্ড","key":"board_id","fields":[["board_id","বোর্ড কোড","text",true],["board_name","বোর্ডের নাম","text",true],["sort_order","ক্রম","number",true],["is_active","সক্রিয়","checkbox"]]}});
+<section class="panel admin-panel" id="manage-paper-boards">
+<div class="panel-head">
+  <div><h2>🏛️ বোর্ড ব্যবস্থাপনা</h2><p class="sub">বোর্ড যোগ, সম্পাদনা, সক্রিয়/নিষ্ক্রিয় ও ডিলিট করুন।</p></div>
+  <button class="btn btn-primary btn-small" data-add="paper_boards">+ বোর্ড যোগ</button>
+</div>
+<div id="table-paper_boards"></div>
+<script>
+Object.assign(cfg, {
+  "paper_boards": {
+    title: "বোর্ড",
+    key: "board_id",
+    fields: [
+      ["board_id", "বোর্ড কোড", "text", true],
+      ["board_name", "বোর্ডের নাম", "text", true],
+      ["sort_order", "ক্রম", "number", true],
+      ["is_active", "সক্রিয়", "checkbox"]
+    ]
+  }
+});
 </script>
 </section>
