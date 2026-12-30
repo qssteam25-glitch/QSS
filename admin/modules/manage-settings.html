@@ -1,4 +1,19 @@
-<section class="panel admin-panel" id="manage-settings"><div class="panel-head"><div><h2>সাইট সেটিংস</h2><p class="sub">যোগাযোগ ও সাইটের তথ্য</p></div><button class="btn btn-primary btn-small" data-add="settings">+ সেটিং যোগ</button></div><div id="table-settings"></div><script>
-Object.assign(cfg,{"settings":{"title":"সেটিং","key":"key","fields":[["key","সেটিং কী","text",true],["value","মান","textarea"]]}});
-</script>
+<section class="panel admin-panel" id="manage-settings">
+  <div class="panel-head">
+    <div><h2>সাইট সেটিংস</h2><p class="sub">যোগাযোগ ও সাইটের তথ্য</p></div>
+    <button class="btn btn-primary btn-small" data-add="settings">+ সেটিং যোগ</button>
+  </div>
+  <div id="table-settings"></div>
+  <script>
+Object.assign(cfg, {
+  "settings": {
+    title: "সেটিং",
+    key: "key",
+    fields: [
+      ["key", "সেটিং কী", "text", true],
+      ["value", "মান", "textarea"]
+    ]
+  }
+});
+  </script>
 </section>
