@@ -1176,3 +1176,40 @@ body.is-member main > #member-dashboard { display: block !important; }
 .qss-about-panel { order:6; }
 .qss-stats-panel { order:7; }
 .qss-home-rightbar { order:8; width:100%; }
+
+
+/* ---------- Unified form-field polish (invoice UI excluded) ---------- */
+form:not(#manage-invoices form) input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="hidden"]),
+form:not(#manage-invoices form) select,
+form:not(#manage-invoices form) textarea,
+:not(#manage-invoices) input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="hidden"]).qss-field-polished,
+:not(#manage-invoices) select.qss-field-polished,
+:not(#manage-invoices) textarea.qss-field-polished {
+  width:100%; min-height:48px; padding:12px 15px; border:1px solid #cbd9e6;
+  border-radius:13px; background:linear-gradient(180deg,#fff,#f8fbff); color:#172b45;
+  font:inherit; font-size:15px; line-height:1.45; outline:none;
+  box-shadow:0 2px 7px rgba(20,55,90,.045); transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+form:not(#manage-invoices form) textarea,
+:not(#manage-invoices) textarea.qss-field-polished {min-height:112px; resize:vertical}
+form:not(#manage-invoices form) input:focus,
+form:not(#manage-invoices form) select:focus,
+form:not(#manage-invoices form) textarea:focus,
+.qss-field-polished:focus {border-color:#16865d; background:#fff; box-shadow:0 0 0 4px rgba(22,134,93,.12)}
+form:not(#manage-invoices form) input::placeholder,
+form:not(#manage-invoices form) textarea::placeholder,
+.qss-field-polished::placeholder {color:#8b9bad; opacity:1}
+form:not(#manage-invoices form) label.qss-field-label,
+.qss-field-label {display:none!important}
+form:not(#manage-invoices form) .form-group,
+form:not(#manage-invoices form) .field,
+form:not(#manage-invoices form) .form-row {margin-bottom:14px}
+body.dark form:not(#manage-invoices form) input,
+body.dark form:not(#manage-invoices form) select,
+body.dark form:not(#manage-invoices form) textarea,
+body.dark .qss-field-polished {background:#1d3027;color:#e8f3ec;border-color:#40594b}
+@media(max-width:600px){
+ form:not(#manage-invoices form) input:not([type="checkbox"]):not([type="radio"]),
+ form:not(#manage-invoices form) select,form:not(#manage-invoices form) textarea,
+ .qss-field-polished {min-height:46px;padding:11px 13px;border-radius:12px;font-size:14px}
+}
