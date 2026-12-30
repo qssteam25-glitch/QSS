@@ -26,6 +26,13 @@ body[data-qss-page="user-dashboard"] .member-feature-arrow{position:absolute;rig
 @media(max-width:600px){body[data-qss-page="user-dashboard"] .member-feature-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}body[data-qss-page="user-dashboard"] .member-feature-tile{min-height:112px;padding:12px 5px 10px;gap:8px;border-radius:15px}body[data-qss-page="user-dashboard"] .member-feature-icon{width:51px;height:51px;border-radius:16px;font-size:26px}body[data-qss-page="user-dashboard"] .member-feature-label{font-size:11px;line-height:1.35}body[data-qss-page="user-dashboard"] .member-feature-arrow{display:none}}
 @media(max-width:360px){body[data-qss-page="user-dashboard"] .member-feature-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}body[data-qss-page="user-dashboard"] .member-feature-icon{width:46px;height:46px;font-size:24px}}
 
+
+/* Show one member feature at a time; keep the icon launcher separate. */
+body[data-qss-page="user-dashboard"] #member-dashboard>section:not(.member-feature-home),
+body[data-qss-page="user-dashboard"] #member-dashboard>#my-questions{display:none!important}
+body[data-qss-page="user-dashboard"] #member-dashboard>section.qss-feature-active,
+body[data-qss-page="user-dashboard"] #member-dashboard>#my-questions.qss-feature-active{display:block!important}
+
 </style>
 </head>
 <body data-qss-page="user-dashboard">
@@ -81,4 +88,36 @@ body[data-qss-page="user-dashboard"] .member-feature-arrow{position:absolute;rig
 <div id="answer-purchase-modal" class="modal"><div class="modal-box"><div class="modal-head"><h2 id="answer-purchase-title">উত্তরপত্র ক্রয়</h2><button type="button" class="x" id="answer-purchase-close">✕</button></div><p id="answer-purchase-message">এটি দেখতে মূল্য পরিশোধ করতে হবে।</p><p id="answer-purchase-price" class="status"></p><div id="answer-purchase-instructions" class="notice"></div><form id="answer-purchase-form"><input type="hidden" id="answer-purchase-listing"><div class="field"><label>পেমেন্ট মাধ্যম *</label><select id="answer-purchase-method" required><option value="">নির্বাচন করুন</option><option value="bKash">বিকাশ</option><option value="Nagad">নগদ</option><option value="Rocket">রকেট</option><option value="CellFin">সেলফিন</option><option value="Bank">ব্যাংক</option></select></div><div class="field"><label>ট্রানজ্যাকশন আইডি *</label><input id="answer-purchase-transaction" required maxlength="120" placeholder="পেমেন্টের TrxID"></div><div class="field"><label>যে নম্বর থেকে টাকা পাঠিয়েছেন</label><input id="answer-purchase-sender" maxlength="30" placeholder="মোবাইল নম্বর"></div><div class="toolbar"><button type="submit" class="btn btn-primary">পেমেন্টের তথ্য জমা দিন</button><button type="button" class="btn btn-soft" id="answer-purchase-cancel">বাতিল</button></div><p id="answer-purchase-status" class="status" aria-live="polite"></p></form></div></div>
 <section class="home-trust-strip"><div class="trust-contact"><span>☎️</span><b>যোগাযোগ</b><small>যোগাযোগের তথ্য শীঘ্রই যুক্ত করা হবে।</small><small>🎧 যোগাযোগের তথ্য সাইটেই যুক্ত করা হবে।</small></div><div><span>🛡️</span><b>নিরাপদ ও নির্ভরযোগ্য প্ল্যাটফর্ম</b><small>আপনার শিক্ষার সঙ্গী QSS</small></div><div><span>🎓</span><b>ইসলামিক শিক্ষা ও জ্ঞানচর্চার জন্য</b><small>একটি আধুনিক ওয়েব প্ল্যাটফর্ম</small></div></section>
 <footer><strong>প্রশ্নপত্র সমাধান সাইট — Question Solve Site (QSS)</strong><br>প্রশ্নপত্রের নির্ভরযোগ্য সমাধান ও শিক্ষাসহায়তার প্ল্যাটফর্ম</footer>
+
+<script>
+(function(){
+ "use strict";
+ const root=document.getElementById("member-dashboard");
+ if(!root||root.dataset.featureNavigationReady==="1")return;
+ root.dataset.featureNavigationReady="1";
+ function openFeature(id,scroll){
+  const target=document.getElementById(id);
+  if(!target||!root.contains(target))return false;
+  let panel=target;
+  while(panel.parentElement&&panel.parentElement!==root)panel=panel.parentElement;
+  if(panel.parentElement!==root)return false;
+  [...root.children].forEach(child=>{
+   if(child.matches("section")||child.id==="my-questions"){
+    child.classList.toggle("qss-feature-active",child===panel);
+   }
+  });
+  if(scroll)panel.scrollIntoView({behavior:"smooth",block:"start"});
+  return true;
+ }
+ root.addEventListener("click",function(event){
+  const link=event.target.closest('a[href^="#"]');
+  if(!link||!root.contains(link))return;
+  const id=decodeURIComponent(link.getAttribute("href").slice(1));
+  if(openFeature(id,true))event.preventDefault();
+ });
+ window.addEventListener("hashchange",()=>openFeature(decodeURIComponent(location.hash.slice(1)),false));
+ if(location.hash)openFeature(decodeURIComponent(location.hash.slice(1)),false);
+})();
+</script>
+
 </body></html>
