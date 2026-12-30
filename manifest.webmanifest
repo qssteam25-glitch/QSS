@@ -1,37 +1,21 @@
 {
-  "name": "প্রশ্নপত্র সমাধান সাইট | Question Solve Site (QSS)",
+  "name": "প্রশ্নপত্র সমাধান সাইট | QSS",
   "short_name": "QSS",
-  "description": "Question Solve Site — প্রশ্নপত্র সমাধান, শিক্ষাসামগ্রী ও ডিজিটাল লাইব্রেরি",
-  "lang": "bn",
-  "start_url": "/",
+  "description": "ইসলামিক শিক্ষা ও জ্ঞানচর্চার আধুনিক প্ল্যাটফর্ম।",
+  "start_url": "/index.html",
   "scope": "/",
   "display": "standalone",
-  "orientation": "any",
-  "background_color": "#f3f6f4",
-  "theme_color": "#073e78",
+  "orientation": "portrait-primary",
+  "background_color": "#f4f8fd",
+  "theme_color": "#0b3b2e",
+  "lang": "bn",
+  "dir": "ltr",
   "icons": [
     {
       "src": "/favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
-    }
-  ],
-  "shortcuts": [
-    {
-      "name": "হোম",
-      "short_name": "হোম",
-      "url": "/#home"
-    },
-    {
-      "name": "সদস্য লগইন",
-      "short_name": "লগইন",
-      "url": "/user.html#member-login"
-    },
-    {
-      "name": "সদস্য নিবন্ধন",
-      "short_name": "নিবন্ধন",
-      "url": "/user.html#member-register"
     }
   ]
 }
