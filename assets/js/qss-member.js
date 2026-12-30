@@ -16,7 +16,7 @@
   const cache = {
     profile:null, boards:[], classes:[], subjects:[], settings:{}, submissions:[], demands:[],
     orders:[], paperPurchases:[], volumePurchases:[], listings:[], answerRequests:[], purchasesAccess:[], listingAnswers:[],
-    pastPapers:[], volumes:[], notifications:[], tickets:[], favorites:[], downloads:[],
+    pastPapers:[], volumes:[], volumeItems:[], notifications:[], tickets:[], favorites:[], downloads:[],
     invoices:[], questions:[], practiceHistory:[], library:[]
   };
   let userId = "";
@@ -58,7 +58,7 @@
     if(!s?.user?.id)throw new Error("সদস্য সেশন পাওয়া যায়নি। আবার লগইন করুন।");
     userId=s.user.id;
     const [profile,boards,classes,subjects,submissions,demands,orders,papers,volPurchases,
-      listings,answerRequests,purchasesAccess,past,volumes,notifications,tickets,favorites,downloads,invoices,questions,
+      listings,answerRequests,purchasesAccess,past,volumes,volumeItems,notifications,tickets,favorites,downloads,invoices,questions,
       practiceHistory,library]=await Promise.all([
       loadRows("users",qs({select:"*",user_id:"eq."+userId})),
       loadRows("paper_boards","select=*&is_active=eq.true&order=sort_order.asc,board_name.asc"),
@@ -74,6 +74,7 @@
       loadRows("answer_purchase_access",qs({select:"*",buyer_id:"eq."+userId,order:"granted_at.desc"})),
       loadRows("qss_past_papers","select=*&is_published=eq.true&order=created_at.desc"),
       loadRows("qss_paper_volumes","select=*&is_published=eq.true&order=created_at.desc"),
+      loadRows("qss_paper_volume_items","select=volume_id,paper_id"),
       loadRows("qss_notifications",qs({select:"*",user_id:"eq."+userId,order:"created_at.desc"})),
       loadRows("qss_support_tickets",qs({select:"*",user_id:"eq."+userId,order:"created_at.desc"})),
       loadRows("qss_favorites",qs({select:"*",user_id:"eq."+userId,order:"created_at.desc"})),
@@ -85,7 +86,7 @@
     ]);
     cache.profile=profile[0]||null; cache.boards=boards; cache.classes=classes; cache.subjects=subjects;
     cache.submissions=submissions; cache.demands=demands; cache.orders=orders; cache.paperPurchases=papers;
-    cache.volumePurchases=volPurchases; cache.listings=listings; cache.answerRequests=answerRequests; cache.purchasesAccess=purchasesAccess; cache.pastPapers=past; cache.volumes=volumes;
+    cache.volumePurchases=volPurchases; cache.listings=listings; cache.answerRequests=answerRequests; cache.purchasesAccess=purchasesAccess; cache.pastPapers=past; cache.volumes=volumes; cache.volumeItems=volumeItems;
     cache.notifications=notifications; cache.tickets=tickets; cache.favorites=favorites; cache.downloads=downloads;
     cache.invoices=invoices; cache.questions=questions; cache.practiceHistory=practiceHistory; cache.library=library;
     await loadSettings();
@@ -206,7 +207,7 @@
     const render=(host,type,filters)=>{
       if(!host)return;
       const chosen=type==="question"?[...document.querySelectorAll("#qvol-subject-options input:checked")].map(x=>x.value):[];
-      const rows=cache.volumes.filter(v=>v.volume_type===type&&Object.entries(filters).every(([k,val])=>!val||String(v[k]||"")===val)&&(!chosen.length||chosen.includes(String(v.subject_name||""))));
+      const rows=cache.volumes.filter(v=>v.volume_type===type&&Object.entries(filters).every(([k,val])=>!val||String(v[k]||"")===val)&&(!chosen.length||type!=="question"||(chosen.includes(String(v.subject_name||""))||cache.volumeItems.some(i=>i.volume_id===v.volume_id&&chosen.includes(String(cache.pastPapers.find(p=>p.paper_id===i.paper_id)?.subject_name||""))))));
       host.innerHTML=rows.length?rows.map(v=>{
         const purchase=cache.volumePurchases.find(p=>p.volume_id===v.volume_id&&p.status==="approved");
         const pending=cache.volumePurchases.some(p=>p.volume_id===v.volume_id&&p.status==="pending");
@@ -488,7 +489,7 @@
     const existing=await loadRows(purchaseTable,qs({select:"purchase_id,status",user_id:"eq."+userId,[fk]:"eq."+id}));
     if(existing.some(x=>x.status==="pending"))throw new Error("এই রিসোর্সের পেমেন্ট ইতোমধ্যে যাচাইাধীন।");
     if(existing.some(x=>x.status==="approved"))throw new Error("এই রিসোর্সের ক্রয় ইতোমধ্যে অনুমোদিত।");
-    await api(purchaseTable,"POST","",{user_id:userId,[fk]:id,amount:Number(item.price),status:"pending",payment_method:valid,transaction_id:trx.trim()},false);
+    await edgePast(isVolume?"volume-purchase-request":"purchase-request",{[isVolume?"volume_id":"paper_id"]:id,payment_method:valid,transaction_id:trx.trim()});
     alert("ক্রয়ের অনুরোধ জমা হয়েছে। অ্যাডমিন অনুমোদনের পর ব্যবহার করতে পারবেন।");await loadMemberData();
   }
   async function openPastPaper(id){
