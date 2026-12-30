@@ -247,7 +247,13 @@
     }).join(""):'<div class="empty">অনুমোদিত ইনভয়েস এখনো নেই।</div>';
   }
   function renderNotifications(){
-    const host=$("member-notification-list");if(!host)return;
+    const host=$("member-notification-list");
+    const unread=cache.notifications.filter(n=>!n.is_read).length;
+    const count=document.querySelector("[data-qss-header-notification-count]");
+    if(count){count.textContent=String(unread);count.hidden=!unread;}
+    const dropdown=document.querySelector("[data-qss-header-notification-list]");
+    if(dropdown)dropdown.innerHTML=cache.notifications.slice(0,6).map(n=>'<article class="paper-order-card"><b>'+esc(n.title)+'</b><p>'+esc(n.message)+'</p><small>'+date(n.created_at)+'</small>'+(n.is_read?"":'<button type="button" class="btn btn-soft btn-small" data-read-notification="'+esc(n.notification_id)+'">পড়েছি</button>')+'</article>').join("")||'<p class="empty">কোনো নোটিফিকেশন নেই।</p>';
+    if(!host)return;
     host.innerHTML=cache.notifications.length?cache.notifications.map(n=>'<article class="paper-order-card"><b>'+esc(n.title)+'</b><p>'+esc(n.message)+'</p><small>'+date(n.created_at)+' • '+(n.is_read?"পঠিত":"অপঠিত")+'</small>'+(n.is_read?"":'<button class="btn btn-soft btn-small" data-read-notification="'+esc(n.notification_id)+'">পড়েছি</button>')+'</article>').join(""):'<div class="empty">কোনো নোটিফিকেশন নেই।</div>';
   }
   function renderTickets(){
