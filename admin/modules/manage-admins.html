@@ -1,50 +1,141 @@
 <section class="panel admin-panel" id="manage-admins" data-super-admin-only>
-<div class="panel-head"><div><h2>🛡️ নিবন্ধিত সদস্য থেকে অ্যাডমিন নিয়োগ</h2><p class="sub">শুধু অনুমোদিত ও সক্রিয় নিবন্ধিত সদস্যকে অ্যাডমিন করা যাবে। সদস্যের আগের অ্যাকাউন্ট ও সদস্য কোড অপরিবর্তিত থাকবে।</p></div><button class="btn btn-soft btn-small" id="admin-list-refresh" type="button">↻ তালিকা রিফ্রেশ</button></div>
-<div class="paper-order-box"><h3>১. সদস্য নির্বাচন করুন</h3><div class="field"><label for="eligible-member-search">নাম, সদস্য কোড, মোবাইল বা ইমেইল দিয়ে খুঁজুন</label><input id="eligible-member-search" type="search" placeholder="সদস্যের তথ্য লিখুন..."></div><div id="eligible-members-list"><div class="empty">অনুমোদিত সদস্যদের তালিকা লোড হচ্ছে...</div></div>
-<div class="divider"></div><form id="appoint-admin-form"><h3>২. নির্বাচিত সদস্যকে অ্যাডমিন নিয়োগ</h3><div id="selected-admin-member" class="empty">প্রথমে উপরের তালিকা থেকে একজন সদস্য নির্বাচন করুন।</div><input id="selected-admin-user-id" type="hidden"><h4>৩. ফিচার পারমিশন নির্বাচন করুন</h4><div id="new-admin-permissions" class="admin-permission-grid"></div><div class="toolbar"><button class="btn btn-primary" type="submit" id="appoint-admin-submit" disabled>নির্বাচিত সদস্যকে অ্যাডমিন করুন</button><span id="admin-create-status" class="status" aria-live="polite"></span></div></form></div>
-<div class="divider"></div><h3>নিয়োগপ্রাপ্ত অ্যাডমিন</h3><div id="admin-accounts-list"><div class="empty">তালিকা লোড হচ্ছে...</div></div>
-<script>
-window.renderPermissionChecks=function renderPermissionChecks(container,selected={}){container.innerHTML='<div class="permission-bulk-actions"><button type="button" class="btn btn-soft btn-small" data-permissions-select="all">সব নির্বাচন</button><button type="button" class="btn btn-soft btn-small" data-permissions-select="none">সব বাতিল</button></div>'+ADMIN_PERMISSIONS.map(([key,label])=>'<label><input type="checkbox" data-admin-permission="'+key+'" '+(selected[key]===true?'checked':'')+'> '+esc(label)+'</label>').join("")}
-window.readPermissionChecks=function readPermissionChecks(container){return Object.fromEntries(ADMIN_PERMISSIONS.map(([key])=>[key,!!container.querySelector('[data-admin-permission="'+key+'"]')?.checked]))}
-window.adminManagementRequest=async function adminManagementRequest(payload){
- const r=await fetch(SUPABASE_URL+"/functions/v1/qss-admin-management",{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+adminSession.access_token,"Content-Type":"application/json"},body:JSON.stringify(payload)});
- const data=await r.json().catch(()=>({error:"সার্ভার থেকে সঠিক উত্তর পাওয়া যায়নি"}));if(!r.ok||data.error)throw new Error(data.error||"অনুরোধ সম্পন্ন হয়নি");return data;
-}
-window.renderEligibleMembers=function renderEligibleMembers(){
- const box=$("eligible-members-list");if(!box)return;const q=qssNormalizeSearch($("eligible-member-search")?.value||"");
- const rows=(cache.qss_eligible_members||[]).filter(m=>!q||qssNormalizeSearch([m.name,m.member_code,m.code,m.mobile,m.email,m.marhala].join(" ")).includes(q));
- box.innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>সদস্যের নাম</th><th>সদস্য কোড</th><th>মোবাইল</th><th>ইমেইল</th><th>মারহালা</th><th>অ্যাকশন</th></tr></thead><tbody>'+rows.map(m=>'<tr><td>'+esc(m.name||"—")+'</td><td>'+esc(m.member_code||m.code||"—")+'</td><td>'+esc(m.mobile||"—")+'</td><td>'+esc(m.email||"—")+'</td><td>'+esc(m.marhala||"—")+'</td><td><button type="button" class="btn btn-soft btn-small" data-select-admin-member="'+esc(m.user_id)+'">নির্বাচন</button></td></tr>').join("")+'</tbody></table></div>':'<div class="empty">কোনো অনুমোদিত ও সক্রিয় সদস্য পাওয়া যায়নি।</div>';
-}
-window.loadEligibleMembers=async function loadEligibleMembers(){
- const box=$("eligible-members-list");if(box)box.innerHTML='<div class="empty">সদস্য তালিকা লোড হচ্ছে...</div>';
- try{const {members=[]}=await adminManagementRequest({action:"eligible_members"});cache.qss_eligible_members=members;renderEligibleMembers()}
- catch(e){if(box)box.innerHTML='<div class="empty">সদস্য তালিকা লোড হয়নি: '+esc(e.message)+'</div>'}
-}
-window.loadAdminAccounts=async function loadAdminAccounts(){
- if(!isSuperAdmin())return;
- const box=$("admin-accounts-list");if(!box)return;box.innerHTML='<div class="empty">অ্যাডমিন তালিকা লোড হচ্ছে...</div>';
- try{
-  const {admins=[]}=await adminManagementRequest({action:"list"});cache.qss_admin_accounts=admins;renderAdminAudit();
-  box.innerHTML=admins.length?'<div class="table-wrap"><table class="qss-admin-accounts-table"><thead><tr><th>অ্যাডমিনের নাম</th><th>ইমেইল</th><th>অবস্থা</th><th>অনুমোদিত ফিচার</th><th>পারমিশন ও তথ্য সম্পাদনা</th><th>অ্যাকশন</th></tr></thead><tbody>'+admins.map(a=>{
-   const granted=ADMIN_PERMISSIONS.filter(([k])=>a.permissions?.[k]===true).map(([,v])=>v).join(", ")||"কোনোটি নয়";
-   return '<tr data-admin-card="'+esc(a.user_id)+'"><td><b>'+esc(a.full_name||"নাম নেই")+'</b></td><td>'+esc(a.email||"—")+'</td><td><span class="badge '+(a.is_active?"ok":"off")+'">'+(a.is_active?"সক্রিয়":"স্থগিত")+'</span></td><td class="qss-admin-granted">'+esc(granted)+'</td><td><details><summary>সম্পাদনা খুলুন</summary><div class="admin-permission-grid" data-edit-permissions></div><div class="field"><label>নাম</label><input data-edit-name value="'+esc(a.full_name||"")+'"></div><button type="button" class="btn btn-primary btn-small" data-admin-save="'+esc(a.user_id)+'">পরিবর্তন সংরক্ষণ</button></details></td><td class="qss-admin-row-actions">'+(a.is_active?'<button type="button" class="btn btn-danger btn-small" data-admin-deactivate="'+esc(a.user_id)+'">স্থগিত</button>':'<button type="button" class="btn btn-soft btn-small" data-admin-activate="'+esc(a.user_id)+'">সক্রিয়</button>')+' <button type="button" class="btn btn-danger btn-small" data-admin-delete="'+esc(a.user_id)+'">ডিলিট</button></td></tr>';
-  }).join("")+'</tbody></table></div>':'<div class="empty">এখনো কোনো সাধারণ অ্যাডমিন নিয়োগ করা হয়নি।</div>';
-  admins.forEach(a=>{const card=box.querySelector('[data-admin-card="'+a.user_id+'"]');if(card)renderPermissionChecks(card.querySelector("[data-edit-permissions]"),a.permissions||{})});
- }catch(e){box.innerHTML='<div class="empty">অ্যাডমিন তালিকা লোড হয়নি: '+esc(e.message)+'</div>'}
-}
+  <div class="panel-head">
+    <div><h2>🛡️ অ্যাডমিন তৈরি ও পারমিশন</h2><p class="sub">শুধু Super Admin নতুন অ্যাডমিন তৈরি, অনুমতি পরিবর্তন ও নিষ্ক্রিয় করতে পারবেন।</p></div>
+    <button class="btn btn-soft btn-small" id="admin-list-refresh" type="button">↻ তালিকা রিফ্রেশ</button>
+  </div>
+  <div class="paper-order-box">
+    <h3>নতুন অ্যাডমিন তৈরি</h3>
+    <form id="create-admin-form">
+      <div class="form-row">
+        <div class="field"><label>অ্যাডমিনের নাম</label><input id="new-admin-name" required maxlength="100"></div>
+        <div class="field"><label>ইমেইল</label><input id="new-admin-email" type="email" required></div>
+      </div>
+      <div class="field">
+        <label>প্রাথমিক পাসওয়ার্ড (কমপক্ষে ১০ অক্ষর)</label>
+        <input id="new-admin-password" type="password" minlength="10" required autocomplete="new-password">
+      </div>
+      <h4>ফিচার পারমিশন নির্বাচন করুন</h4>
+      <div id="new-admin-permissions" class="admin-permission-grid"></div>
+      <div class="toolbar">
+        <button class="btn btn-primary" type="submit">অ্যাডমিন তৈরি করুন</button>
+        <span id="admin-create-status" class="status" aria-live="polite"></span>
+      </div>
+    </form>
+  </div>
+  <div class="divider"></div>
+  <h3>তৈরি করা অ্যাডমিন</h3>
+  <div id="admin-accounts-list"><div class="empty">তালিকা লোড হচ্ছে...</div></div>
+  <script>
+    const QSS_PERM_LABELS = {
+      users: "সদস্য", questions: "প্রশ্নোত্তর", books: "বই", paper_boards: "বোর্ড",
+      paper_classes: "শ্রেণি", paper_subjects: "বিষয়", answer_submissions: "উত্তরপত্র জমা",
+      answer_sales: "উত্তরপত্র বিক্রয়", past_papers: "বিগত প্রশ্নপত্র", question_volumes: "প্রশ্নপত্র ভলিউম",
+      answer_volumes: "উত্তরপত্র ভলিউম", paper_orders: "প্রশ্নপত্র অর্ডার", invoices: "ইনভয়েস",
+      paper_payments: "পেমেন্ট নির্দেশনা", orders: "অর্ডার", payments: "পেমেন্ট",
+      categories: "ক্যাটাগরি", promo: "প্রোমো কোড", homepage: "হোমপেজ",
+      settings: "সেটিংস", practice: "অনুশীলনী", notifications: "নোটিফিকেশন",
+      audit: "অডিট লগ", support: "সহায়তা", library: "ডিজিটাল লাইব্রেরি",
+      reports: "রিপোর্ট", admins: "অ্যাডমিন", member_demands: "সদস্য চাহিদা"
+    };
 
+    window.renderAdminAccounts = function () {
+      const permHost = $("new-admin-permissions");
+      if (permHost && !permHost.dataset.built) {
+        permHost.dataset.built = "1";
+        permHost.innerHTML = Object.keys(QSS_PERM_LABELS).map(k =>
+          '<label><input type="checkbox" value="' + k + '"> ' + esc(QSS_PERM_LABELS[k]) + '</label>'
+        ).join("");
+      }
+      const list = $("admin-accounts-list");
+      if (!list) return;
+      const rows = cache.qss_admin_accounts || [];
+      list.innerHTML = rows.length
+        ? rows.map(a => {
+            const perms = a.is_super_admin ? ["*"] : (Array.isArray(a.permissions) ? a.permissions : []);
+            const permText = a.is_super_admin
+              ? "Super Admin (সব অনুমতি)"
+              : (perms.length ? perms.map(p => QSS_PERM_LABELS[p] || p).join(" • ") : "কোনো অনুমতি নেই");
+            return '<article class="paper-order-admin"><div class="panel-head">' +
+              '<div><b>' + esc(a.full_name || "নাম নেই") + '</b>' +
+              '<p class="sub">' + esc(a.email || "") + ' • ' +
+              (a.is_super_admin ? '<span class="badge ok">Super Admin</span>' : '<span class="badge">Admin</span>') +
+              (a.is_active === false ? ' <span class="badge off">নিষ্ক্রিয়</span>' : '') + '</p></div>' +
+              '<div class="toolbar">' +
+              (a.is_active === false
+                ? '<button class="btn btn-primary btn-small" data-admin-toggle="' + a.user_id + '" data-active="true">সক্রিয় করুন</button>'
+                : '<button class="btn btn-soft btn-small" data-admin-toggle="' + a.user_id + '" data-active="false">নিষ্ক্রিয় করুন</button>') +
+              (a.is_super_admin ? '' : '<button class="btn btn-danger btn-small" data-admin-delete="' + a.user_id + '">মুছুন</button>') +
+              '</div></div>' +
+              '<p class="sub">অনুমতি: ' + esc(permText) + '</p></article>';
+          }).join("")
+        : '<div class="empty">এখনো কোনো অ্যাডমিন তৈরি হয়নি।</div>';
+    };
 
-if(!window.__qssAdminManagementBound){window.__qssAdminManagementBound=true;
-if($("new-admin-permissions"))renderPermissionChecks($("new-admin-permissions"));
-$("eligible-member-search")?.addEventListener("input",renderEligibleMembers);
-$("eligible-members-list")?.addEventListener("click",e=>{const b=e.target.closest("[data-select-admin-member]");if(!b)return;const m=(cache.qss_eligible_members||[]).find(x=>x.user_id===b.dataset.selectAdminMember);if(!m)return;$("selected-admin-user-id").value=m.user_id;$("selected-admin-member").innerHTML='<b>'+esc(m.name||"নাম নেই")+'</b><p>সদস্য কোড: '+esc(m.member_code||m.code||"—")+' • মোবাইল: '+esc(m.mobile||"—")+' • ইমেইল: '+esc(m.email||"—")+'</p>';$("appoint-admin-submit").disabled=false;});
-$("new-admin-permissions")?.addEventListener("click",e=>{const bulk=e.target.closest("[data-permissions-select]");if(bulk)bulk.closest(".admin-permission-grid")?.querySelectorAll("[data-admin-permission]").forEach(c=>c.checked=bulk.dataset.permissionsSelect==="all")});
-$("appoint-admin-form")?.addEventListener("submit",async e=>{e.preventDefault();const btn=$("appoint-admin-submit"),status=$("admin-create-status"),user_id=$("selected-admin-user-id").value;if(!user_id){status.textContent="আগে একজন সদস্য নির্বাচন করুন।";return}btn.disabled=true;status.textContent="সদস্যকে অ্যাডমিন হিসেবে নিয়োগ করা হচ্ছে...";try{await adminManagementRequest({action:"appoint",user_id,permissions:readPermissionChecks($("new-admin-permissions"))});status.textContent="নির্বাচিত সদস্যকে অ্যাডমিন হিসেবে নিয়োগ দেওয়া হয়েছে।";$("selected-admin-user-id").value="";$("selected-admin-member").textContent="নতুন সদস্য নির্বাচন করুন।";$("appoint-admin-form").reset();renderPermissionChecks($("new-admin-permissions"));await loadEligibleMembers();await loadAdminAccounts()}catch(err){status.textContent="নিয়োগ হয়নি: "+err.message}finally{btn.disabled=false}});
-$("admin-list-refresh")?.addEventListener("click",async()=>{await loadEligibleMembers();await loadAdminAccounts()});
-$("admin-accounts-list")?.addEventListener("click",async e=>{const bulk=e.target.closest("[data-permissions-select]");if(bulk){bulk.closest(".admin-permission-grid")?.querySelectorAll("[data-admin-permission]").forEach(c=>c.checked=bulk.dataset.permissionsSelect==="all");return;}const b=e.target.closest("[data-admin-save],[data-admin-deactivate],[data-admin-activate],[data-admin-delete]");if(!b)return;const card=b.closest("[data-admin-card]"),user_id=b.dataset.adminSave||b.dataset.adminDeactivate||b.dataset.adminActivate||b.dataset.adminDelete;if(!card)return;b.disabled=true;try{if(b.dataset.adminSave){await adminManagementRequest({action:"update",user_id,full_name:card.querySelector("[data-edit-name]").value.trim(),permissions:readPermissionChecks(card.querySelector("[data-edit-permissions]"))});alert("পারমিশন আপডেট হয়েছে। সংশ্লিষ্ট অ্যাডমিনকে নতুন করে লগইন করতে বলুন।")}else if(b.dataset.adminDeactivate){if(!confirm("এই অ্যাডমিনকে স্থগিত করবেন? তার অ্যাডমিন অ্যাক্সেস বন্ধ হবে।"))return;await adminManagementRequest({action:"deactivate",user_id});alert("অ্যাডমিন স্থগিত করা হয়েছে।")}else if(b.dataset.adminActivate){await adminManagementRequest({action:"activate",user_id});alert("অ্যাডমিন পুনরায় সক্রিয় করা হয়েছে।")}else if(b.dataset.adminDelete){if(!confirm("এই অ্যাডমিন নিয়োগ স্থায়ীভাবে ডিলিট করবেন? সদস্যের মূল অ্যাকাউন্ট ও সদস্য কোড থাকবে, শুধু অ্যাডমিন অধিকার বাতিল হবে।"))return;await adminManagementRequest({action:"delete",user_id});alert("অ্যাডমিন নিয়োগ ডিলিট হয়েছে।")}await loadAdminAccounts();await loadEligibleMembers()}catch(err){alert("কাজটি সম্পন্ন হয়নি: "+err.message)}finally{b.disabled=false}});
+    if (!window.__qssAdminsAdminBound) {
+      window.__qssAdminsAdminBound = true;
+      document.getElementById("admin-list-refresh")?.addEventListener("click", () => loadAdmin().catch(e => showNotice(e.message)));
 
+      document.addEventListener("submit", async e => {
+        if (e.target?.id !== "create-admin-form") return;
+        e.preventDefault();
+        if (!isSuperAdmin()) { alert("শুধু Super Admin অ্যাডমিন তৈরি করতে পারেন।"); return; }
+        const btn = e.submitter;
+        btn.disabled = true;
+        const status = $("admin-create-status");
+        status.textContent = "তৈরি হচ্ছে...";
+        try {
+          const name = $("new-admin-name").value.trim();
+          const email = $("new-admin-email").value.trim().toLowerCase();
+          const password = $("new-admin-password").value;
+          if (password.length < 10) throw new Error("পাসওয়ার্ড কমপক্ষে ১০ অক্ষর হতে হবে।");
+          const permissions = Array.from(document.querySelectorAll("#new-admin-permissions input:checked")).map(x => x.value);
+          const signup = await fetch(SUPABASE_URL + "/auth/v1/signup", {
+            method: "POST",
+            headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password, data: { name, role: "admin" } })
+          });
+          if (!signup.ok) throw new Error((await signup.text()).slice(0, 200));
+          const sdata = await signup.json();
+          const uid = sdata.user?.id;
+          if (!uid) throw new Error("Auth user তৈরি হয়নি।");
+          await api("qss_admin_accounts", "POST", "", {
+            user_id: uid, full_name: name, email,
+            permissions, is_super_admin: false, is_active: true,
+            created_by: adminSession.user.id
+          });
+          status.textContent = "অ্যাডমিন তৈরি হয়েছে।";
+          e.target.reset();
+          const permHost = $("new-admin-permissions");
+          if (permHost) permHost.querySelectorAll("input").forEach(x => x.checked = false);
+          await loadAdmin();
+        } catch (err) {
+          status.textContent = "তৈরি হয়নি: " + err.message;
+        } finally { btn.disabled = false; }
+      });
 
-}
-if(document.getElementById('new-admin-permissions'))window.renderPermissionChecks(document.getElementById('new-admin-permissions'));
-</script>
+      document.addEventListener("click", async e => {
+        const toggle = e.target.closest("[data-admin-toggle]");
+        if (toggle) {
+          if (!isSuperAdmin()) { alert("শুধু Super Admin এই কাজ করতে পারেন।"); return; }
+          try {
+            await api("qss_admin_accounts", "PATCH", "user_id=eq." + encodeURIComponent(toggle.dataset.adminToggle),
+              { is_active: toggle.dataset.active === "true", updated_at: new Date().toISOString() });
+            await loadAdmin();
+          } catch (err) { alert(err.message); }
+          return;
+        }
+        const del = e.target.closest("[data-admin-delete]");
+        if (del) {
+          if (!isSuperAdmin()) { alert("শুধু Super Admin এই কাজ করতে পারেন।"); return; }
+          if (!confirm("এই অ্যাডমিন অ্যাকাউন্টটি মুছে ফেলবেন?")) return;
+          try {
+            await api("qss_admin_accounts", "DELETE", "user_id=eq." + encodeURIComponent(del.dataset.adminDelete));
+            await loadAdmin();
+          } catch (err) { alert(err.message); }
+          return;
+        }
+      });
+    }
+    window.renderAdminAccounts();
+  </script>
 </section>
