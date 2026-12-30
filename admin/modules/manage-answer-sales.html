@@ -1,22 +1,278 @@
-<section class="panel admin-panel" id="manage-answer-sales"><div class="panel-head"><div><h2>🛍️ তৈরি উত্তরপত্র বিক্রয়</h2><p class="sub">PDF আপলোড করে সন, বোর্ড, শ্রেণী ও বিষয় অনুযায়ী একক উত্তরপত্র ভলিউম তৈরি ও বিক্রয় করুন।</p></div></div><section class="paper-order-box"><h3>📤 তৈরি উত্তরপত্র PDF আপলোড</h3><p class="sub">একই সন, মাদরাসার ধরন, বোর্ড, শ্রেণী ও বিষয়ের জন্য দ্বিতীয় ভলিউম তৈরি করা যাবে না। আগে থেকে থাকলে সেটি দেখানো হবে।</p><form id="admin-answer-volume-upload-form" class="qss-answer-upload-form"><div class="field qss-answer-year-field"><label>শিক্ষাবর্ষ / সন *</label><input id="admin-answer-volume-year" maxlength="40" required placeholder="যেমন ২০২৬ / 2026-27 / ১৪৪৭-৪৮"></div><div class="qss-answer-form-grid"><div class="field"><label>বোর্ড *</label><select id="admin-answer-volume-board" required><option value="">বোর্ড নির্বাচন করুন</option></select></div><div class="field"><label>মাদরাসার ধরন *</label><select id="admin-answer-volume-gender" required disabled><option value="">ধরন নির্বাচন করুন</option><option value="male">পুরুষ</option><option value="female">মহিলা</option></select></div><div class="field qss-answer-class-field"><label>শ্রেণী *</label><select id="admin-answer-volume-class" required disabled><option value="">আগে বোর্ড নির্বাচন করুন</option></select></div><div class="field"><label>বিষয় *</label><select id="admin-answer-volume-subject" required disabled><option value="">আগে শ্রেণী নির্বাচন করুন</option></select></div><div class="field"><label>ভলিউম মূল্য (৳) *</label><input id="admin-answer-volume-price" type="number" min="0" step="0.01" required placeholder="মূল্য লিখুন"></div><div class="field"><label>PDF ফাইল *</label><input id="admin-answer-volume-file" type="file" accept="application/pdf,.pdf" required><small class="sub">শুধু PDF • সর্বোচ্চ ৫০ MB</small></div></div><label class="check-row"><input id="admin-answer-volume-publish" type="checkbox"> আপলোডের পর বিক্রয়ের জন্য প্রকাশ করুন</label><button class="btn btn-primary" type="submit">PDF আপলোড ও ভলিউম তৈরি করুন</button><p id="admin-answer-volume-status" class="status" aria-live="polite"></p></form></section><div class="qss-answer-sales-reports"><section class="qss-answer-report-card"><h3><span class="qss-answer-report-icon qss-icon-library" aria-hidden="true">📚</span><span>তৈরি উত্তরপত্র ভলিউমসমূহ</span></h3><div id="admin-answer-sales-volume-list"><div class="empty">ভলিউম লোড হচ্ছে...</div></div></section><section class="qss-answer-report-card"><h3><span class="qss-answer-report-icon qss-icon-sales" aria-hidden="true">🛍️</span><span>বিক্রির অনুমোদন অপেক্ষমাণ</span></h3><div id="admin-answer-listings"></div></section><section class="qss-answer-report-card"><h3><span class="qss-answer-report-icon qss-icon-payment" aria-hidden="true">💳</span><span>ক্রয় অনুরোধ ও পেমেন্ট যাচাই</span></h3><div id="admin-answer-purchases"></div></section><section class="qss-answer-report-card"><h3><span class="qss-answer-report-icon qss-icon-earnings" aria-hidden="true">💰</span><span>বিক্রয় হিসাব</span></h3><div id="admin-answer-earnings"></div></section></div><script>
-window.renderAdminAnswerSales=async function renderAdminAnswerSales(){
- const listings=cache.answer_marketplace_listings||[],requests=cache.answer_purchase_requests||[];
- const pendingListings=listings.filter(l=>String(l.status||"").toLowerCase()==="pending");
- $("admin-answer-listings").innerHTML=pendingListings.map(l=>{const s=l.answer_submissions||{};return '<article class="paper-order-admin qss-pending-listing"><b>'+esc(s.subject_name||"উত্তরপত্র")+'</b><div class="toolbar"><button class="btn btn-primary btn-small" data-listing-review="'+l.listing_id+'" data-state="approved">বিক্রয় অনুমোদন</button><button class="btn btn-danger btn-small" data-listing-review="'+l.listing_id+'" data-state="rejected">বাতিল</button></div></article>'}).join("")||'<div class="empty">কোনো অপেক্ষমাণ বিক্রয় অনুমোদন নেই।</div>';
- const pending=requests.filter(r=>String(r.status||"").toLowerCase()==="pending");
- const purchaseTable=items=>items.length?'<div class="table-wrap"><table class="admin-order-table"><thead><tr><th>উত্তরপত্র</th><th>ক্রেতা</th><th>মূল্য</th><th>পেমেন্ট তথ্য</th><th>তারিখ</th><th>অবস্থা</th><th>কার্যক্রম</th></tr></thead><tbody>'+items.map(r=>{
-  const s=r.answer_marketplace_listings?.answer_submissions||{},u=cache.users.find(x=>x.user_id===r.buyer_id)||{},status=String(r.status||"").toLowerCase();
-  const action=status==="pending"?'<button class="btn btn-primary btn-small" data-purchase-review="'+r.request_id+'" data-state="approved">যাচাই ও অনুমোদন</button><button class="btn btn-danger btn-small" data-purchase-review="'+r.request_id+'" data-state="rejected">বাতিল</button>':'—';
-  return '<tr><td><b>'+esc(s.subject_name||"উত্তরপত্র")+'</b><br>'+esc(s.class_name||"—")+' • '+esc(s.exam_year||"")+'</td><td>'+esc(u.name||"—")+'<br>সদস্য কোড: '+esc(u.member_code||"কোড তৈরি হয়নি")+'<br>'+esc(u.mobile||"—")+'</td><td>৳'+Number(r.amount||0).toLocaleString("bn-BD")+'</td><td>'+esc(r.payment_method||"—")+'<br>TrxID: <b>'+esc(r.transaction_id||"—")+'</b><br>প্রেরক: '+esc(r.sender_mobile||"—")+'</td><td>'+new Date(r.created_at).toLocaleString("bn-BD")+'</td><td><span class="badge '+(status==="approved"?"ok":status==="rejected"?"off":"wait")+'">'+(status==="approved"?"অনুমোদিত":status==="rejected"?"বাতিল":"পেন্ডিং")+'</span></td><td>'+action+'</td></tr>';
- }).join("")+'</tbody></table></div>':'<div class="empty">এই তালিকায় কোনো অর্ডার নেই।</div>';
- $("admin-answer-purchases").innerHTML='<h4><span class="qss-answer-report-icon qss-icon-payment" aria-hidden="true">⏳</span><span>পেন্ডিং ক্রয় অনুরোধ ('+pending.length+')</span></h4>'+purchaseTable(pending)+'<div class="divider"></div><h4><span class="qss-answer-report-icon qss-icon-library" aria-hidden="true">📋</span><span>সকল ক্রয় অনুরোধ ('+requests.length+')</span></h4>'+purchaseTable(requests);
- const earnings=cache.answer_seller_earnings||[];$("admin-answer-earnings").innerHTML=earnings.map(x=>{const seller=cache.users.find(u=>u.user_id===x.seller_id)||{},sub=cache.answer_submissions.find(s=>s.submission_id===x.submission_id)||{};return '<article class="paper-order-admin"><b>'+esc(sub.subject_name||"উত্তরপত্র")+'</b><p>বিক্রেতা: '+esc(seller.name||"নাম পাওয়া যায়নি")+' • সদস্য কোড: '+esc(seller.member_code||qssMemberCode(x.seller_id))+' • পাওনা ৳'+Number(x.amount).toLocaleString("bn-BD")+' • '+(x.payout_status==="paid"?"পরিশোধিত":"অপেক্ষমাণ")+'</p>'+(x.payout_status==="pending"?'<button class="btn btn-primary btn-small" data-payout-paid="'+x.earning_id+'">পরিশোধ সম্পন্ন</button>':'')+'</article>'}).join("")||'<div class="empty">কোনো বিক্রয় আয় নেই।</div>';
- renderAdminAnswerUploadOptions();
- renderAdminAnswerVolumes();
+<section class="panel admin-panel" id="manage-answer-sales">
+<div class="panel-head">
+  <div><h2>🛍️ তৈরি উত্তরপত্র বিক্রয়</h2><p class="sub">PDF আপলোড করে সন, বোর্ড, শ্রেণী ও বিষয় অনুযায়ী একক উত্তরপত্র ভলিউম তৈরি ও বিক্রয় করুন।</p></div>
+</div>
+<section class="paper-order-box">
+  <h3>📤 তৈরি উত্তরপত্র PDF আপলোড</h3>
+  <p class="sub">একই সন, মাদরাসার ধরন, বোর্ড, শ্রেণী ও বিষয়ের জন্য দ্বিতীয় ভলিউম তৈরি করা যাবে না। আগে থেকে থাকলে সেটি দেখানো হবে।</p>
+  <form id="admin-answer-volume-upload-form" class="qss-answer-upload-form">
+    <div class="field qss-answer-year-field"><label>শিক্ষাবর্ষ / সন *</label><input id="admin-answer-volume-year" maxlength="40" required placeholder="যেমন ২০২৬ / 2026-27 / ১৪৪৭-৪৮"></div>
+    <div class="qss-answer-form-grid">
+      <div class="field"><label>বোর্ড *</label><select id="admin-answer-volume-board" required><option value="">বোর্ড নির্বাচন করুন</option></select></div>
+      <div class="field"><label>মাদরাসার ধরন *</label><select id="admin-answer-volume-gender" required disabled><option value="">ধরন নির্বাচন করুন</option><option value="male">পুরুষ</option><option value="female">মহিলা</option></select></div>
+      <div class="field qss-answer-class-field"><label>শ্রেণী *</label><select id="admin-answer-volume-class" required disabled><option value="">আগে বোর্ড নির্বাচন করুন</option></select></div>
+      <div class="field"><label>বিষয় *</label><select id="admin-answer-volume-subject" required disabled><option value="">আগে শ্রেণী নির্বাচন করুন</option></select></div>
+      <div class="field"><label>ভলিউম মূল্য (৳) *</label><input id="admin-answer-volume-price" type="number" min="0" step="0.01" required placeholder="মূল্য লিখুন"></div>
+      <div class="field"><label>PDF ফাইল *</label><input id="admin-answer-volume-file" type="file" accept="application/pdf,.pdf" required><small class="sub">শুধু PDF • সর্বোচ্চ ৫০ MB</small></div>
+    </div>
+    <label class="check-row"><input id="admin-answer-volume-publish" type="checkbox"> আপলোডের পর বিক্রয়ের জন্য প্রকাশ করুন</label>
+    <button class="btn btn-primary" type="submit">PDF আপলোড ও ভলিউম তৈরি করুন</button>
+    <p id="admin-answer-volume-status" class="status" aria-live="polite"></p>
+  </form>
+</section>
+<div class="qss-answer-sales-reports">
+  <section class="qss-answer-report-card">
+    <h3><span class="qss-answer-report-icon" aria-hidden="true">📚</span><span>তৈরি উত্তরপত্র ভলিউমসমূহ</span></h3>
+    <div id="admin-answer-sales-volume-list"><div class="empty">ভলিউম লোড হচ্ছে...</div></div>
+  </section>
+  <section class="qss-answer-report-card">
+    <h3><span class="qss-answer-report-icon" aria-hidden="true">🛍️</span><span>বিক্রির অনুমোদন অপেক্ষমাণ</span></h3>
+    <div id="admin-answer-listings"></div>
+  </section>
+  <section class="qss-answer-report-card">
+    <h3><span class="qss-answer-report-icon" aria-hidden="true">💳</span><span>ক্রয় অনুরোধ ও পেমেন্ট যাচাই</span></h3>
+    <div id="admin-answer-purchases"></div>
+  </section>
+  <section class="qss-answer-report-card">
+    <h3><span class="qss-answer-report-icon" aria-hidden="true">💰</span><span>বিক্রয় হিসাব</span></h3>
+    <div id="admin-answer-earnings"></div>
+  </section>
+</div>
+<script>
+window.renderAdminAnswerSales = async function () {
+  const listings = cache.answer_marketplace_listings || [];
+  const requests = cache.answer_purchase_requests || [];
+  const pendingListings = listings.filter(l => String(l.status || "").toLowerCase() === "pending");
+  const listHost = $("admin-answer-listings");
+  if (listHost) {
+    listHost.innerHTML = pendingListings.length
+      ? pendingListings.map(l => {
+          const s = l.answer_submissions || {};
+          return '<article class="paper-order-admin qss-pending-listing"><b>' + esc(s.subject_name || "উত্তরপত্র") + '</b>' +
+            '<div class="toolbar"><button class="btn btn-primary btn-small" data-listing-review="' + esc(l.listing_id) + '" data-state="approved">বিক্রয় অনুমোদন</button>' +
+            '<button class="btn btn-danger btn-small" data-listing-review="' + esc(l.listing_id) + '" data-state="rejected">বাতিল</button></div></article>';
+        }).join("")
+      : '<div class="empty">কোনো অপেক্ষমাণ বিক্রয় অনুমোদন নেই।</div>';
+  }
+  const pending = requests.filter(r => String(r.status || "").toLowerCase() === "pending");
+  const purchaseTable = items => items.length
+    ? '<div class="table-wrap"><table class="admin-order-table"><thead><tr>' +
+      '<th>উত্তরপত্র</th><th>ক্রেতা</th><th>মূল্য</th><th>পেমেন্ট তথ্য</th><th>তারিখ</th><th>অবস্থা</th><th>কার্যক্রম</th>' +
+      '</tr></thead><tbody>' +
+      items.map(r => {
+        const s = r.answer_marketplace_listings?.answer_submissions || {};
+        const u = (cache.users || []).find(x => x.user_id === r.buyer_id) || {};
+        const status = String(r.status || "").toLowerCase();
+        const action = status === "pending"
+          ? '<button class="btn btn-primary btn-small" data-purchase-review="' + esc(r.request_id) + '" data-state="approved">যাচাই ও অনুমোদন</button>' +
+            '<button class="btn btn-danger btn-small" data-purchase-review="' + esc(r.request_id) + '" data-state="rejected">বাতিল</button>'
+          : '—';
+        return '<tr><td><b>' + esc(s.subject_name || "উত্তরপত্র") + '</b><br>' +
+          esc(s.class_name || "—") + ' • ' + esc(s.exam_year || "") + '</td>' +
+          '<td>' + esc(u.name || "—") + '<br>সদস্য কোড: ' + esc(u.member_code || "কোড তৈরি হয়নি") + '<br>' + esc(u.mobile || "—") + '</td>' +
+          '<td>৳' + Number(r.amount || 0).toLocaleString("bn-BD") + '</td>' +
+          '<td>' + esc(r.payment_method || "—") + '<br>TrxID: <b>' + esc(r.transaction_id || "—") + '</b><br>প্রেরক: ' + esc(r.sender_mobile || "—") + '</td>' +
+          '<td>' + new Date(r.created_at).toLocaleString("bn-BD") + '</td>' +
+          '<td><span class="badge ' + (status === "approved" ? "ok" : status === "rejected" ? "off" : "wait") + '">' +
+            (status === "approved" ? "অনুমোদিত" : status === "rejected" ? "বাতিল" : "পেন্ডিং") + '</span></td>' +
+          '<td>' + action + '</td></tr>';
+      }).join("") + '</tbody></table></div>'
+    : '<div class="empty">এই তালিকায় কোনো অর্ডার নেই।</div>';
+  const purchHost = $("admin-answer-purchases");
+  if (purchHost) {
+    purchHost.innerHTML =
+      '<h4><span>⏳</span><span>পেন্ডিং ক্রয় অনুরোধ (' + pending.length + ')</span></h4>' +
+      purchaseTable(pending) +
+      '<div class="divider"></div>' +
+      '<h4><span>📋</span><span>সকল ক্রয় অনুরোধ (' + requests.length + ')</span></h4>' +
+      purchaseTable(requests);
+  }
+  const earnings = cache.answer_seller_earnings || [];
+  const earnHost = $("admin-answer-earnings");
+  if (earnHost) {
+    earnHost.innerHTML = earnings.length
+      ? earnings.map(x => {
+          const seller = (cache.users || []).find(u => u.user_id === x.seller_id) || {};
+          const sub = (cache.answer_submissions || []).find(s => s.submission_id === x.submission_id) || {};
+          return '<article class="paper-order-admin"><b>' + esc(sub.subject_name || "উত্তরপত্র") + '</b>' +
+            '<p>বিক্রেতা: ' + esc(seller.name || "নাম পাওয়া যায়নি") +
+            ' • সদস্য কোড: ' + esc(seller.member_code || qssMemberCode(x.seller_id)) +
+            ' • পাওনা ৳' + Number(x.amount).toLocaleString("bn-BD") +
+            ' • ' + (x.payout_status === "paid" ? "পরিশোধিত" : "অপেক্ষমাণ") + '</p>' +
+            (x.payout_status === "pending"
+              ? '<button class="btn btn-primary btn-small" data-payout-paid="' + x.earning_id + '">পরিশোধ সম্পন্ন</button>'
+              : '') + '</article>';
+        }).join("")
+      : '<div class="empty">কোনো বিক্রয় আয় নেই।</div>';
+  }
+  if (typeof renderAdminAnswerUploadOptions === "function") renderAdminAnswerUploadOptions();
+  if (typeof renderAdminAnswerVolumes === "function") renderAdminAnswerVolumes();
+};
+
+if (!window.__qssAnswerSalesActionsBound) {
+  window.__qssAnswerSalesActionsBound = true;
+  document.addEventListener("click", async e => {
+    let li = e.target.closest("[data-listing-review]");
+    if (li) {
+      try {
+        await api("answer_marketplace_listings", "PATCH",
+          "listing_id=eq." + li.dataset.listingReview,
+          { status: li.dataset.state, reviewed_at: new Date().toISOString() });
+        await loadAdmin();
+      } catch (x) { alert(x.message); }
+      return;
+    }
+    let pu = e.target.closest("[data-purchase-review]");
+    if (pu) {
+      try {
+        const req = (cache.answer_purchase_requests || []).find(x => x.request_id === pu.dataset.purchaseReview);
+        if (!req) throw Error("অনুরোধ পাওয়া যায়নি");
+        const rr = await fetch(SUPABASE_URL + "/rest/v1/rpc/admin_review_answer_purchase", {
+          method: "POST",
+          headers: {
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: "Bearer " + token(),
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            p_request_id: req.request_id,
+            p_approve: pu.dataset.state === "approved",
+            p_note: null
+          })
+        });
+        if (!rr.ok) throw Error((await rr.text()).slice(0, 300));
+        if (pu.dataset.state === "approved") {
+          await api("qss_member_demands", "PATCH",
+            "user_id=eq." + encodeURIComponent(req.buyer_id) + "&listing_id=eq." + encodeURIComponent(req.listing_id),
+            { status: "completed", completed_at: new Date().toISOString(), updated_at: new Date().toISOString() }
+          ).catch(err => console.warn("Demand completion update failed", err));
+        }
+        await loadAdmin();
+        alert(pu.dataset.state === "approved"
+          ? "পেমেন্ট অনুমোদিত। উত্তরপত্র ক্রেতার ড্যাশবোর্ডে যুক্ত হয়েছে।"
+          : "ক্রয় অনুরোধ বাতিল করা হয়েছে।");
+      } catch (x) { alert("অনুমোদন সম্পন্ন হয়নি: " + x.message); }
+      return;
+    }
+    let payout = e.target.closest("[data-payout-paid]");
+    if (payout) {
+      const note = prompt("পরিশোধের ট্রানজ্যাকশন/রেফারেন্স (ঐচ্ছিক):") || null;
+      try {
+        await api("answer_seller_earnings", "PATCH", "earning_id=eq." + payout.dataset.payoutPaid,
+          { payout_status: "paid", payout_note: note, paid_at: new Date().toISOString() });
+        await loadAdmin();
+      } catch (x) { alert(x.message); }
+      return;
+    }
+  });
 }
 
-if(!window.__qssAnswerSalesActionsBound){window.__qssAnswerSalesActionsBound=true;document.addEventListener("click",async e=>{
-let li=e.target.closest("[data-listing-review]");if(li){try{await api("answer_marketplace_listings","PATCH","listing_id=eq."+li.dataset.listingReview,{status:li.dataset.state,reviewed_at:new Date().toISOString()});await loadAdmin()}catch(x){alert(x.message)}return}let pu=e.target.closest("[data-purchase-review]");if(pu){try{const req=(cache.answer_purchase_requests||[]).find(x=>x.request_id===pu.dataset.purchaseReview);if(!req)throw Error("অনুরোধ পাওয়া যায়নি");const rr=await fetch(SUPABASE_URL+"/rest/v1/rpc/admin_review_answer_purchase",{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+adminSession.access_token,"Content-Type":"application/json"},body:JSON.stringify({p_request_id:req.request_id,p_approve:pu.dataset.state==="approved",p_note:null})});if(!rr.ok)throw Error((await rr.text()).slice(0,300));if(pu.dataset.state==="approved")await api("qss_member_demands","PATCH","user_id=eq."+encodeURIComponent(req.buyer_id)+"&listing_id=eq."+encodeURIComponent(req.listing_id),{status:"completed",completed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).catch(err=>console.warn("Demand completion update failed",err));await loadAdmin();alert(pu.dataset.state==="approved"?"পেমেন্ট অনুমোদিত। উত্তরপত্র ক্রেতার ড্যাশবোর্ডে যুক্ত হয়েছে।":"ক্রয় অনুরোধ বাতিল করা হয়েছে।")}catch(x){alert("অনুমোদন সম্পন্ন হয়নি: "+x.message)}return}let payout=e.target.closest("[data-payout-paid]");if(payout){const note=prompt("পরিশোধের ট্রানজ্যাকশন/রেফারেন্স (ঐচ্ছিক):")||null;try{await api("answer_seller_earnings","PATCH","earning_id=eq."+payout.dataset.payoutPaid,{payout_status:"paid",payout_note:note,paid_at:new Date().toISOString()});await loadAdmin()}catch(x){alert(x.message)}return}
-});}
+if (!window.__qssAnswerUploadFormBound) {
+  window.__qssAnswerUploadFormBound = true;
+  document.addEventListener("submit", async e => {
+    const form = e.target;
+    if (form?.id !== "admin-answer-volume-upload-form") return;
+    e.preventDefault();
+    const btn = e.submitter;
+    const year = $("admin-answer-volume-year").value.trim();
+    const board = $("admin-answer-volume-board").value;
+    const gender = $("admin-answer-volume-gender").value;
+    const klass = $("admin-answer-volume-class").value;
+    const subject = $("admin-answer-volume-subject").value;
+    const price = Number($("admin-answer-volume-price").value || 0);
+    const file = $("admin-answer-volume-file").files[0];
+    const publish = $("admin-answer-volume-publish").checked;
+    const status = $("admin-answer-volume-status");
+    if (!year || !board || !gender || !klass || !subject || !file) {
+      status.textContent = "সব তথ্য ও PDF ফাইল দিন।";
+      return;
+    }
+    if (!file.name.toLowerCase().endsWith(".pdf")) {
+      status.textContent = "শুধু PDF ফাইল গ্রহণযোগ্য।";
+      return;
+    }
+    if (file.size > 50 * 1024 * 1024) {
+      status.textContent = "PDF সর্বোচ্চ ৫০ MB।";
+      return;
+    }
+    btn.disabled = true;
+    status.textContent = "আপলোড হচ্ছে...";
+    let createdVolumeId = null;
+    let createdSubmissionId = null;
+    let uploadedPath = null;
+    try {
+      const lookup = "volume_type=eq.answer&exam_year=eq." + encodeURIComponent(year) +
+        "&class_name=eq." + encodeURIComponent(klass) +
+        "&board_name=eq." + encodeURIComponent(board) +
+        "&subject_name=eq." + encodeURIComponent(subject) +
+        "&madrasa_gender=eq." + encodeURIComponent(gender);
+      const existing = (await api("qss_paper_volumes", "GET", "select=volume_id,title&" + lookup + "&limit=1"))[0];
+      if (existing) throw Error("এই সন, বোর্ড, শ্রেণী ও বিষয়ের ভলিউম আগে থেকেই আছে। বিদ্যমান ভলিউম তালিকা থেকে দেখুন।");
+      const created = await api("qss_paper_volumes", "POST", "", {
+        volume_type: "answer",
+        exam_year: year, board_name: board, class_name: klass,
+        subject_name: subject, madrasa_gender: gender,
+        title: year + " • " + board + " • " + klass + " • " + subject + " উত্তরপত্র ভলিউম",
+        price, is_published: !!publish
+      });
+      createdVolumeId = created && created[0] && created[0].volume_id;
+      if (!createdVolumeId) throw Error("ভলিউম তৈরি হয়েছে কিন্তু শনাক্ত করা যায়নি।");
+      const submissionId = (crypto.randomUUID && crypto.randomUUID()) ||
+        (Date.now() + "-" + Math.random().toString(36).slice(2));
+      const safeName = file.name.normalize("NFKD").replace(/[^\w.-]+/g, "_").slice(-100) || "answer.pdf";
+      const path = adminSession.user.id + "/" + submissionId + "/" +
+        ((crypto.randomUUID && crypto.randomUUID()) || Date.now()) + "-" + safeName;
+      const up = await fetch(SUPABASE_URL + "/storage/v1/object/answer-submissions/" + path, {
+        method: "POST",
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: "Bearer " + token(),
+          "Content-Type": "application/pdf",
+          "x-upsert": "false"
+        },
+        body: file
+      });
+      if (!up.ok) throw Error("PDF আপলোড হয়নি: " + (await up.text()).slice(0, 180));
+      uploadedPath = path;
+      await api("answer_submissions", "POST", "", {
+        submission_id: submissionId, user_id: adminSession.user.id,
+        exam_year: year, class_name: klass, subject_name: subject,
+        answer_type: "both", submission_mode: "files",
+        pdf_path: path, source_path: path, status: "approved",
+        board_name: board, madrasa_gender: gender,
+        reviewed_at: new Date().toISOString()
+      });
+      createdSubmissionId = submissionId;
+      await api("qss_answer_volume_items", "POST", "", {
+        volume_id: createdVolumeId,
+        submission_id: submissionId
+      });
+      status.textContent = "সফলভাবে ভলিউম তৈরি ও PDF যুক্ত হয়েছে।";
+      form.reset();
+      if (typeof renderAdminAnswerVolumes === "function") renderAdminAnswerVolumes();
+      if (typeof renderAdminAnswerUploadOptions === "function") renderAdminAnswerUploadOptions();
+      await loadAdmin();
+    } catch (err) {
+      if (createdVolumeId) {
+        try { await api("qss_paper_volumes", "DELETE", "volume_id=eq." + createdVolumeId); } catch (_) {}
+      }
+      if (createdSubmissionId) {
+        try { await api("answer_submissions", "DELETE", "submission_id=eq." + createdSubmissionId); } catch (_) {}
+      }
+      if (uploadedPath) {
+        try {
+          await fetch(SUPABASE_URL + "/storage/v1/object/answer-submissions/" +
+            uploadedPath.split("/").map(encodeURIComponent).join("/"),
+            { method: "DELETE", headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + token() } });
+        } catch (_) {}
+      }
+      status.textContent = "ব্যর্থ: " + err.message;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+}
+
+window.renderAdminAnswerSales();
 </script>
 </section>
