@@ -24,6 +24,8 @@
   let practiceQuestions = [];
   let practiceResult = null;
   let selectedListing = null;
+  let knownNotificationIds = null;
+  let notificationSoundEnabled = localStorage.getItem("qss_member_notification_sound") !== "false";
 
   function status(id, message, error=false) {
     const el=$(id); if(!el)return;
@@ -246,6 +248,32 @@
       const snap=i.invoice_snapshot||{};
       return '<article class="paper-order-card"><h4>ইনভয়েস #'+esc(i.invoice_no)+'</h4><p>'+esc(i.source_type)+' • '+money(i.total_amount)+' • '+esc(i.status)+'</p><small>'+date(i.created_at)+'</small><button class="btn btn-soft btn-small" data-print-invoice="'+esc(i.invoice_id)+'">প্রিন্ট</button><pre style="white-space:pre-wrap">'+esc(JSON.stringify(snap,null,2))+'</pre></article>';
     }).join(""):'<div class="empty">অনুমোদিত ইনভয়েস এখনো নেই।</div>';
+  }
+  function playMemberNotificationSound(){
+    if(!notificationSoundEnabled)return;
+    try{
+      const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+      if(!AudioContextClass)return;
+      const ctx=new AudioContextClass(),osc=ctx.createOscillator(),gain=ctx.createGain();
+      osc.type="sine";osc.frequency.value=880;gain.gain.setValueAtTime(.0001,ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(.12,ctx.currentTime+.025);
+      gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.22);
+      osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.24);
+      osc.onended=()=>ctx.close();
+    }catch(e){console.debug("Notification sound unavailable",e);}
+  }
+  async function refreshMemberNotifications(){
+    const rows=await loadRows("qss_notifications",qs({select:"*",user_id:"eq."+userId,order:"created_at.desc"}));
+    const fresh=knownNotificationIds===null?[]:rows.filter(n=>!knownNotificationIds.has(n.notification_id));
+    if(knownNotificationIds===null)knownNotificationIds=new Set(rows.map(n=>n.notification_id));
+    else rows.forEach(n=>knownNotificationIds.add(n.notification_id));
+    if(fresh.length){
+      playMemberNotificationSound();
+      if("Notification" in window&&Notification.permission==="granted"){
+        fresh.slice(0,3).forEach(n=>{try{const notice=new Notification(n.title||"QSS নোটিফিকেশন",{body:n.message||"",icon:"/favicon.svg",tag:n.notification_id});notice.onclick=()=>{window.focus();location.hash="#member-notifications";notice.close();};}catch(e){}});
+      }
+    }
+    cache.notifications=rows;renderNotifications();
   }
   function renderNotifications(){
     const host=$("member-notification-list");
@@ -572,6 +600,8 @@
   $("answer-purchase-close")?.addEventListener("click",closePurchaseModal);
   $("answer-purchase-cancel")?.addEventListener("click",closePurchaseModal);
   $("answer-purchase-method")?.addEventListener("change",()=>{$("answer-purchase-instructions").textContent=cache.settings["payment_"+$("answer-purchase-method").value.toLowerCase()]||"পেমেন্টের নির্দেশনা অ্যাডমিনের কাছ থেকে সংগ্রহ করুন।";});
+  $("qss-notification-sound-toggle")?.addEventListener("click",()=>{notificationSoundEnabled=!notificationSoundEnabled;localStorage.setItem("qss_member_notification_sound",String(notificationSoundEnabled));$("qss-notification-sound-toggle").textContent=notificationSoundEnabled?"🔊 শব্দ চালু":"🔇 শব্দ বন্ধ";if(notificationSoundEnabled)playMemberNotificationSound();});
+  $("qss-notification-permission")?.addEventListener("click",async()=>{if(!("Notification" in window)){alert("এই ব্রাউজারে নোটিফিকেশন সুবিধা নেই।");return;}const p=await Notification.requestPermission();alert(p==="granted"?"ব্রাউজার নোটিফিকেশন চালু হয়েছে।":"ব্রাউজার নোটিফিকেশন অনুমতি দেওয়া হয়নি।");});
   $("paper-method")?.addEventListener("change",renderPaymentInstructions);
   $("practice-start")?.addEventListener("click",()=>startPractice().catch(e=>status("practice-result",e.message,true)));
   $("practice-submit")?.addEventListener("click",()=>submitPractice().catch(e=>status("practice-result",e.message,true)));
@@ -580,6 +610,9 @@
   async function boot(){
     try{
       await loadMemberData();
+      knownNotificationIds=new Set(cache.notifications.map(n=>n.notification_id));
+      if($("qss-notification-sound-toggle"))$("qss-notification-sound-toggle").textContent=notificationSoundEnabled?"🔊 শব্দ চালু":"🔇 শব্দ বন্ধ";
+      window.setInterval(()=>refreshMemberNotifications().catch(e=>console.warn("notification refresh",e)),60000);
       const draft=cache.submissions.find(x=>x.status==="draft");
       if(draft){currentDraft=draft;status("ans-status","আপনার একটি অসম্পূর্ণ খসড়া আছে। “খসড়া চালু করুন” বাটনে চাপ দিয়ে চালিয়ে যান।");}
     }catch(e){
