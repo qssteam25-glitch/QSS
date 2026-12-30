@@ -191,12 +191,18 @@
   function renderSubmissions(){
     const host=$("my-answer-submissions");if(!host)return;
     if(!cache.submissions.length){empty(host,"এখনো কোনো উত্তরপত্র জমা দেননি।");return;}
-    host.innerHTML=cache.submissions.map(s=>'<article class="paper-order-card"><h4>'+esc(s.subject_name)+' • '+esc(s.exam_year)+'</h4><p class="sub">'+esc(s.board_name||"")+' • '+esc(s.class_name)+' • '+esc(s.answer_type)+'</p><p>অবস্থা: <b>'+esc(s.status)+'</b> '+(s.answer_code?'• কোড: '+esc(s.answer_code):"")+'</p><p class="sub">'+date(s.created_at)+'</p>'+(s.admin_note?'<p>'+esc(s.admin_note)+'</p>':"")+(s.pdf_path?'<button class="btn btn-soft btn-small" data-own-answer="'+esc(s.submission_id)+'">নিজের PDF দেখুন</button>':"")+(s.status==="draft"?'<button class="btn btn-soft btn-small" data-resume-draft="'+esc(s.submission_id)+'">খসড়া চালু করুন</button>':"")+'</article>').join("");
+    host.innerHTML=cache.submissions.map(s=>'<article class="paper-order-card"><h4>'+esc(s.subject_name)+' • '+esc(s.exam_year)+'</h4><p class="sub">'+esc(s.board_name||"")+' • '+esc(s.class_name)+' • '+esc(s.answer_type)+'</p><p>অবস্থা: <b>'+esc(s.status)+'</b> '+(s.answer_code?'• কোড: '+esc(s.answer_code):"")+'</p><p class="sub">'+date(s.created_at)+'</p>'+(s.admin_note?'<p>'+esc(s.admin_note)+'</p>':"")+((s.pdf_path||s.submission_mode==="typed")?'<button class="btn btn-soft btn-small" data-own-answer="'+esc(s.submission_id)+'">উত্তরপত্র দেখুন</button>':"")+(s.status==="draft"?'<button class="btn btn-soft btn-small" data-resume-draft="'+esc(s.submission_id)+'">খসড়া চালু করুন</button>':"")+'</article>').join("");
   }
   function renderDemands(){
     const host=$("member-demand-list");if(!host)return;
     if(!cache.demands.length){empty(host,"এখনো কোনো চাহিদা জমা দেননি।");return;}
-    host.innerHTML=cache.demands.map(x=>'<article class="paper-order-card"><b>'+esc(x.subject_name)+'</b><p>'+esc(x.exam_year)+' • '+esc(x.board_name)+' • '+esc(x.class_name)+'</p><p>অবস্থা: '+esc(x.status)+' '+(x.price!=null?'• মূল্য: '+money(x.price):"")+'</p>'+(x.admin_note?'<p>'+esc(x.admin_note)+'</p>':"")+'<small>'+date(x.created_at)+'</small></article>').join("");
+    host.innerHTML=cache.demands.map(x=>{
+      const listing=cache.listings.find(l=>l.listing_id===x.listing_id);
+      const request=cache.answerRequests.find(r=>r.listing_id===x.listing_id);
+      const access=cache.purchasesAccess.find(a=>a.listing_id===x.listing_id);
+      const payment=listing?(access?'<button class="btn btn-primary btn-small" data-answer-open="'+esc(listing.submission_id)+'">উত্তরপত্র খুলুন</button>':request?.status==="pending"?"পেমেন্ট যাচাইাধীন":'<button class="btn btn-primary btn-small" data-demand-buy="'+esc(listing.listing_id)+'">মূল্য পরিশোধ করুন</button>'):"";
+      return '<article class="paper-order-card"><b>'+esc(x.subject_name)+'</b><p>'+esc(x.exam_year)+' • '+esc(x.board_name)+' • '+esc(x.class_name)+'</p><p>অবস্থা: '+esc(x.status)+' '+(x.price!=null?'• মূল্য: '+money(x.price):"")+'</p>'+payment+(x.admin_note?'<p>'+esc(x.admin_note)+'</p>':"")+'<small>'+date(x.created_at)+'</small></article>';
+    }).join("");
   }
   function renderOrders(){
     const host=$("member-paper-orders");if(host){
@@ -363,7 +369,7 @@
     if(s?.submission_mode==="typed"){
       const items=await loadRows("answer_submission_items",qs({select:"*",submission_id:"eq."+submissionId,order:"sort_order.asc"}));
       const w=window.open("","_blank");if(!w)throw new Error("পপ-আপ অনুমতি দিন।");
-      w.document.write("<!doctype html><html lang='bn'><meta charset='utf-8'><title>QSS উত্তরপত্র</title><body style='font-family:serif;padding:24px'>"+items.map(x=>"<h3>"+esc(x.question_number||"প্রশ্ন")+" "+esc(x.question||"")+"</h3><p style='white-space:pre-wrap'>"+esc(x.answer)+"</p>").join("")+"</body></html>");w.document.close();return;
+      w.document.write("<!doctype html><html lang='bn'><meta charset='utf-8'><title>QSS উত্তরপত্র</title><body style='font-family:serif;padding:24px'>"+items.map(x=>"<h3>"+esc(x.question_number||"প্রশ্ন")+" "+esc(x.question||"")+"</h3><p style='white-space:pre-wrap'>"+esc(x.answer)+"</p>").join("")+"</body></html>");w.document.close();await logDownload("answer",submissionId,s.subject_name||"উত্তরপত্র");return;
     }
     const path=s?.pdf_path;
     if(!path)throw new Error("PDF ফাইলের ঠিকানা পাওয়া যায়নি।");
@@ -500,6 +506,7 @@
 
   function openPurchaseModal(listing){
     selectedListing=listing;
+    $("answer-purchase-form")?.reset();
     const s=cache.listingAnswers.find(x=>x.submission_id===listing.submission_id);
     $("answer-purchase-listing").value=listing.listing_id;
     $("answer-purchase-title").textContent="উত্তরপত্র ক্রয়";
@@ -594,7 +601,7 @@
       else if(b.dataset.pastDownload)await openPastPaper(b.dataset.pastDownload);
       else if(b.dataset.volumeBuy)await purchaseCatalog("volume",b.dataset.volumeBuy);
       else if(b.dataset.volumeOpen)await openVolume(b.dataset.volumeOpen);
-      else if(b.dataset.answerBuy){const l=cache.listings.find(x=>x.listing_id===b.dataset.answerBuy);if(l)openPurchaseModal(l);}
+      else if(b.dataset.answerBuy||b.dataset.demandBuy){const id=b.dataset.answerBuy||b.dataset.demandBuy;const l=cache.listings.find(x=>x.listing_id===id);if(l)openPurchaseModal(l);}
       else if(b.dataset.answerOpen)await openAnswer(b.dataset.answerOpen);
       else if(b.dataset.ownAnswer)await openOwnAnswer(b.dataset.ownAnswer);
       else if(b.dataset.resumeDraft)await resumeDraft(b.dataset.resumeDraft);
