@@ -12,6 +12,36 @@
   window.SUPABASE_URL = SUPABASE_URL;
   window.SUPABASE_ANON_KEY = SUPABASE_ANON_KEY;
 
+  /* ---------- Accessible placeholder-only form fields ---------- */
+  function polishFormFields(root = document) {
+    root.querySelectorAll('input, select, textarea').forEach((field) => {
+      if (field.closest('#manage-invoices, .invoice-editor, .invoice-form, [data-invoice-form]')) return;
+      if (field.type === 'hidden' || field.type === 'submit' || field.type === 'button' ||
+          field.type === 'checkbox' || field.type === 'radio' || field.type === 'file') return;
+      field.classList.add('qss-field-polished');
+      let label = field.labels && field.labels.length ? field.labels[0] : null;
+      if (!label) {
+        const wrap = field.closest('.form-group, .field, .form-row');
+        label = wrap && wrap.querySelector('label');
+      }
+      const labelText = label ? label.textContent.replace(/[*:：]/g, '').replace(/\\s+/g, ' ').trim() : '';
+      if (!field.getAttribute('placeholder') && labelText) {
+        field.setAttribute('placeholder', labelText);
+      }
+      if (!field.getAttribute('aria-label') && labelText) field.setAttribute('aria-label', labelText);
+      if (label && label.control === field) label.classList.add('qss-field-label');
+    });
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    polishFormFields();
+    const observer = new MutationObserver((records) => {
+      records.forEach((record) => record.addedNodes.forEach((node) => {
+        if (node.nodeType === 1) polishFormFields(node);
+      }));
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  });
+
   /* ---------- Small helpers ---------- */
   const $ = (id) => document.getElementById(id);
   const esc = (v) =>
