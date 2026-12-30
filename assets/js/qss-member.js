@@ -200,7 +200,7 @@
       const listing=cache.listings.find(l=>l.listing_id===x.listing_id);
       const request=cache.answerRequests.find(r=>r.listing_id===x.listing_id);
       const access=cache.purchasesAccess.find(a=>a.listing_id===x.listing_id);
-      const payment=listing?(access?'<button class="btn btn-primary btn-small" data-answer-open="'+esc(listing.submission_id)+'">উত্তরপত্র খুলুন</button>':request?.status==="pending"?"পেমেন্ট যাচাইাধীন":'<button class="btn btn-primary btn-small" data-demand-buy="'+esc(listing.listing_id)+'">মূল্য পরিশোধ করুন</button>'):"";
+      const payment=listing?(access?'<button class="btn btn-primary btn-small" data-answer-open="'+esc(listing.submission_id)+'">উত্তরপত্র খুলুন</button>':request?.status==="pending"?"পেমেন্ট যাচাইাধীন":request?.status==="rejected"?"অনুরোধ প্রত্যাখ্যাত • প্রশাসনের সঙ্গে যোগাযোগ করুন":'<button class="btn btn-primary btn-small" data-demand-buy="'+esc(listing.listing_id)+'">মূল্য পরিশোধ করুন</button>'):"";
       return '<article class="paper-order-card"><b>'+esc(x.subject_name)+'</b><p>'+esc(x.exam_year)+' • '+esc(x.board_name)+' • '+esc(x.class_name)+'</p><p>অবস্থা: '+esc(x.status)+' '+(x.price!=null?'• মূল্য: '+money(x.price):"")+'</p>'+payment+(x.admin_note?'<p>'+esc(x.admin_note)+'</p>':"")+'<small>'+date(x.created_at)+'</small></article>';
     }).join("");
   }
