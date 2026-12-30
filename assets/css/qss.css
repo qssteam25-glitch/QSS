@@ -1165,3 +1165,14 @@ body.is-member main > #member-dashboard { display: block !important; }
   .qss-home-rightbar { grid-template-columns:1fr; }
   .qss-slider { min-height:280px; }
 }
+
+/* Landing-page section sequence */
+.qss-home-layout { display:flex !important; flex-direction:column !important; gap:0 !important; }
+#resources { order:1; }
+#digital-library { order:2; }
+#ask { order:3; }
+#public-answers { order:4; }
+#contact { order:5; }
+.qss-about-panel { order:6; }
+.qss-stats-panel { order:7; }
+.qss-home-rightbar { order:8; width:100%; }
