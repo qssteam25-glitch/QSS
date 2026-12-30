@@ -109,11 +109,34 @@
   }
   window.refreshAdminSession = refreshAdminSession;
 
+  async function refreshMemberSession() {
+    if (!memberSession || !memberSession.refresh_token) return false;
+    try {
+      const r = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token", {
+        method: "POST",
+        headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh_token: memberSession.refresh_token }),
+      });
+      if (!r.ok) return false;
+      const data = await r.json();
+      memberSession = {
+        access_token: data.access_token,
+        refresh_token: data.refresh_token,
+        user: data.user,
+      };
+      localStorage.setItem("qss_member_session", JSON.stringify(memberSession));
+      return true;
+    } catch (e) { return false; }
+  }
+  window.refreshMemberSession = refreshMemberSession;
+
   /* ---------- API helper ---------- */
   async function api(table, method = "GET", query = "", body = null, useAdmin = true) {
     const base = SUPABASE_URL + "/rest/v1/" + table;
     const url = base + (query ? "?" + query : "");
-    const bearer = useAdmin && adminSession ? adminSession.access_token : token();
+    const bearer = useAdmin
+      ? (adminSession?.access_token || token())
+      : (memberSession?.access_token || SUPABASE_ANON_KEY);
     const headers = {
       apikey: SUPABASE_ANON_KEY,
       Authorization: "Bearer " + bearer,
@@ -126,7 +149,16 @@
     if (body !== null && method !== "GET" && method !== "DELETE") {
       opts.body = JSON.stringify(body);
     }
-    const r = await fetch(url, opts);
+    let r = await fetch(url, opts);
+    if (r.status === 401) {
+      let refreshed = false;
+      if (useAdmin && adminSession) refreshed = await refreshAdminSession();
+      else if (memberSession) refreshed = await refreshMemberSession();
+      if (refreshed) {
+        headers.Authorization = "Bearer " + (useAdmin && adminSession ? adminSession.access_token : memberSession.access_token);
+        r = await fetch(url, opts);
+      }
+    }
     if (!r.ok) {
       const text = await r.text();
       throw new Error(`API ${method} ${table} failed (${r.status}): ${text.slice(0, 300)}`);
