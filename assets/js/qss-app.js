@@ -157,7 +157,7 @@
     const acc = currentAdminAccount();
     if (acc && acc.is_super_admin === true) return true;
     const meta = adminSession.user.app_metadata || {};
-    if (meta.qss_super_admin === true) return true;
+    if (meta.role === "super_admin" || meta.qss_super_admin === true) return true;
     return false;
   }
   function hasAdminPermission(perm) {
@@ -276,7 +276,7 @@
     const [
       users, questions, books, categories, marhala, settings, orders, payments,
       promo, practice, support, library, notifications, homepage, audit,
-      admins, downloads, invoices, invoiceProfiles, orderHistory,
+      adminRows, downloads, invoices, invoiceProfiles, orderHistory,
       boards, classes, subjects, pastPapers, paperPurchases, paperVolumes,
       paperVolumeItems, answerVolumes, answerVolumeItems, volumePurchases,
       answerSubmissions, answerItems, listings, purchaseReqs, earnings,
@@ -286,7 +286,7 @@
       safe("settings"), safe("orders"), safe("payments"), safe("promo_codes"),
       safe("qss_practice_questions"), safe("qss_support_tickets"), safe("qss_library_resources"),
       safe("qss_notifications"), safe("qss_homepage_content"), safe("qss_audit_logs"),
-      safe("qss_admin_accounts"), safe("qss_download_logs", "select=*&order=created_at.desc&limit=100"),
+      safe("qss_download_logs", "select=*&order=created_at.desc&limit=100"),
       safe("qss_invoices", "select=*&order=created_at.desc"), safe("users", "select=user_id,name,member_code,code,mobile,email"),
       safe("qss_order_status_history", "select=*&order=created_at.desc&limit=500"),
       safe("paper_boards", "select=*&order=sort_order.asc"), safe("paper_classes", "select=*&order=sort_order.asc"),
@@ -302,6 +302,8 @@
       safe("question_paper_orders", "select=*&order=created_at.desc"),
       safe("qss_member_demands", "select=*&order=created_at.desc"),
     ]);
+    const adminAccess = await api("rpc/qss_my_admin_permissions", "POST", "", {}).catch(() => null);
+    const admins = adminAccess ? [adminAccess] : adminRows;
     Object.assign(cache, {
       users, questions, books, categories, marhala, settings, orders, payments,
       promo_codes: promo, qss_practice_questions: practice, qss_support_tickets: support,
