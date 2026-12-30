@@ -158,6 +158,10 @@
     el.disabled=!klass||!rows.length;
     if(boardId==="ans-board")updateAnswerMode();
     if(boardId==="paper-board")updatePaperPrice();
+    if(boardId==="qvol-board"){
+      const group=$("qvol-subject-options");
+      if(group){const subjects=cache.subjects.filter(x=>(!board||x.board===board)&&(!gender||x.madrasa_gender===gender)&&(!classFor(boardId)?.value||x.class_name===classFor(boardId).value));group.innerHTML=subjects.map(x=>'<label style="display:inline-flex;gap:6px;margin:4px 10px 4px 0"><input type="checkbox" value="'+esc(x.subject_name)+'"> '+esc(x.subject_name)+'</label>').join("")||'<small class="sub">আগে জামাত নির্বাচন করুন।</small>';group.querySelectorAll("input").forEach(x=>x.addEventListener("change",renderVolumes));}
+    }
   }
 
   function renderSubmissions(){
@@ -192,7 +196,8 @@
     const q=$("question-volume-list"),a=$("answer-volume-list");
     const render=(host,type,filters)=>{
       if(!host)return;
-      const rows=cache.volumes.filter(v=>v.volume_type===type&&Object.entries(filters).every(([k,val])=>!val||String(v[k]||"")===val));
+      const chosen=type==="question"?[...document.querySelectorAll("#qvol-subject-options input:checked")].map(x=>x.value):[];
+      const rows=cache.volumes.filter(v=>v.volume_type===type&&Object.entries(filters).every(([k,val])=>!val||String(v[k]||"")===val)&&(!chosen.length||chosen.includes(String(v.subject_name||""))));
       host.innerHTML=rows.length?rows.map(v=>{
         const purchase=cache.volumePurchases.find(p=>p.volume_id===v.volume_id&&p.status==="approved");
         const pending=cache.volumePurchases.some(p=>p.volume_id===v.volume_id&&p.status==="pending");
@@ -205,6 +210,9 @@
   function renderMarketplace(){
     const host=$("answer-purchase-listings");if(!host)return;
     const f={exam_year:$("avm-year")?.value,board_name:$("avm-board")?.value,madrasa_gender:$("avm-gender")?.value,class_name:$("avm-class")?.value};
+    const subj=$("avm-subject");
+    if(subj&&subj.options.length<=1){const subjects=[...new Set(cache.listingAnswers.map(x=>x.subject_name).filter(Boolean))].sort().map(x=>({name:x}));opts(subj,subjects,"name","name","সকল বিষয়");}
+    f.subject_name=subj?.value||"";
     const rows=cache.listings.filter(l=>{const s=cache.listingAnswers.find(x=>x.submission_id===l.submission_id);return s&&Object.entries(f).every(([k,v])=>!v||String(s[k]||"")===v);});
     host.innerHTML=rows.length?rows.map(l=>{
       const s=cache.listingAnswers.find(x=>x.submission_id===l.submission_id);
@@ -290,9 +298,10 @@
     return data.signedURL||data.signedUrl;
   }
   async function openAnswer(submissionId){
-    const s=cache.submissions.find(x=>x.submission_id===submissionId);
+    let s=cache.submissions.find(x=>x.submission_id===submissionId);
     const access=(cache.purchasesAccess||[]).find(x=>x.submission_id===submissionId);
     if(!s&&!access)throw new Error("ক্রয় অনুমোদিত হয়নি।");
+    if(!s&&access){const rows=await loadRows("answer_submissions",qs({select:"*",submission_id:"eq."+submissionId}));s=rows[0]||null;}
     if(s?.submission_mode==="typed"){
       const items=await loadRows("answer_submission_items",qs({select:"*",submission_id:"eq."+submissionId,order:"sort_order.asc"}));
       const w=window.open("","_blank");if(!w)throw new Error("পপ-আপ অনুমতি দিন।");
@@ -550,7 +559,7 @@
   $("paper-method")?.addEventListener("change",renderPaymentInstructions);
   $("practice-start")?.addEventListener("click",()=>startPractice().catch(e=>status("practice-result",e.message,true)));
   $("practice-submit")?.addEventListener("click",()=>submitPractice().catch(e=>status("practice-result",e.message,true)));
-  $("member-question-form")?.addEventListener("submit",e=>submitQuestion(e).catch(err=>status("member-question-status",err.message,true)));
+  document.addEventListener("submit",e=>{if(e.target?.id==="member-question-form")submitQuestion(e).catch(err=>status("member-question-status",err.message,true));});
 
   async function boot(){
     try{
