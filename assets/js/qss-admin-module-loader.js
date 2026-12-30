@@ -48,7 +48,7 @@
     "manage-admins": "admins"
   };
 
-  const BASE = "/admin/modules/";
+  const BASE = "/";
   const container = () => document.getElementById("admin-module-container");
 
   async function loadOne(name) {
