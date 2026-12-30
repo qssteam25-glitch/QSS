@@ -52,12 +52,24 @@
     catch(e){ console.warn("QSS member load",table,e); return []; }
   }
   async function loadSettings() {
-    const rows=await loadRows("settings","select=key,value");
-    cache.settings=Object.fromEntries(rows.map(r=>[r.key,r.value]));
+    try { const result=await edgePast("payment-info"); cache.settings=result.payments||{}; }
+    catch(e){ console.warn("QSS payment instructions unavailable",e); cache.settings={}; }
+  }
+  async function validateMemberSession(){
+    let session=window.getMemberSession?.();
+    if(!session?.access_token||!session?.user?.id)throw new Error("সদস্য সেশন পাওয়া যায়নি। আবার লগইন করুন।");
+    let response=await fetch(window.SUPABASE_URL+"/auth/v1/user",{headers:{apikey:window.SUPABASE_ANON_KEY,Authorization:"Bearer "+session.access_token}});
+    if(response.status===401&&await window.refreshMemberSession?.()){
+      session=window.getMemberSession?.();
+      response=await fetch(window.SUPABASE_URL+"/auth/v1/user",{headers:{apikey:window.SUPABASE_ANON_KEY,Authorization:"Bearer "+session.access_token}});
+    }
+    if(!response.ok){localStorage.removeItem("qss_member_session");window.location.replace("/user.html#member-login");throw new Error("সেশন মেয়াদ শেষ হয়েছে। আবার লগইন করুন।");}
+    const authUser=await response.json();
+    if(authUser.id!==session.user.id)throw new Error("সদস্য সেশন যাচাই করা যায়নি।");
+    return session;
   }
   async function loadMemberData() {
-    const s=window.getMemberSession?.();
-    if(!s?.user?.id)throw new Error("সদস্য সেশন পাওয়া যায়নি। আবার লগইন করুন।");
+    const s=await validateMemberSession();
     userId=s.user.id;
     const [profile,boards,classes,subjects,submissions,demands,orders,papers,volPurchases,
       listings,answerRequests,purchasesAccess,past,volumes,volumeItems,notifications,tickets,favorites,downloads,invoices,questions,
@@ -511,6 +523,7 @@
     const method=prompt("পেমেন্ট মাধ্যম লিখুন: bKash / Nagad / Rocket / CellFin / Bank");if(!method)return;
     const valid=["bKash","Nagad","Rocket","CellFin","Bank"].find(x=>x.toLowerCase()===method.trim().toLowerCase());
     if(!valid)throw new Error("সঠিক পেমেন্ট মাধ্যম নির্বাচন করুন।");
+    alert(cache.settings["payment_"+valid.toLowerCase()]||"পেমেন্টের নির্দেশনা অ্যাডমিনের কাছ থেকে সংগ্রহ করুন।");
     const trx=prompt("পেমেন্টের ট্রানজেকশন আইডি লিখুন:");if(!trx?.trim())return;
     const purchaseTable=isVolume?"qss_volume_purchases":"qss_paper_purchases";
     const fk=isVolume?"volume_id":"paper_id";
