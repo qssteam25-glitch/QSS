@@ -1,0 +1,62 @@
+<section class="panel admin-panel" id="manage-member-demands">
+<div class="panel-head"><div><h2>📨 সদস্যদের চাহিদা</h2><p class="sub">সদস্যদের আবেদন যাচাই করুন। উত্তরপত্র প্রস্তুত হলে PDF আপলোড করে মূল্য নির্ধারণ করুন ও সদস্যকে জানান।</p></div></div>
+<div id="admin-member-demands"><div class="empty">চাহিদা লোড হচ্ছে...</div></div>
+<script>
+window.renderAdminMemberDemands=function(){
+ const el=document.getElementById("admin-member-demands");if(!el)return;
+ const rows=(cache.qss_member_demands||[]).slice().sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+ if(!rows.length){el.innerHTML='<div class="empty">কোনো সদস্য চাহিদা নেই।</div>';return;}
+ el.innerHTML=rows.map(d=>{
+  const user=(cache.users||[]).find(u=>u.user_id===d.user_id)||{};
+  const st=String(d.status||"pending").toLowerCase();
+  const badge=st==="completed"?"ok":st==="rejected"?"off":"wait";
+  const label=st==="completed"?"সম্পন্ন":st==="rejected"?"বাতিল":st==="ready"?"প্রস্তুত":"অপেক্ষমাণ";
+  const actions=st==="pending"||st==="ready"
+   ?'<button class="btn btn-primary btn-small" data-demand-approve="'+esc(d.demand_id)+'">অনুমোদন ও PDF সংযুক্ত</button><button class="btn btn-danger btn-small" data-demand-reject="'+esc(d.demand_id)+'">বাতিল</button>'
+   :'—';
+  return '<article class="paper-order-admin"><b>'+esc(d.subject_name||"চাহিদা")+'</b> • <span class="badge '+badge+'">'+label+'</span>'
+   +'<p class="paper-meta"><span>সদস্য: <b>'+esc(user.name||"—")+'</b></span><span>সদস্য কোড: '+esc(user.member_code||user.code||"—")+'</span><span>মোবাইল: '+esc(user.mobile||"—")+'</span><span>শিক্ষাবর্ষ: '+esc(d.exam_year||"—")+'</span><span>বোর্ড: '+esc(d.board_name||"—")+'</span><span>মাদরাসার ধরন: '+esc(d.madrasa_gender||"—")+'</span><span>শ্রেণি: '+esc(d.class_name||"—")+'</span><span>বিষয়: '+esc(d.subject_name||"—")+'</span><span>জুয: '+esc(d.juz||"—")+'</span><span>মূল্য: ৳'+Number(d.price||0).toLocaleString("bn-BD")+'</span></p>'
+   +'<p class="sub">'+esc(d.details||"")+'</p>'
+   +'<p class="sub">তারিখ: '+new Date(d.created_at).toLocaleString("bn-BD")+'</p>'
+   +'<div class="toolbar">'+actions+'</div></article>';
+ }).join("");
+};
+if(!window.__qssMemberDemandsAdminBound){
+ window.__qssMemberDemandsAdminBound=true;
+ document.addEventListener("click",async e=>{
+  const ap=e.target.closest("[data-demand-approve]");
+  if(ap){
+   const id=ap.dataset.demandApprove;
+   const row=(cache.qss_member_demands||[]).find(x=>x.demand_id===id);
+   if(!row){alert("চাহিদা পাওয়া যায়নি।");return;}
+   const price=prompt("উত্তরপত্রের মূল্য (৳):",row.price||"0");
+   if(price===null)return;
+   const fileInput=document.createElement("input");
+   fileInput.type="file";fileInput.accept="application/pdf,.pdf";
+   fileInput.onchange=async()=>{
+    const file=fileInput.files[0];
+    if(!file){alert("PDF নির্বাচন করুন।");return;}
+    if(file.size>50*1024*1024){alert("সর্বোচ্চ ৫০ MB।");return;}
+    ap.disabled=true;
+    try{
+     const path="demand-"+id+"-"+Date.now()+".pdf";
+     const up=await fetch(SUPABASE_URL+"/storage/v1/object/answer-submissions/"+encodeURIComponent(path),{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+token(),"Content-Type":"application/pdf","x-upsert":"true"},body:file});
+     if(!up.ok)throw Error((await up.text()).slice(0,200));
+     await api("qss_member_demands","PATCH","demand_id=eq."+encodeURIComponent(id),{status:"ready",price:Number(price)||0,pdf_path:path,updated_at:new Date().toISOString()});
+     await loadAdmin();
+     alert("PDF সংযুক্ত ও মূল্য নির্ধারণ সম্পন্ন।");
+    }catch(err){alert("ব্যর্থ: "+err.message);ap.disabled=false;}
+   };
+   fileInput.click();
+   return;
+  }
+  const rj=e.target.closest("[data-demand-reject]");
+  if(rj){
+   if(!confirm("এই চাহিদাটি বাতিল করবেন?"))return;
+   try{await api("qss_member_demands","PATCH","demand_id=eq."+encodeURIComponent(rj.dataset.demandReject),{status:"rejected",updated_at:new Date().toISOString()});await loadAdmin();}catch(err){alert(err.message);}
+  }
+ });
+}
+window.renderAdminMemberDemands();
+</script>
+</section>
