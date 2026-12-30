@@ -28,6 +28,11 @@ body[data-qss-page="super-admin-hub"] .admin-shortcuts>a[href="#admin-summary"]>
 @media(max-width:600px){body[data-qss-page="super-admin-hub"] .admin-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}body[data-qss-page="super-admin-hub"] .admin-shortcuts>a{min-height:108px;padding:10px 4px;border-radius:15px;gap:7px}body[data-qss-page="super-admin-hub"] .admin-shortcuts>a>span{width:50px;height:50px;border-radius:16px;font-size:25px}body[data-qss-page="super-admin-hub"] .admin-shortcuts>a>b{font-size:11px;line-height:1.3}body[data-qss-page="super-admin-hub"] .admin-shortcuts>a>small{display:none}}
 @media(max-width:360px){body[data-qss-page="super-admin-hub"] .admin-shortcuts{gap:6px}body[data-qss-page="super-admin-hub"] .admin-shortcuts>a>span{width:45px;height:45px;font-size:23px}}
 
+
+/* Admin module sections are opened from their matching app-style icon only. */
+body[data-qss-page="super-admin-hub"] #admin-module-container section[id^="manage-"]{display:none!important}
+body[data-qss-page="super-admin-hub"] #admin-module-container section[id^="manage-"].qss-feature-active:not([hidden]){display:block!important}
+
 </style>
 </head>
 <body data-qss-page="super-admin-hub">
@@ -79,4 +84,30 @@ body[data-qss-page="super-admin-hub"] .admin-shortcuts>a[href="#admin-summary"]>
 <section class="home-trust-strip"><div class="trust-contact"><span>☎️</span><b>যোগাযোগ</b><small>যোগাযোগের তথ্য শীঘ্রই যুক্ত করা হবে।</small><small>🎧 যোগাযোগের তথ্য সাইটেই যুক্ত করা হবে।</small></div><div><span>🛡️</span><b>নিরাপদ ও নির্ভরযোগ্য প্ল্যাটফর্ম</b><small>আপনার শিক্ষার সঙ্গী QSS</small></div><div><span>🎓</span><b>ইসলামিক শিক্ষা ও জ্ঞানচর্চার জন্য</b><small>একটি আধুনিক ওয়েব প্ল্যাটফর্ম</small></div></section>
 <footer><strong>প্রশ্নপত্র সমাধান সাইট — Question Solve Site (QSS)</strong><br>প্রশ্নপত্রের নির্ভরযোগ্য সমাধান ও শিক্ষাসহায়তার প্ল্যাটফর্ম</footer>
 <div class="modal" id="editor-modal"><div class="modal-box"><div class="modal-head"><h2 id="editor-title">তথ্য সম্পাদনা</h2><button class="x" id="editor-close">✕</button></div><form id="editor-form"><div id="editor-fields"></div><div class="toolbar" style="justify-content:flex-end"><button type="button" class="btn btn-soft" id="editor-cancel">বাতিল</button><button class="btn btn-primary" type="submit">সংরক্ষণ করুন</button></div></form></div></div>
+
+<script>
+(function(){
+ "use strict";
+ const area=document.getElementById("admin-area");
+ const host=document.getElementById("admin-module-container");
+ if(!area||!host||area.dataset.featureNavigationReady==="1")return;
+ area.dataset.featureNavigationReady="1";
+ function openFeature(id,scroll){
+  const panel=document.getElementById(id);
+  if(!panel||!host.contains(panel)||!panel.matches('section[id^="manage-"]')||panel.hidden)return false;
+  host.querySelectorAll('section[id^="manage-"]').forEach(section=>section.classList.toggle("qss-feature-active",section===panel));
+  if(scroll)panel.scrollIntoView({behavior:"smooth",block:"start"});
+  return true;
+ }
+ area.addEventListener("click",function(event){
+  const link=event.target.closest('a[href^="#"]');
+  if(!link||!area.contains(link))return;
+  const id=decodeURIComponent(link.getAttribute("href").slice(1));
+  if(openFeature(id,true))event.preventDefault();
+ });
+ window.addEventListener("hashchange",()=>openFeature(decodeURIComponent(location.hash.slice(1)),false));
+ if(location.hash)openFeature(decodeURIComponent(location.hash.slice(1)),false);
+})();
+</script>
+
 </body></html>
