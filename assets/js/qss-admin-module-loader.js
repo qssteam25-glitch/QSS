@@ -54,7 +54,17 @@
   }
 
   async function init() {
-    if (!window.adminSession) return;
+    const session = typeof window.getAdminSession === "function"
+      ? window.getAdminSession()
+      : window.adminSession;
+    if (!session) return;
+    const meta = session.user?.app_metadata || {};
+    if (meta.role !== "super_admin" && meta.qss_super_admin !== true) {
+      localStorage.removeItem("qss_admin_session");
+      window.adminSession = null;
+      window.location.replace("/admin_panel.html");
+      return;
+    }
     await loadAll();
   }
 
