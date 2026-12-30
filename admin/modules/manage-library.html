@@ -1,9 +1,143 @@
-<section class="panel admin-panel" id="manage-library"><div class="panel-head"><div><h2>📖 ডিজিটাল লাইব্রেরি ব্যবস্থাপনা</h2><p class="sub">PDF, ই-বুক, প্রবন্ধ, অডিও বা বাহ্যিক লিংক প্রকাশ করুন।</p></div></div><form id="library-resource-form"><div class="form-row"><div class="field"><label>শিরোনাম *</label><input id="library-title" required maxlength="220"></div><div class="field"><label>লেখক</label><input id="library-author" maxlength="180"></div></div><div class="form-row"><div class="field"><label>ক্যাটাগরি</label><input id="library-category" maxlength="100"></div><div class="field"><label>ধরন</label><select id="library-type"><option value="pdf">PDF</option><option value="ebook">ই-বুক</option><option value="article">প্রবন্ধ</option><option value="audio">অডিও</option><option value="link">লিংক</option></select></div></div><div class="field"><label>বর্ণনা</label><textarea id="library-description" maxlength="3000"></textarea></div><div class="field"><label>বাহ্যিক URL (ঐচ্ছিক)</label><input id="library-url" type="url" placeholder="https://..."></div><div class="field"><label>অথবা PDF / EPUB / অডিও / কভার আপলোড (সর্বোচ্চ ২৫ MB)</label><input id="library-file" type="file" accept=".pdf,.epub,.mp3,.m4a,.jpg,.jpeg,.png,.webp"></div><label class="check-row"><input id="library-active" type="checkbox"> সঙ্গে সঙ্গে প্রকাশ করুন</label><button class="btn btn-primary" type="submit">লাইব্রেরিতে যোগ করুন</button><span id="library-save-status" class="status"></span></form><div class="divider"></div><h3>প্রকাশিত ও খসড়া রিসোর্স</h3><div id="admin-library-resources"></div><script>
-window.renderAdminLibrary=function renderAdminLibrary(){const el=document.getElementById("admin-library-resources");if(!el)return;const rows=cache.qss_library_resources||[];el.innerHTML=rows.length?rows.map(x=>'<article class="paper-order-admin"><b>'+esc(x.title)+'</b><p>'+esc(x.author||"")+' • '+esc(x.resource_type)+' • '+(x.is_active?"প্রকাশিত":"খসড়া")+'</p><p>'+esc(x.description||"")+'</p><div class="toolbar"><button class="btn btn-soft btn-small" data-library-toggle="'+x.resource_id+'" data-active="'+(!x.is_active)+'">'+(x.is_active?"খসড়া করুন":"প্রকাশ করুন")+'</button><button class="btn btn-danger btn-small" data-library-delete="'+x.resource_id+'">মুছুন</button></div></article>').join(""):'<div class="empty">এখনো কোনো রিসোর্স যোগ করা হয়নি।</div>'};
-if(!window.__qssLibraryAdminBound){window.__qssLibraryAdminBound=true;
-document.getElementById("library-resource-form")?.addEventListener("submit",async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;try{const url=document.getElementById("library-url").value.trim(),file=document.getElementById("library-file").files[0];if(!file&&!/^https?:\/\//i.test(url))throw new Error("একটি URL দিন অথবা ফাইল আপলোড করুন");let storagePath=null,externalUrl=null;if(file){if(file.size>25*1024*1024)throw new Error("ফাইল ২৫ MB-এর বেশি হতে পারবে না");const allowed=["application/pdf","application/epub+zip","audio/mpeg","audio/mp4","image/jpeg","image/png","image/webp"];if(!allowed.includes(file.type))throw new Error("এই ফাইলের ধরন সমর্থিত নয়");const safeName=file.name.replace(/[^\w.-]/g,"_"),path=crypto.randomUUID()+"-"+safeName;const upload=await fetch(SUPABASE_URL+"/storage/v1/object/qss-library/"+path,{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+token(),"Content-Type":file.type,"x-upsert":"false"},body:file});if(!upload.ok)throw new Error("ফাইল আপলোড হয়নি: "+(await upload.text()).slice(0,200));storagePath=path}else externalUrl=url;await api("qss_library_resources","POST","",{title:document.getElementById("library-title").value.trim(),author:document.getElementById("library-author").value.trim()||null,category:document.getElementById("library-category").value.trim()||null,description:document.getElementById("library-description").value.trim()||null,resource_type:document.getElementById("library-type").value,external_url:externalUrl,storage_path:storagePath,is_active:document.getElementById("library-active").checked,created_by:adminSession.user.id});e.target.reset();document.getElementById("library-save-status").textContent="রিসোর্স ও ফাইল সংরক্ষিত হয়েছে।";await loadAdmin()}catch(err){document.getElementById("library-save-status").textContent="সংরক্ষণ হয়নি: "+err.message}finally{btn.disabled=false}});
-document.addEventListener("click",async e=>{const toggle=e.target.closest("[data-library-toggle]");if(toggle){try{await api("qss_library_resources","PATCH","resource_id=eq."+toggle.dataset.libraryToggle,{is_active:toggle.dataset.active==="true",updated_at:new Date().toISOString()});await loadAdmin()}catch(err){alert(err.message)}return}const del=e.target.closest("[data-library-delete]");if(del&&confirm("এই রিসোর্সটি মুছে ফেলবেন?")){try{const item=(cache.qss_library_resources||[]).find(x=>x.resource_id===del.dataset.libraryDelete);if(item?.storage_path){const path=item.storage_path.split("/").map(encodeURIComponent).join("/");const rm=await fetch(SUPABASE_URL+"/storage/v1/object/qss-library/"+path,{method:"DELETE",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+token()}});if(!rm.ok)throw new Error("Storage ফাইল মুছতে পারেনি")}await api("qss_library_resources","DELETE","resource_id=eq."+del.dataset.libraryDelete);await loadAdmin()}catch(err){alert(err.message)}return}});
+<section class="panel admin-panel" id="manage-library">
+  <div class="panel-head">
+    <div><h2>📖 ডিজিটাল লাইব্রেরি ব্যবস্থাপনা</h2><p class="sub">PDF, ই-বুক, প্রবন্ধ, অডিও বা বাহ্যিক লিংক প্রকাশ করুন।</p></div>
+  </div>
+  <form id="library-resource-form">
+    <div class="form-row">
+      <div class="field"><label>শিরোনাম *</label><input id="library-title" required maxlength="220"></div>
+      <div class="field"><label>লেখক</label><input id="library-author" maxlength="180"></div>
+    </div>
+    <div class="form-row">
+      <div class="field"><label>ক্যাটাগরি</label><input id="library-category" maxlength="100"></div>
+      <div class="field"><label>ধরন</label>
+        <select id="library-type">
+          <option value="pdf">PDF</option>
+          <option value="ebook">ই-বুক</option>
+          <option value="article">প্রবন্ধ</option>
+          <option value="audio">অডিও</option>
+          <option value="link">লিংক</option>
+        </select>
+      </div>
+    </div>
+    <div class="field"><label>বর্ণনা</label><textarea id="library-description" maxlength="3000"></textarea></div>
+    <div class="field"><label>বাহ্যিক URL (ঐচ্ছিক)</label><input id="library-url" type="url" placeholder="https://..."></div>
+    <div class="field">
+      <label>অথবা PDF / EPUB / অডিও / কভার আপলোড (সর্বোচ্চ ২৫ MB)</label>
+      <input id="library-file" type="file" accept=".pdf,.epub,.mp3,.m4a,.jpg,.jpeg,.png,.webp">
+    </div>
+    <label class="check-row"><input id="library-active" type="checkbox"> সঙ্গে সঙ্গে প্রকাশ করুন</label>
+    <button class="btn btn-primary" type="submit">লাইব্রেরিতে যোগ করুন</button>
+    <span id="library-save-status" class="status"></span>
+  </form>
+  <div class="divider"></div>
+  <h3>প্রকাশিত ও খসড়া রিসোর্স</h3>
+  <div id="admin-library-resources"></div>
+  <script>
+window.renderAdminLibrary = function () {
+  const el = document.getElementById("admin-library-resources");
+  if (!el) return;
+  const rows = cache.qss_library_resources || [];
+  el.innerHTML = rows.length
+    ? rows.map(x =>
+        '<article class="paper-order-admin"><b>' + esc(x.title) + '</b>' +
+        '<p>' + esc(x.author || "") + ' • ' + esc(x.resource_type) +
+        ' • ' + (x.is_active ? "প্রকাশিত" : "খসড়া") + '</p>' +
+        '<p>' + esc(x.description || "") + '</p>' +
+        '<div class="toolbar">' +
+        '<button class="btn btn-soft btn-small" data-library-toggle="' + x.resource_id + '" data-active="' + (!x.is_active) + '">' + (x.is_active ? "খসড়া করুন" : "প্রকাশ করুন") + '</button>' +
+        '<button class="btn btn-danger btn-small" data-library-delete="' + x.resource_id + '">মুছুন</button>' +
+        '</div></article>'
+      ).join("")
+    : '<div class="empty">এখনো কোনো রিসোর্স যোগ করা হয়নি।</div>';
+};
+
+if (!window.__qssLibraryAdminBound) {
+  window.__qssLibraryAdminBound = true;
+
+  document.addEventListener("submit", async e => {
+    if (e.target?.id !== "library-resource-form") return;
+    e.preventDefault();
+    const btn = e.submitter;
+    btn.disabled = true;
+    const statusEl = document.getElementById("library-save-status");
+    statusEl.textContent = "সংরক্ষণ হচ্ছে...";
+    try {
+      const url = document.getElementById("library-url").value.trim();
+      const file = document.getElementById("library-file").files[0];
+      if (!file && !/^https?:\/\//i.test(url)) throw new Error("একটি URL দিন অথবা ফাইল আপলোড করুন");
+      let storagePath = null, externalUrl = null;
+      if (file) {
+        if (file.size > 25 * 1024 * 1024) throw new Error("ফাইল ২৫ MB-এর বেশি হতে পারবে না");
+        const allowed = ["application/pdf", "application/epub+zip", "audio/mpeg", "audio/mp4", "image/jpeg", "image/png", "image/webp"];
+        const allowedExt = [".pdf", ".epub", ".mp3", ".m4a", ".jpg", ".jpeg", ".png", ".webp"];
+        const nameOk = allowedExt.some(ext => file.name.toLowerCase().endsWith(ext));
+        if (!allowed.includes(file.type) && !nameOk) throw new Error("এই ফাইলের ধরন সমর্থিত নয়");
+        const safeName = file.name.replace(/[^\w.-]/g, "_");
+        const uuid = (crypto.randomUUID && crypto.randomUUID()) ||
+          (Date.now() + "-" + Math.random().toString(36).slice(2));
+        const path = uuid + "-" + safeName;
+        const upload = await fetch(SUPABASE_URL + "/storage/v1/object/qss-library/" + path, {
+          method: "POST",
+          headers: {
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: "Bearer " + token(),
+            "Content-Type": file.type || "application/octet-stream",
+            "x-upsert": "false"
+          },
+          body: file
+        });
+        if (!upload.ok) throw new Error("ফাইল আপলোড হয়নি: " + (await upload.text()).slice(0, 200));
+        storagePath = path;
+      } else {
+        externalUrl = url;
+      }
+      await api("qss_library_resources", "POST", "", {
+        title: document.getElementById("library-title").value.trim(),
+        author: document.getElementById("library-author").value.trim() || null,
+        category: document.getElementById("library-category").value.trim() || null,
+        description: document.getElementById("library-description").value.trim() || null,
+        resource_type: document.getElementById("library-type").value,
+        external_url: externalUrl, storage_path: storagePath,
+        is_active: document.getElementById("library-active").checked,
+        created_by: adminSession.user.id
+      });
+      e.target.reset();
+      statusEl.textContent = "রিসোর্স ও ফাইল সংরক্ষিত হয়েছে।";
+      await loadAdmin();
+    } catch (err) {
+      statusEl.textContent = "সংরক্ষণ হয়নি: " + err.message;
+    } finally { btn.disabled = false; }
+  });
+
+  document.addEventListener("click", async e => {
+    const toggle = e.target.closest("[data-library-toggle]");
+    if (toggle) {
+      try {
+        await api("qss_library_resources", "PATCH", "resource_id=eq." + toggle.dataset.libraryToggle,
+          { is_active: toggle.dataset.active === "true", updated_at: new Date().toISOString() });
+        await loadAdmin();
+      } catch (err) { alert(err.message); }
+      return;
+    }
+    const del = e.target.closest("[data-library-delete]");
+    if (del && confirm("এই রিসোর্সটি মুছে ফেলবেন?")) {
+      try {
+        const item = (cache.qss_library_resources || []).find(x => x.resource_id === del.dataset.libraryDelete);
+        if (item?.storage_path) {
+          const path = item.storage_path.split("/").map(encodeURIComponent).join("/");
+          const rm = await fetch(SUPABASE_URL + "/storage/v1/object/qss-library/" + path, {
+            method: "DELETE",
+            headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + token() }
+          });
+          if (!rm.ok) throw new Error("Storage ফাইল মুছতে পারেনি");
+        }
+        await api("qss_library_resources", "DELETE", "resource_id=eq." + del.dataset.libraryDelete);
+        await loadAdmin();
+      } catch (err) { alert(err.message); }
+      return;
+    }
+  });
 }
 window.renderAdminLibrary();
-</script>
+  </script>
 </section>
