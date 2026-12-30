@@ -558,17 +558,13 @@
       if (!r.ok) throw new Error("ইমেইল/পাসওয়ার্ড ভুল।");
       const data = await r.json();
       adminSession = { access_token: data.access_token, refresh_token: data.refresh_token, user: data.user };
-      const accountRows = await api(
-        "qss_admin_accounts",
-        "GET",
-        "select=user_id,is_super_admin,is_active&user_id=eq." + encodeURIComponent(data.user.id)
-      ).catch(() => []);
-      const allowedSuperAdmin =
-        (Array.isArray(accountRows) && accountRows.some((account) => account.is_super_admin === true && account.is_active !== false)) ||
-        data.user.app_metadata?.qss_super_admin === true;
-      if (!allowedSuperAdmin) {
+      const adminAccess = await api("rpc/qss_my_admin_permissions", "POST", "", {}).catch(() => null);
+      const role = data.user.app_metadata?.role;
+      const allowedAdmin = ["admin", "super_admin"].includes(role) && adminAccess?.is_active === true;
+      if (!allowedAdmin) {
         adminSession = null;
-        throw new Error("এই অ্যাকাউন্ট Super Admin হিসেবে অনুমোদিত নয়।");
+        localStorage.removeItem("qss_admin_session");
+        throw new Error("এই অ্যাকাউন্টের অ্যাডমিন অনুমতি নেই অথবা অ্যাকাউন্ট নিষ্ক্রিয়।");
       }
       localStorage.setItem("qss_admin_session", JSON.stringify(adminSession));
       document.body.classList.add("is-admin");
