@@ -1,36 +1,166 @@
 <!doctype html>
 <html lang="bn">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b3b2e">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#083b32">
+<meta name="description" content="প্রশ্নপত্র সমাধান সাইট — ইসলামিক শিক্ষা, প্রশ্নপত্র, উত্তরপত্র ও ডিজিটাল শিক্ষাসামগ্রীর প্ল্যাটফর্ম।">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>প্রশ্নপত্র সমাধান সাইট | Question Solve Site (QSS)</title>
-<link rel="stylesheet" href="/assets/css/qss.css?v=20261230-landing1">
+<title>প্রশ্নপত্র সমাধান সাইট | QSS</title>
+<link rel="stylesheet" href="/assets/css/qss.css?v=20261230-home-redesign">
+<style>
+:root{--home-ink:#17352f;--home-green:#087b55;--home-gold:#d6a94f;--home-line:#dce9e3}
+body{background:#f2f6f3;color:var(--home-ink)}
+.topbar{padding:8px max(4%,calc((100% - 1440px)/2));background:#073b32}
+header{position:relative;top:auto;background:linear-gradient(115deg,#073b32,#0b654d 62%,#0c4960);padding:20px 4%;box-shadow:none}
+.head-inner{max-width:1440px}
+.brand{gap:18px}
+.logo{width:82px;height:82px;flex-basis:82px;border-color:#ffffff80}
+.brand-copy h1{font-size:clamp(21px,3vw,34px)}
+.brand-english{font-size:clamp(16px,2vw,24px)}
+.brand-tagline{font-size:13px}
+.qss-main-nav{position:relative;top:auto;background:#fff;border-bottom:1px solid var(--home-line);box-shadow:0 5px 16px #163e3010}
+.qss-main-nav .nav-inner{max-width:1440px;min-height:58px;padding:8px 4%;gap:7px;flex-wrap:wrap;overflow:visible}
+.qss-main-nav .nav-inner a{color:#17493c;padding:9px 14px;border:1px solid transparent;border-radius:9px}
+.qss-main-nav .nav-inner a:hover,.qss-main-nav .nav-inner a.active{background:#e8f4ed;color:#075b3f;border-color:#d4e9dc}
+.qss-main-nav .nav-separator{display:none}
+.qss-main-nav .theme-pill{background:#eff5f1;color:#17493c;border-color:#d9e8df}
+.qss-notice-ticker{position:relative;top:auto;z-index:2;max-width:1440px;margin:12px auto 0;border:1px solid #f0d99e;border-radius:10px}
+.qss-home-shell{max-width:1440px;margin:18px auto 34px;padding:0 20px}
+.qss-home-layout{display:grid!important;grid-template-columns:minmax(205px, .78fr) minmax(0,2.25fr) minmax(245px,.92fr);align-items:start;gap:18px!important;display:grid!important}
+.qss-feature-nav{display:flex!important;flex-direction:column;gap:7px;padding:16px;background:#fff;border:1px solid var(--home-line);border-radius:15px;box-shadow:0 8px 24px #183c2e0a;position:sticky;top:16px}
+.qss-feature-nav:before{content:"দ্রুত সেবা ও লিংক";font-size:16px;font-weight:900;color:#07583f;padding:2px 8px 9px;border-bottom:1px solid var(--home-line);margin-bottom:3px}
+.qss-feature-nav a{display:flex;align-items:center;gap:8px;text-decoration:none;padding:10px 11px;border-radius:9px;background:#f5f9f6;color:#245344;font-size:13px;font-weight:750;transition:.2s}
+.qss-feature-nav a:hover{background:#e4f2e9;color:#075b3f;transform:translateX(2px)}
+.qss-home-main,.qss-home-features{display:contents}
+.qss-home-layout>.qss-home-main{display:contents}
+.qss-home-layout>.qss-home-features{display:contents}
+.qss-home-layout>.qss-home-main>#qss-home-slider{grid-column:2;grid-row:1}
+.qss-home-layout>.qss-home-main>#qss-statistics{grid-column:2;grid-row:2}
+.qss-home-layout>#resources{grid-column:2;grid-row:3}
+.qss-home-layout>#digital-library{grid-column:2;grid-row:4}
+.qss-home-layout>#ask{grid-column:2;grid-row:5}
+.qss-home-layout>#public-answers{grid-column:2;grid-row:6}
+.qss-home-layout>#contact{grid-column:2;grid-row:7}
+.qss-home-layout>.qss-home-rightbar{grid-column:3;grid-row:1 / span 7;display:flex!important;flex-direction:column;gap:14px}
+.qss-slider{min-height:290px;border-radius:18px;overflow:hidden;background:linear-gradient(120deg,#e5f4e9,#e8f1f7 60%,#f9f1d9);border:1px solid #d7e9dc;box-shadow:0 12px 30px #1b48300e;position:relative;margin:0 0 18px}
+.qss-slide-copy{padding:40px 38px 65px;max-width:740px}
+.qss-slide-copy .eyebrow{color:#087653;font-weight:900;letter-spacing:.12em;font-size:12px}
+.qss-slide-copy h2{font-size:clamp(25px,3vw,39px);line-height:1.35;color:#123d30;margin:10px 0}
+.qss-slide-copy p{font-size:15px;line-height:1.8;color:#46665a;max-width:620px}
+.hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.qss-slider-controls{position:absolute;bottom:13px;left:22px;right:22px;display:flex;align-items:center;gap:12px}
+.qss-slider-controls>button{border:0;border-radius:50%;width:32px;height:32px;background:#ffffffd9;color:#075b3f;font-size:23px}
+#qss-slide-dots{display:flex;gap:6px}
+#qss-slide-dots button{width:8px;height:8px;border:0;border-radius:20px;background:#9db9aa;padding:0}
+#qss-slide-dots button.active{width:23px;background:#087b55}
+.panel,.qss-stats-panel,.qss-side-card{background:#fff;border:1px solid var(--home-line);border-radius:15px;box-shadow:0 8px 24px #183c2e09;padding:19px;margin:0 0 16px;min-width:0}
+.panel-head{margin-bottom:14px}
+.panel-head h2,.panel h2,.qss-side-card h3{color:#174a39;font-size:18px}
+.sub{color:#6b8076}
+.qss-home-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.qss-stat-tile{background:linear-gradient(145deg,#f1f8f3,#eaf4f0);border:1px solid #e0eee5;border-radius:11px;padding:14px 9px;text-align:center}
+.qss-stat-tile strong{display:block;font-size:25px;color:#087653}
+.qss-stat-tile span{font-size:12px;color:#527064;font-weight:700}
+.qss-home-chart{display:flex;align-items:end;justify-content:space-around;gap:16px;min-height:160px;padding:18px 10px 5px;margin-top:10px;border-bottom:1px solid #e6eee8}
+.qss-chart-bar{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:52px;color:#547164;font-size:12px}
+.qss-chart-bar i{display:block;width:34px;max-height:125px;min-height:4px;border-radius:7px 7px 2px 2px;background:linear-gradient(#35b487,#087653)}
+.qss-chart-bar b{color:#1b5944}
+.qss-trend-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+.qss-trend-heading h3{font-size:14px;margin:0}
+.qss-trend-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px}
+.qss-trend-scroll{overflow-x:auto}
+.qss-home-trend{min-width:560px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap}
+.toolbar input,.toolbar select{min-width:0;flex:1}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.qss-side-card{padding:17px}
+.qss-side-card h3{margin:0 0 13px;padding-bottom:10px;border-bottom:1px solid var(--home-line)}
+.qss-notice-item{padding:11px 0;border-bottom:1px dashed #dce9e1}
+.qss-notice-item:last-child{border-bottom:0}
+.qss-notice-item b{color:#875b0b;font-size:13px}
+.qss-notice-item p{font-size:12px;line-height:1.7;color:#62776d;margin:5px 0 0}
+.qss-important-link{display:block;text-decoration:none;color:#176247;padding:9px 4px;border-bottom:1px solid #edf2ee;font-size:13px}
+.qss-important-link:before{content:"↗";margin-right:8px;color:#a67b24}
+.qss-about-panel{grid-column:2}
+.qss-about-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.qss-about-grid article{background:#f4f8f5;padding:13px;border-radius:10px}
+.qss-about-grid article p{font-size:12px;color:#61766c;margin-bottom:0}
+.qss-about-tagline{font-weight:800;color:#087653}
+.home-trust-strip{max-width:1440px;margin:0 auto 22px;padding:0 20px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.home-trust-strip>div{background:#fff;border:1px solid var(--home-line);border-radius:12px;padding:14px;display:flex;flex-direction:column}
+.home-trust-strip span{font-size:22px}.home-trust-strip b{font-size:13px;color:#205440}.home-trust-strip small{font-size:11px;color:#708278}
+footer{background:#073b32;color:#e6f3eb;padding:30px 4%;text-align:center;line-height:2}
+footer a{color:#d8edbd}
+.modal{z-index:3000}
+@media(max-width:980px){
+ .qss-home-layout{grid-template-columns:190px minmax(0,1fr)!important}
+ .qss-home-layout>.qss-home-main>#qss-home-slider,.qss-home-layout>.qss-home-main>#qss-statistics,.qss-home-layout>#resources,.qss-home-layout>#digital-library,.qss-home-layout>#ask,.qss-home-layout>#public-answers,.qss-home-layout>#contact{grid-column:2}
+ .qss-home-layout>.qss-home-rightbar{grid-column:1 / -1;grid-row:auto;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+ header{padding:14px 4%}.brand{gap:11px}.logo{width:60px;height:60px;flex-basis:60px}
+ .brand-tagline{font-size:11px}
+ .qss-home-shell{padding:0 12px;margin-top:12px}
+ .qss-home-layout{display:flex!important;flex-direction:column;gap:12px!important}
+ .qss-feature-nav{position:static;width:100%;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));padding:12px}
+ .qss-feature-nav:before{grid-column:1/-1}
+ .qss-home-layout>.qss-home-main>#qss-home-slider,.qss-home-layout>.qss-home-main>#qss-statistics,.qss-home-layout>#resources,.qss-home-layout>#digital-library,.qss-home-layout>#ask,.qss-home-layout>#public-answers,.qss-home-layout>#contact,.qss-home-layout>.qss-home-rightbar{grid-column:auto;grid-row:auto;width:100%}
+ .qss-home-layout>.qss-home-rightbar{display:flex!important}
+ .qss-slider{min-height:270px}.qss-slide-copy{padding:28px 20px 65px}
+ .qss-home-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .grid-2,.qss-about-grid,.home-trust-strip{grid-template-columns:1fr}
+ .home-trust-strip{padding:0 12px}
+ .qss-main-nav .nav-inner{gap:5px}.qss-main-nav .nav-inner a{font-size:12px;padding:8px 10px}
+ .qss-notice-ticker{margin:10px 12px 0}
+}
+</style>
 </head>
 <body data-qss-page="home">
 <div class="topbar"><span>📚 জ্ঞানচর্চা • শিক্ষা • সমাধান</span><span><a href="#contact">যোগাযোগ</a>　|　বাংলা সংস্করণ</span></div>
-<header><div class="head-inner"><div class="brand"><div class="logo" aria-label="QSS logo"><svg viewBox="0 0 100 100" role="img" aria-label="QSS"><defs><radialGradient id="qssg"><stop offset="0" stop-color="#fff"/><stop offset=".72" stop-color="#dff4ff"/><stop offset="1" stop-color="#8c83e8"/></radialGradient><linearGradient id="qssr" x2="0" y2="1"><stop stop-color="#42e4b2"/><stop offset="1" stop-color="#087bb8"/></linearGradient></defs><circle cx="50" cy="50" r="47" fill="url(#qssr)"/><circle cx="50" cy="47" r="39" fill="url(#qssg)" stroke="#a7ec18" stroke-width="2"/><text x="50" y="57" text-anchor="middle" font-family="Arial,sans-serif" font-size="32" font-weight="900" fill="#0875c9" stroke="#a7ec18" stroke-width="1.2" paint-order="stroke">QSS</text><text x="50" y="70" text-anchor="middle" font-size="6.5" font-weight="700" fill="#1687a9">Questions</text><text x="50" y="78" text-anchor="middle" font-size="6.5" font-weight="700" fill="#16a36b">solve Site</text></svg></div><div class="brand-copy"><h1>প্রশ্নপত্র সমাধান সাইট</h1><div class="brand-english"><span>QUESTION</span><span><i>SOLVE</i> SITE</span></div><p class="brand-tagline">আমাদের সবটুকু দিয়ে সর্বোচ্চ মান সম্পন্ন উত্তরপত্র তৈরি করতে চেষ্টা করি।</p></div></div></div></header>
-<nav class="qss-main-nav" aria-label="প্রধান মেনু"><div class="nav-inner"><a class="active" href="#home"><span>হোম</span></a><i class="nav-separator">│</i><a href="/user.html#member-register"><span>সদস্য নিবন্ধন</span></a><i class="nav-separator">│</i><a href="/user.html#member-login"><span>সদস্য লগইন</span></a><i class="nav-separator">│</i><a href="#about-us"><span>আমাদের সম্পর্কে</span></a><i class="nav-separator">│</i><a href="/admin_panel.html#admin"><span>এডমিন লগইন</span></a><span class="nav-spacer"></span><button class="theme-pill" id="theme-toggle" aria-label="থিম পরিবর্তন">☀️ <span>🌙</span></button><button class="btn btn-light qss-install-btn" id="pwa-install" type="button" hidden>⬇ অ্যাপ ইনস্টল</button></div></nav>
-<div class="qss-notice-ticker" aria-label="চলমান নোটিশ"><strong>📢 নোটিশ</strong><div class="ticker-window"><div id="qss-ticker-track">QSS-এর সকল শিক্ষামূলক আপডেট ও ঘোষণা এখানে প্রকাশিত হবে।</div></div></div>
+<header>
+ <div class="head-inner">
+  <div class="brand">
+   <div class="logo" aria-label="QSS লোগো"><svg viewBox="0 0 100 100" role="img" aria-label="QSS"><defs><radialGradient id="qssg"><stop offset="0" stop-color="#fff"/><stop offset=".72" stop-color="#dff4ff"/><stop offset="1" stop-color="#8c83e8"/></radialGradient><linearGradient id="qssr" x2="0" y2="1"><stop stop-color="#42e4b2"/><stop offset="1" stop-color="#087bb8"/></linearGradient></defs><circle cx="50" cy="50" r="47" fill="url(#qssr)"/><circle cx="50" cy="47" r="39" fill="url(#qssg)" stroke="#a7ec18" stroke-width="2"/><text x="50" y="57" text-anchor="middle" font-family="Arial,sans-serif" font-size="32" font-weight="900" fill="#0875c9" stroke="#a7ec18" stroke-width="1.2" paint-order="stroke">QSS</text><text x="50" y="70" text-anchor="middle" font-size="6.5" font-weight="700" fill="#1687a9">Questions</text><text x="50" y="78" text-anchor="middle" font-size="6.5" font-weight="700" fill="#16a36b">solve Site</text></svg></div>
+   <div class="brand-copy"><h1>প্রশ্নপত্র সমাধান সাইট</h1><div class="brand-english"><span>QUESTION</span> <span><i>SOLVE</i> SITE</span></div><p class="brand-tagline">আমাদের সবটুকু দিয়ে সর্বোচ্চ মান সম্পন্ন উত্তরপত্র তৈরি করতে চেষ্টা করি।</p></div>
+  </div>
+ </div>
+</header>
+<nav class="qss-main-nav" aria-label="প্রধান মেনু"><div class="nav-inner">
+ <a class="active" href="#home">⌂ হোম</a><a href="#about-us">ℹ আমাদের সম্পর্কে</a><a href="/user.html#member-register">✚ সদস্য নিবন্ধন</a><a href="/user.html#member-login">⇥ সদস্য লগইন</a><a href="/admin_panel.html#admin">♙ এডমিন লগইন</a><a href="#resources">📚 শিক্ষাসামগ্রী</a><a href="#contact">☎ যোগাযোগ</a><span class="nav-spacer"></span><button class="theme-pill" id="theme-toggle" aria-label="থিম পরিবর্তন">☀️ <span>🌙</span></button><button class="btn btn-light qss-install-btn" id="pwa-install" type="button" hidden>⬇ অ্যাপ ইনস্টল</button>
+</div></nav>
+<div class="qss-notice-ticker" aria-label="চলমান নোটিশ"><strong>📢 চলমান নোটিশ</strong><div class="ticker-window"><div id="qss-ticker-track">QSS-এর সকল শিক্ষামূলক আপডেট ও ঘোষণা এখানে প্রকাশিত হবে।</div></div></div>
 <script src="/assets/js/qss-app.js?v=20261230-homefix1" defer></script>
-<main>
-<section class="qss-home-shell" id="home">
-<div class="qss-slider" id="qss-home-slider"><div class="qss-slide-copy"><span class="eyebrow">WELCOME TO QSS</span><h2>জ্ঞান অর্জন হোক সহজ, সুন্দর ও সবার জন্য</h2><p>প্রয়োজনীয় বই, শিক্ষাসামগ্রী এবং প্রশ্নের নির্ভরযোগ্য সমাধান—একটি সহজ প্ল্যাটফর্মে।</p><div class="hero-cta"><a class="btn btn-primary" href="#resources">📚 বই ও রিসোর্স দেখুন</a><a class="btn btn-green" href="#ask">💬 প্রশ্ন জমা দিন</a></div></div><div class="qss-slider-controls"><button type="button" data-slide-prev aria-label="আগের স্লাইড">‹</button><div id="qss-slide-dots"></div><button type="button" data-slide-next aria-label="পরের স্লাইড">›</button></div></div>
-<div class="qss-home-layout">
-<nav class="qss-feature-nav" aria-label="হোমপেজের ফিচার মেনু">
-  <a href="#qss-statistics">📊 পরিসংখ্যান</a><a href="#resources">📚 বই ও রিসোর্স</a><a href="#digital-library">📖 ডিজিটাল লাইব্রেরি</a><a href="#ask">✍️ প্রশ্ন জমা</a><a href="#public-answers">💡 প্রশ্নোত্তর</a><a href="#about-us">ℹ️ আমাদের সম্পর্কে</a><a href="#contact">☎ যোগাযোগ</a>
-</nav>
-<div class="qss-home-main"><section class="qss-stats-panel public-feature" id="qss-statistics"><div class="panel-head"><div><h2>📊 QSS পরিসংখ্যান</h2><p class="sub">সদস্য, প্রশ্ন, উত্তরপত্র ও শিক্ষাসামগ্রীর সামগ্রিক চিত্র</p></div></div><div id="qss-home-stats" class="qss-home-stats"></div><div id="qss-home-chart" class="qss-home-chart" aria-label="সামগ্রিক পরিসংখ্যান গ্রাফ"></div><div class="qss-trend-heading"><h3>গত ১২ মাসের অগ্রগতি</h3><div class="qss-trend-legend"><span><i class="members"></i> বই</span><span><i class="questions"></i> প্রশ্নোত্তর</span><span><i class="answers"></i> লাইব্রেরি</span></div></div><div class="qss-trend-scroll"><div id="qss-home-trend" class="qss-home-trend" aria-label="মাসভিত্তিক অগ্রগতি গ্রাফ"><p class="sub">তথ্য লোড হচ্ছে...</p></div></div></section><section class="panel public-feature qss-about-panel" id="about-us"><div class="panel-head"><div><span class="eyebrow">ABOUT QSS</span><h2>আমাদের সম্পর্কে</h2><p class="sub">প্রশ্নপত্র সমাধান সাইট — Question Solve Site (QSS)</p></div></div><p>QSS একটি শিক্ষাসহায়ক অনলাইন প্ল্যাটফর্ম। ইসলামিক শিক্ষা ও জ্ঞানচর্চাকে আরও সহজ, সুশৃঙ্খল ও সহজলভ্য করতে প্রয়োজনীয় শিক্ষাসামগ্রী এবং নির্ভরযোগ্য প্রশ্নোত্তর এক জায়গায় উপস্থাপন করাই আমাদের লক্ষ্য।</p><div class="qss-about-grid"><article><b>🎯 আমাদের লক্ষ্য</b><p>শিক্ষার্থীদের পড়াশোনা, প্রস্তুতি ও জ্ঞানচর্চায় সহায়ক উপকরণ সহজে খুঁজে পাওয়ার সুযোগ তৈরি করা।</p></article><article><b>📚 আমাদের কার্যক্রম</b><p>বিগত বছরের প্রশ্নপত্র, উত্তরপত্র, কিতাব, ডিজিটাল লাইব্রেরি, শিক্ষাসামগ্রী ও প্রশ্নোত্তর সেবা এক প্ল্যাটফর্মে সাজানো।</p></article><article><b>🤝 আমাদের অঙ্গীকার</b><p>তথ্য ও শিক্ষাসামগ্রী সুশৃঙ্খলভাবে উপস্থাপন, মানসম্মত সমাধানে সচেষ্ট থাকা এবং সদস্যদের জন্য ব্যবহারবান্ধব অভিজ্ঞতা নিশ্চিত করা।</p></article></div><p class="qss-about-tagline">জ্ঞান অর্জন হোক সহজ, সুন্দর ও সবার জন্য।</p></section></div>
-<div class="qss-home-features" aria-label="QSS-এর স্বতন্ত্র ফিচার">
-<section class="panel public-feature" id="resources"><div class="panel-head"><div><h2>📚 বই ও শিক্ষাসামগ্রী</h2><p class="sub">প্রকাশিত ও সক্রিয় রিসোর্সসমূহ</p></div><span class="badge ok" id="book-total">লোড হচ্ছে</span></div><div class="toolbar"><input id="public-book-search" placeholder="বইয়ের নাম দিয়ে খুঁজুন"><select id="public-marhala"><option value="">সকল মারহালা</option></select></div><div id="public-books" class="grid-2"></div></section><section class="panel public-feature" id="digital-library"><div class="panel-head"><div><h2>📖 ডিজিটাল কিতাব লাইব্রেরি</h2><p class="sub">প্রকাশিত কিতাব, PDF, প্রবন্ধ ও শিক্ষাসামগ্রী</p></div></div><div class="toolbar"><input id="library-search" placeholder="কিতাব, লেখক বা বিষয় দিয়ে খুঁজুন..."></div><div id="public-library-resources" class="grid-2"><div class="empty">লাইব্রেরি লোড হচ্ছে...</div></div></section><section class="panel public-feature" id="ask"><div class="panel-head"><div><h2>✍️ আপনার প্রশ্ন জমা দিন</h2><p class="sub">প্রশ্ন যাচাইয়ের পর উত্তর প্রকাশ করা হবে।</p></div></div><form id="question-form"><div class="form-row"><div class="field"><label>আপনার নাম (ঐচ্ছিক)</label><input id="q-name" maxlength="80" placeholder="নাম"></div><div class="field"><label>মারহালা</label><select id="q-marhala"><option value="">নির্বাচন করুন</option></select></div></div><div class="field"><label>প্রশ্ন লিখুন *</label><textarea id="q-text" required maxlength="5000" placeholder="আপনার প্রশ্নটি বিস্তারিত লিখুন..."></textarea></div><button class="btn btn-primary" type="submit">প্রশ্ন জমা দিন</button><span id="question-status" class="status"></span></form></section><section class="panel public-feature" id="public-answers"><div class="panel-head"><div><h2>💡 প্রকাশিত প্রশ্নোত্তর</h2><p class="sub">অনুমোদিত প্রশ্ন ও সমাধান</p></div><span id="answer-count" class="badge">০টি</span></div><div id="public-questions"></div></section><section class="panel public-feature" id="contact"><h2>যোগাযোগ</h2><p class="sub" id="contact-info">যোগাযোগের তথ্য শীঘ্রই যুক্ত করা হবে।</p></section>
-</div>
-<aside class="qss-home-rightbar"><div class="qss-side-card qss-notice-archive-card" id="qss-notice-archive-card"><h3>📌 নোটিশ আর্কাইভ</h3><div id="qss-notice-archive"><p class="sub">প্রকাশিত নোটিশ এখানে দেখা যাবে।</p></div></div><div class="qss-side-card qss-important-links" id="qss-important-links-card"><h3>🌐 গুরুত্বপূর্ণ ওয়েবসাইট লিংক</h3><div id="qss-important-links"><p class="sub">গুরুত্বপূর্ণ লিংক এখানে দেখা যাবে।</p></div></div></aside>
-</div></section>
+<main id="home">
+<section class="qss-home-shell" aria-label="QSS মূল সেবা">
+ <div class="qss-home-layout">
+  <nav class="qss-feature-nav" aria-label="দ্রুত সেবা">
+   <a href="#resources">📚 বই ও শিক্ষাসামগ্রী</a><a href="#digital-library">📖 ডিজিটাল লাইব্রেরি</a><a href="#ask">✍️ প্রশ্ন জমা দিন</a><a href="#public-answers">💡 প্রশ্নোত্তর</a><a href="/smart-search.html">🔎 স্মার্ট সার্চ</a><a href="/digital-library.html">🗂 পূর্ণাঙ্গ লাইব্রেরি</a><a href="/user.html#member-register">🧑‍🎓 সদস্য নিবন্ধন</a><a href="/user.html#member-login">🔐 সদস্য লগইন</a><a href="/admin_panel.html#admin">🛡 এডমিন প্যানেল</a><a href="#contact">☎ যোগাযোগ</a>
+  </nav>
+  <div class="qss-home-main">
+   <section class="qss-slider" id="qss-home-slider"><div class="qss-slide-copy"><span class="eyebrow">WELCOME TO QSS</span><h2>জ্ঞান অর্জন হোক সহজ, সুন্দর ও সবার জন্য</h2><p>প্রয়োজনীয় বই, শিক্ষাসামগ্রী এবং প্রশ্নের নির্ভরযোগ্য সমাধান—একটি সহজ প্ল্যাটফর্মে।</p><div class="hero-cta"><a class="btn btn-primary" href="#resources">📚 বই ও রিসোর্স দেখুন</a><a class="btn btn-green" href="#ask">💬 প্রশ্ন জমা দিন</a></div></div><div class="qss-slider-controls"><button type="button" data-slide-prev aria-label="আগের স্লাইড">‹</button><div id="qss-slide-dots"></div><button type="button" data-slide-next aria-label="পরের স্লাইড">›</button></div></section>
+   <section class="qss-stats-panel public-feature" id="qss-statistics"><div class="panel-head"><div><h2>📊 QSS পরিসংখ্যান</h2><p class="sub">সদস্যদের জন্য প্রকাশিত বই, লাইব্রেরি ও প্রশ্নোত্তরের চিত্র</p></div></div><div id="qss-home-stats" class="qss-home-stats"></div><div id="qss-home-chart" class="qss-home-chart" aria-label="সামগ্রিক পরিসংখ্যান গ্রাফ"></div><div class="qss-trend-heading"><h3>গত ১২ মাসের অগ্রগতি</h3><div class="qss-trend-legend"><span><i class="members"></i> বই</span><span><i class="questions"></i> প্রশ্নোত্তর</span><span><i class="answers"></i> লাইব্রেরি</span></div></div><div class="qss-trend-scroll"><div id="qss-home-trend" class="qss-home-trend" aria-label="মাসভিত্তিক অগ্রগতি গ্রাফ"><p class="sub">তথ্য লোড হচ্ছে...</p></div></div></section>
+   <section class="panel public-feature" id="resources"><div class="panel-head"><div><h2>📚 বই ও শিক্ষাসামগ্রী</h2><p class="sub">প্রকাশিত ও সক্রিয় রিসোর্সসমূহ</p></div><span class="badge ok" id="book-total">লোড হচ্ছে</span></div><div class="toolbar"><input id="public-book-search" placeholder="বইয়ের নাম দিয়ে খুঁজুন"><select id="public-marhala"><option value="">সকল মারহালা</option></select></div><div id="public-books" class="grid-2"></div></section>
+   <section class="panel public-feature" id="digital-library"><div class="panel-head"><div><h2>📖 ডিজিটাল কিতাব লাইব্রেরি</h2><p class="sub">প্রকাশিত কিতাব, PDF, প্রবন্ধ ও শিক্ষাসামগ্রী</p></div></div><div class="toolbar"><input id="library-search" placeholder="কিতাব, লেখক বা বিষয় দিয়ে খুঁজুন..."></div><div id="public-library-resources" class="grid-2"><div class="empty">লাইব্রেরি লোড হচ্ছে...</div></div></section>
+   <section class="panel public-feature" id="ask"><div class="panel-head"><div><h2>✍️ আপনার প্রশ্ন জমা দিন</h2><p class="sub">প্রশ্ন যাচাইয়ের পর উত্তর প্রকাশ করা হবে।</p></div></div><form id="question-form"><div class="form-row"><div class="field"><label for="q-name">আপনার নাম (ঐচ্ছিক)</label><input id="q-name" maxlength="80" placeholder="নাম"></div><div class="field"><label for="q-marhala">মারহালা</label><select id="q-marhala"><option value="">নির্বাচন করুন</option></select></div></div><div class="field"><label for="q-text">প্রশ্ন লিখুন *</label><textarea id="q-text" required maxlength="5000" placeholder="আপনার প্রশ্নটি বিস্তারিত লিখুন..."></textarea></div><button class="btn btn-primary" type="submit">প্রশ্ন জমা দিন</button><span id="question-status" class="status" role="status"></span></form></section>
+   <section class="panel public-feature" id="public-answers"><div class="panel-head"><div><h2>💡 প্রকাশিত প্রশ্নোত্তর</h2><p class="sub">অনুমোদিত প্রশ্ন ও সমাধান</p></div><span id="answer-count" class="badge">০টি</span></div><div id="public-questions"></div></section>
+   <section class="panel public-feature qss-about-panel" id="about-us"><div class="panel-head"><div><span class="eyebrow">ABOUT QSS</span><h2>আমাদের সম্পর্কে</h2><p class="sub">প্রশ্নপত্র সমাধান সাইট — Question Solve Site (QSS)</p></div></div><p>QSS একটি শিক্ষাসহায়ক অনলাইন প্ল্যাটফর্ম। ইসলামিক শিক্ষা ও জ্ঞানচর্চাকে আরও সহজ, সুশৃঙ্খল ও সহজলভ্য করতে প্রয়োজনীয় শিক্ষাসামগ্রী এবং নির্ভরযোগ্য প্রশ্নোত্তর এক জায়গায় উপস্থাপন করাই আমাদের লক্ষ্য।</p><div class="qss-about-grid"><article><b>🎯 আমাদের লক্ষ্য</b><p>শিক্ষার্থীদের পড়াশোনা, প্রস্তুতি ও জ্ঞানচর্চায় সহায়ক উপকরণ সহজে খুঁজে পাওয়ার সুযোগ তৈরি করা।</p></article><article><b>📚 আমাদের কার্যক্রম</b><p>বিগত বছরের প্রশ্নপত্র, উত্তরপত্র, কিতাব, ডিজিটাল লাইব্রেরি, শিক্ষাসামগ্রী ও প্রশ্নোত্তর সেবা এক প্ল্যাটফর্মে সাজানো।</p></article><article><b>🤝 আমাদের অঙ্গীকার</b><p>তথ্য ও শিক্ষাসামগ্রী সুশৃঙ্খলভাবে উপস্থাপন, মানসম্মত সমাধানে সচেষ্ট থাকা এবং সদস্যদের জন্য ব্যবহারবান্ধব অভিজ্ঞতা নিশ্চিত করা।</p></article></div><p class="qss-about-tagline">জ্ঞান অর্জন হোক সহজ, সুন্দর ও সবার জন্য।</p></section>
+   <section class="panel public-feature" id="contact"><h2>☎ যোগাযোগ</h2><p class="sub" id="contact-info">যোগাযোগের তথ্য শীঘ্রই যুক্ত করা হবে।</p></section>
+  </div>
+  <aside class="qss-home-rightbar" aria-label="নোটিশ ও গুরুত্বপূর্ণ তথ্য">
+   <div class="qss-side-card qss-notice-archive-card" id="qss-notice-archive-card"><h3>📌 নোটিশ বোর্ড ও আর্কাইভ</h3><div id="qss-notice-archive"><p class="sub">প্রকাশিত নোটিশ এখানে দেখা যাবে।</p></div></div>
+   <div class="qss-side-card qss-important-links" id="qss-important-links-card"><h3>🌐 গুরুত্বপূর্ণ ওয়েবসাইট লিংক</h3><div id="qss-important-links"><p class="sub">গুরুত্বপূর্ণ লিংক এখানে দেখা যাবে।</p></div></div>
+   <div class="qss-side-card"><h3>🛡️ সদস্য সহায়তা</h3><p class="sub">সদস্য হিসেবে নিবন্ধন করে শিক্ষাসামগ্রী, প্রশ্নোত্তর ও ব্যক্তিগত ড্যাশবোর্ড ব্যবহার করুন।</p><a class="btn btn-green" href="/user.html#member-register">সদস্য হোন</a></div>
+  </aside>
+ </div>
+</section>
 </main>
-<section class="home-trust-strip" aria-label="QSS সেবার বৈশিষ্ট্য"><div class="trust-contact"><span>☎️</span><b>যোগাযোগ</b><small>যোগাযোগের তথ্য শীঘ্রই যুক্ত করা হবে।</small><small>🎧 যোগাযোগের তথ্য সাইটেই যুক্ত করা হবে।</small></div><div><span>🛡️</span><b>নিরাপদ ও নির্ভরযোগ্য প্ল্যাটফর্ম</b><small>আপনার শিক্ষার সঙ্গী QSS</small></div><div><span>🎓</span><b>ইসলামিক শিক্ষা ও জ্ঞানচর্চার জন্য</b><small>একটি আধুনিক ওয়েব প্ল্যাটফর্ম</small></div></section>
-<footer><strong>প্রশ্নপত্র সমাধান সাইট — Question Solve Site (QSS)</strong><br>প্রশ্নপত্রের নির্ভরযোগ্য সমাধান ও শিক্ষাসহায়তার প্ল্যাটফর্ম</footer>
-<div class="modal" id="editor-modal"><div class="modal-box"><div class="modal-head"><h2 id="editor-title">তথ্য সম্পাদনা</h2><button class="x" id="editor-close">✕</button></div><form id="editor-form"><div id="editor-fields"></div><div class="toolbar" style="justify-content:flex-end"><button type="button" class="btn btn-soft" id="editor-cancel">বাতিল</button><button class="btn btn-primary" type="submit">সংরক্ষণ করুন</button></div></form></div></div>
-</body></html>
+<section class="home-trust-strip" aria-label="QSS সেবার বৈশিষ্ট্য"><div class="trust-contact"><span>☎️</span><b>যোগাযোগ ও সহায়তা</b><small>সাইটের যোগাযোগ বিভাগ দেখুন।</small></div><div><span>🛡️</span><b>নিরাপদ ও নির্ভরযোগ্য প্ল্যাটফর্ম</b><small>আপনার শিক্ষার সঙ্গী QSS</small></div><div><span>🎓</span><b>ইসলামিক শিক্ষা ও জ্ঞানচর্চার জন্য</b><small>একটি আধুনিক ওয়েব প্ল্যাটফর্ম</small></div></section>
+<footer><strong>প্রশ্নপত্র সমাধান সাইট — Question Solve Site (QSS)</strong><br>প্রশ্নপত্রের নির্ভরযোগ্য সমাধান ও শিক্ষাসহায়তার প্ল্যাটফর্ম<br><small>© <span id="qss-year">2026</span> QSS. সর্বস্বত্ব সংরক্ষিত।</small><br><small>ওয়েবসাইট উন্নয়ন ও রক্ষণাবেক্ষণ: QSS Development Team</small><br><a href="#home">উপরে ফিরে যান ↑</a></footer>
+<div class="modal" id="editor-modal"><div class="modal-box"><div class="modal-head"><h2 id="editor-title">তথ্য সম্পাদনা</h2><button class="x" id="editor-close" type="button">✕</button></div><form id="editor-form"><div id="editor-fields"></div><div class="toolbar" style="justify-content:flex-end"><button type="button" class="btn btn-soft" id="editor-cancel">বাতিল</button><button class="btn btn-primary" type="submit">সংরক্ষণ করুন</button></div></form></div></div>
+<script>document.getElementById("qss-year").textContent=new Date().getFullYear();</script>
+</body>
+</html>
