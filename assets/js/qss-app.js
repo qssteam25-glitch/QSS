@@ -466,16 +466,11 @@
       const r = await fetch(SUPABASE_URL + "/auth/v1/signup", {
         method: "POST",
         headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password: pw, data: { name, mobile } }),
+        body: JSON.stringify({ email, password: pw, data: { full_name: name, mobile } }),
       });
       if (!r.ok) throw new Error(await r.text());
       const data = await r.json();
-      const uid = data.user?.id;
-      if (uid) {
-        await api("users", "POST", "", {
-          user_id: uid, name, mobile, email, status: "pending", is_active: false,
-        }, false).catch(() => {});
-      }
+      if (!data.user?.id) throw new Error("নিবন্ধন সম্পন্ন হয়নি। আবার চেষ্টা করুন।");
       status.textContent = "নিবন্ধন সফল। Admin অনুমোদনের অপেক্ষায়।";
       e.target.reset();
     } catch (err) { status.textContent = "নিবন্ধন ব্যর্থ: " + err.message; }
@@ -489,23 +484,19 @@
     const status = $("member-login-status");
     status.textContent = "লগইন হচ্ছে...";
     try {
-      // Find email by mobile
-      const users = await api("users", "GET", "select=user_id,email,mobile,status,is_active&mobile=eq." + encodeURIComponent(mobile), false);
-      if (!users || !users.length) throw new Error("এই মোবাইল নম্বর নিবন্ধিত নয়।");
-      const u = users[0];
-      if (String(u.status || "").toLowerCase() !== "approved") throw new Error("আপনার অ্যাকাউন্ট এখনো অনুমোদিত হয়নি।");
-      const r = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
+      const r = await fetch(SUPABASE_URL + "/functions/v1/member-phone-login", {
         method: "POST",
         headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
-        body: JSON.stringify({ email: u.email, password: pw }),
+        body: JSON.stringify({ mobile, password: pw }),
       });
-      if (!r.ok) throw new Error("পাসওয়ার্ড ভুল।");
-      const data = await r.json();
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok || !data.access_token) throw new Error(data.error || "মোবাইল নম্বর অথবা পাসওয়ার্ড সঠিক নয়।");
       memberSession = { access_token: data.access_token, refresh_token: data.refresh_token, user: data.user };
       localStorage.setItem("qss_member_session", JSON.stringify(memberSession));
       document.body.classList.add("is-member");
       status.textContent = "লগইন সফল।";
       if (typeof window.qssOnMemberLoginSuccess === "function") window.qssOnMemberLoginSuccess();
+      window.location.assign("/user_dashboard.html");
     } catch (err) { status.textContent = "লগইন ব্যর্থ: " + err.message; }
   });
 
