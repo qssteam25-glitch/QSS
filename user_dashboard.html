@@ -33,6 +33,63 @@ body[data-qss-page="user-dashboard"] #member-dashboard>#my-questions{display:non
 body[data-qss-page="user-dashboard"] #member-dashboard>section.qss-feature-active,
 body[data-qss-page="user-dashboard"] #member-dashboard>#my-questions.qss-feature-active{display:block!important}
 
+
+/* QSS member dashboard: refined responsive design system */
+body[data-qss-page="user-dashboard"] #member-dashboard{max-width:1440px;margin:22px auto;padding:clamp(12px,2.2vw,28px);border-radius:24px;background:linear-gradient(180deg,#f7fbf8 0%,#f2f7f5 100%);box-shadow:0 18px 55px rgba(16,58,42,.08)}
+body[data-qss-page="user-dashboard"] .member-dashboard-sticky{position:relative;z-index:2;background:rgba(247,251,248,.94);backdrop-filter:blur(12px);border-radius:18px;padding:clamp(12px,2vw,22px);margin-bottom:18px}
+body[data-qss-page="user-dashboard"] .member-dashboard-sticky .panel-head{align-items:center;gap:12px}
+body[data-qss-page="user-dashboard"] .member-dashboard-sticky .panel-head h2{font-size:clamp(20px,2.2vw,28px);letter-spacing:-.3px;color:#123d2e}
+body[data-qss-page="user-dashboard"] .member-id-summary{border-radius:12px;padding:9px 13px;margin:10px 0 14px;background:#edf7f0;border:1px solid #d6eadc;color:#315b46}
+body[data-qss-page="user-dashboard"] .member-profile-card{display:grid;grid-template-columns:126px minmax(0,1fr);gap:22px;align-items:center;padding:22px;border:1px solid #dcebe1;border-radius:22px;background:linear-gradient(125deg,#fff 0%,#f4faf6 100%);box-shadow:0 12px 30px rgba(21,75,49,.07)}
+body[data-qss-page="user-dashboard"] .member-profile-photo-wrap{width:116px;height:116px;position:relative;border-radius:25px;padding:4px;background:linear-gradient(145deg,#1d8b60,#8bd6ad);box-shadow:0 8px 22px rgba(22,111,70,.18)}
+body[data-qss-page="user-dashboard"] #member-profile-avatar,body[data-qss-page="user-dashboard"] .member-profile-avatar-fallback{width:100%;height:100%;display:grid;place-items:center;border-radius:21px;object-fit:cover;background:#e4f3e9;color:#176344;font-size:44px;font-weight:900}
+body[data-qss-page="user-dashboard"] #member-profile-avatar[hidden]{display:none}
+body[data-qss-page="user-dashboard"] .member-profile-avatar-fallback[hidden]{display:none}
+body[data-qss-page="user-dashboard"] .member-profile-photo-mark{position:absolute;right:-5px;bottom:-5px;width:29px;height:29px;display:grid;place-items:center;border:3px solid white;border-radius:50%;background:#168552;color:white;font-weight:900}
+body[data-qss-page="user-dashboard"] .member-profile-main{min-width:0}
+body[data-qss-page="user-dashboard"] .member-profile-title{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+body[data-qss-page="user-dashboard"] .member-profile-eyebrow{font-size:10px;font-weight:900;letter-spacing:1.5px;color:#668b76}
+body[data-qss-page="user-dashboard"] .member-profile-title h3{margin:4px 0 5px;color:#153f30;font-size:clamp(20px,2vw,26px)}
+body[data-qss-page="user-dashboard"] .member-profile-code{display:inline-flex;gap:5px;align-items:center;padding:5px 10px;border-radius:8px;background:#eaf4ed;color:#466c55;font-size:12px}
+body[data-qss-page="user-dashboard"] .member-profile-code b{color:#145d3d;letter-spacing:.3px}
+body[data-qss-page="user-dashboard"] .member-profile-status{white-space:nowrap;padding:6px 11px;border-radius:30px;background:#e6f6eb;color:#187246;font-size:12px;font-weight:800}
+body[data-qss-page="user-dashboard"] .member-profile-details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 18px;margin-top:18px}
+body[data-qss-page="user-dashboard"] .member-profile-details>div{min-width:0;border-top:1px solid #e4eee7;padding-top:9px}
+body[data-qss-page="user-dashboard"] .member-profile-details small{display:block;color:#789083;font-size:11px;margin-bottom:4px}
+body[data-qss-page="user-dashboard"] .member-profile-details b{display:block;color:#294d3b;font-size:13px;overflow-wrap:anywhere}
+body[data-qss-page="user-dashboard"] .member-home-title{padding:14px 3px 4px}
+body[data-qss-page="user-dashboard"] .member-feature-home{padding:8px 0 18px}
+body[data-qss-page="user-dashboard"] .member-feature-tile{min-width:0}
+body[data-qss-page="user-dashboard"] #member-dashboard .paper-order-box{border:1px solid #e1ebe4;border-radius:19px;padding:clamp(14px,2vw,24px);background:#fff;box-shadow:0 8px 26px rgba(19,61,43,.045);margin:16px 0}
+body[data-qss-page="user-dashboard"] #member-dashboard .paper-order-box h3{color:#174c36}
+body[data-qss-page="user-dashboard"] #member-dashboard .panel-head{gap:12px;flex-wrap:wrap}
+body[data-qss-page="user-dashboard"] #member-dashboard .field label{font-weight:750;color:#365a47}
+body[data-qss-page="user-dashboard"] #member-dashboard input,body[data-qss-page="user-dashboard"] #member-dashboard select,body[data-qss-page="user-dashboard"] #member-dashboard textarea{border-radius:11px;border:1px solid #d8e5dc;min-height:43px;background:#fff;transition:border-color .18s,box-shadow .18s}
+body[data-qss-page="user-dashboard"] #member-dashboard input:focus,body[data-qss-page="user-dashboard"] #member-dashboard select:focus,body[data-qss-page="user-dashboard"] #member-dashboard textarea:focus{outline:none;border-color:#3d9b6b;box-shadow:0 0 0 3px rgba(61,155,107,.13)}
+body[data-qss-page="user-dashboard"] #member-dashboard .btn{border-radius:10px;font-weight:750;transition:transform .16s,box-shadow .16s}
+body[data-qss-page="user-dashboard"] #member-dashboard .btn:active{transform:translateY(1px)}
+body[data-qss-page="user-dashboard"] #member-dashboard .paper-order-card{border:1px solid #e1ebe4;border-radius:14px;background:#fff;padding:15px;box-shadow:0 4px 14px rgba(22,65,45,.035)}
+body[data-qss-page="user-dashboard"] #member-dashboard .notice{border-radius:12px;border:1px solid #dcece1;background:#f1f8f3;padding:12px;color:#315b45}
+body[data-qss-page="user-dashboard"] #member-dashboard .empty{border:1px dashed #cbded1;border-radius:13px;padding:22px;background:#f8fbf9;color:#6b8174;text-align:center}
+body[data-qss-page="user-dashboard"] #member-dashboard a:focus-visible,body[data-qss-page="user-dashboard"] #member-dashboard button:focus-visible{outline:3px solid rgba(38,139,88,.35);outline-offset:2px}
+body[data-qss-page="user-dashboard"] .member-overview-cards{gap:13px}
+body[data-qss-page="user-dashboard"] .member-overview-cards>div{border:1px solid #e1ebe4;border-radius:15px;background:linear-gradient(145deg,#fff,#f7fbf8);padding:16px;box-shadow:0 5px 15px rgba(22,65,45,.04)}
+body[data-qss-page="user-dashboard"] .qss-invoice-card{margin:14px 0;padding:clamp(12px,2vw,20px);border:1px solid #dbe8df;border-radius:18px;background:#fff;box-shadow:0 9px 25px rgba(20,68,44,.06)}
+body[data-qss-page="user-dashboard"] .qss-invoice-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:14px;border-bottom:1px solid #e5eee8}
+body[data-qss-page="user-dashboard"] .qss-invoice-kicker{font-size:10px;letter-spacing:1.3px;font-weight:900;color:#71907d}
+body[data-qss-page="user-dashboard"] .qss-invoice-card-head h3{margin:5px 0;color:#174c36}
+body[data-qss-page="user-dashboard"] .qss-invoice-card-head small{color:#73867a}
+body[data-qss-page="user-dashboard"] .qss-invoice-status{padding:6px 11px;border-radius:20px;background:#e8f6ec;color:#187246;font-weight:800;font-size:12px}
+body[data-qss-page="user-dashboard"] .qss-invoice-card-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;padding:15px 0}
+body[data-qss-page="user-dashboard"] .qss-invoice-card-meta>div{min-width:0}
+body[data-qss-page="user-dashboard"] .qss-invoice-card-meta small{display:block;color:#7a9083;font-size:11px;margin-bottom:4px}
+body[data-qss-page="user-dashboard"] .qss-invoice-card-meta b{display:block;color:#2c4c3a;font-size:13px;overflow-wrap:anywhere}
+body[data-qss-page="user-dashboard"] .qss-invoice-card-total{display:flex;justify-content:space-between;align-items:center;padding:13px 15px;margin:2px 0 14px;border-radius:12px;background:#f0f7f2;color:#345b44}
+body[data-qss-page="user-dashboard"] .qss-invoice-card-total strong{font-size:21px;color:#12613d}
+@media(max-width:700px){body[data-qss-page="user-dashboard"] .member-profile-card{grid-template-columns:88px minmax(0,1fr);gap:14px;padding:14px;border-radius:17px}body[data-qss-page="user-dashboard"] .member-profile-photo-wrap{width:84px;height:84px;border-radius:19px}body[data-qss-page="user-dashboard"] #member-profile-avatar,body[data-qss-page="user-dashboard"] .member-profile-avatar-fallback{border-radius:15px;font-size:34px}body[data-qss-page="user-dashboard"] .member-profile-details{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px;margin-top:12px}body[data-qss-page="user-dashboard"] .member-profile-title{flex-wrap:wrap}body[data-qss-page="user-dashboard"] .member-profile-status{font-size:10px;padding:5px 8px}body[data-qss-page="user-dashboard"] .qss-invoice-card-meta{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){body[data-qss-page="user-dashboard"] .member-profile-card{grid-template-columns:1fr;text-align:center}body[data-qss-page="user-dashboard"] .member-profile-photo-wrap{margin:auto}body[data-qss-page="user-dashboard"] .member-profile-title{justify-content:center}body[data-qss-page="user-dashboard"] .member-profile-code{margin:auto}body[data-qss-page="user-dashboard"] .member-profile-details{text-align:left}body[data-qss-page="user-dashboard"] .member-profile-title h3{font-size:20px}}
+@media(prefers-reduced-motion:reduce){body[data-qss-page="user-dashboard"] *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
 </style>
 </head>
 <body data-qss-page="user-dashboard">
@@ -41,12 +98,24 @@ body[data-qss-page="user-dashboard"] #member-dashboard>#my-questions.qss-feature
 <nav class="qss-main-nav" aria-label="প্রধান মেনু"><div class="nav-inner"><a href="/index.html"><span>হোম</span></a><i class="nav-separator">│</i><a href="/user.html#member-register"><span>সদস্য নিবন্ধন</span></a><i class="nav-separator">│</i><a href="/user.html#member-login"><span>সদস্য লগইন</span></a><i class="nav-separator">│</i><a href="/index.html#about-us"><span>আমাদের সম্পর্কে</span></a><i class="nav-separator">│</i><a href="/admin_panel.html#admin"><span>এডমিন লগইন</span></a><span class="nav-spacer"></span><div class="qss-header-notifications"><button type="button" class="qss-header-notification-toggle" data-qss-notification-toggle aria-label="নোটিফিকেশন" aria-expanded="false">🔔<span class="qss-header-notification-count" data-qss-header-notification-count hidden>0</span></button><div class="qss-header-notification-list" data-qss-header-notification-list hidden></div></div><button class="theme-pill" id="theme-toggle" aria-label="থিম পরিবর্তন">☀️ <span>🌙</span></button><button class="btn btn-light qss-install-btn" id="pwa-install" type="button" hidden>⬇ অ্যাপ ইনস্টল</button></div></nav>
 <div class="qss-notice-ticker" aria-label="চলমান নোটিশ"><strong>📢 নোটিশ</strong><div class="ticker-window"><div id="qss-ticker-track">QSS-এর সকল শিক্ষামূলক আপডেট ও ঘোষণা এখানে প্রকাশিত হবে।</div></div></div>
 <script src="/assets/js/qss-app.js?v=20261230-audit5" defer></script>
-<script src="/assets/js/qss-member.js?v=20261231-invoice1" defer></script>
+<script src="/assets/js/qss-member.js?v=20261231-polish1" defer></script>
 <main>
 <section class="panel member-feature hidden" id="member-dashboard">
  <div class="member-dashboard-sticky">
   <div class="panel-head"><div><h2>আপনার সদস্য ড্যাশবোর্ড</h2><p class="sub" id="member-welcome">স্বাগতম</p></div><div class="member-header-actions"><a class="btn btn-primary btn-small member-invoice-quick-link" href="#member-invoices" aria-label="ইনভয়েস দেখুন">🧾 <span>ইনভয়েস</span></a><button class="btn btn-danger btn-small" id="member-logout">লগআউট</button></div></div>
   <div id="member-summary" class="status member-id-summary"></div>
+  <section class="member-profile-card" aria-label="সদস্য পরিচিতি">
+   <div class="member-profile-photo-wrap"><img id="member-profile-avatar" alt="সদস্যের প্রোফাইল ছবি" hidden><div id="member-profile-avatar-fallback" class="member-profile-avatar-fallback">স</div><span class="member-profile-photo-mark" aria-hidden="true">✓</span></div>
+   <div class="member-profile-main"><div class="member-profile-title"><div><span class="member-profile-eyebrow">QSS MEMBER PROFILE</span><h3 id="member-profile-name">সদস্য</h3><span class="member-profile-code">সদস্য আইডি: <b id="member-profile-code">—</b></span></div><span class="member-profile-status" id="member-profile-status">যাচাই হচ্ছে</span></div>
+    <div class="member-profile-details">
+     <div><small>মোবাইল</small><b id="member-profile-mobile">—</b></div>
+     <div><small>ইমেইল</small><b id="member-profile-email">—</b></div>
+     <div><small>ইউজারনেম</small><b id="member-profile-username">—</b></div>
+     <div><small>মারহালা</small><b id="member-profile-marhala">—</b></div>
+     <div><small>সদস্য হয়েছেন</small><b id="member-profile-since">—</b></div>
+    </div>
+   </div>
+  </section>
   <div class="member-home-title" id="member-home-title"><div><h3>সদস্য সেবা সমূহ</h3><p class="sub">প্রয়োজনীয় সেবাটি নির্বাচন করুন।</p></div></div>
  </div>
  <div class="member-feature-home" id="member-feature-home">
