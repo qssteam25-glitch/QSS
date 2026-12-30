@@ -1,4 +1,22 @@
-<section class="panel admin-panel" id="manage-promo"><div class="panel-head"><div><h2>প্রোমো কোড</h2><p class="sub">ডিসকাউন্ট ও মেয়াদ পরিচালনা</p></div><button class="btn btn-primary btn-small" data-add="promo_codes">+ প্রোমো কোড</button></div><div id="table-promo_codes"></div><script>
-Object.assign(cfg,{"promo_codes":{"title":"প্রোমো কোড","key":"promo_code","fields":[["promo_code","কোড","text",true],["discount_type","ডিসকাউন্ট ধরন (percent/fixed)","text",true],["discount_value","ডিসকাউন্ট মান","number",true],["expiry_date","মেয়াদ শেষ","date"],["is_active","সক্রিয়","checkbox"]]}});
-</script>
+<section class="panel admin-panel" id="manage-promo">
+  <div class="panel-head">
+    <div><h2>প্রোমো কোড</h2><p class="sub">ডিসকাউন্ট ও মেয়াদ পরিচালনা</p></div>
+    <button class="btn btn-primary btn-small" data-add="promo_codes">+ প্রোমো কোড</button>
+  </div>
+  <div id="table-promo_codes"></div>
+  <script>
+Object.assign(cfg, {
+  "promo_codes": {
+    title: "প্রোমো কোড",
+    key: "promo_code",
+    fields: [
+      ["promo_code", "কোড", "text", true],
+      ["discount_type", "ডিসকাউন্ট ধরন", "select", true, ["percent", "fixed"]],
+      ["discount_value", "ডিসকাউন্ট মান", "number", true],
+      ["expiry_date", "মেয়াদ শেষ", "date"],
+      ["is_active", "সক্রিয়", "checkbox"]
+    ]
+  }
+});
+  </script>
 </section>
