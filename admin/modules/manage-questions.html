@@ -1,11 +1,57 @@
-<section class="panel admin-panel" id="manage-questions"><div class="panel-head"><div><h2>💬 প্রশ্ন ব্যবস্থাপনা</h2><p class="sub">প্রশ্নের উত্তর, প্রকাশ বা মুছে ফেলুন।</p></div></div><div id="admin-questions"></div><script>
-window.renderAdminQuestions=function renderAdminQuestions(){
- $("admin-questions").innerHTML=cache.questions.length?cache.questions.map(q=>'<article class="question"><h3>'+esc(q.question)+'</h3><p>'+esc(q.name||"নাম নেই")+' • '+esc(q.marhala||"মারহালা নেই")+' • '+new Date(q.created_at).toLocaleString("bn-BD")+'</p><div class="field"><label>উত্তর</label><textarea id="answer-'+q.id+'">'+esc(q.answer||"")+'</textarea></div><div class="toolbar"><select id="qstatus-'+q.id+'"><option value="pending" '+(q.status==="pending"?"selected":"")+'>Pending</option><option value="answered" '+(q.status==="answered"?"selected":"")+'>Answered / প্রকাশ</option></select><button class="btn btn-primary btn-small" data-answer="'+q.id+'">উত্তর সংরক্ষণ</button><button class="btn btn-danger btn-small" data-qdelete="'+q.id+'">মুছুন</button></div></article>').join(''):'<div class="empty">কোনো প্রশ্ন নেই।</div>';
+<section class="panel admin-panel" id="manage-questions">
+<div class="panel-head">
+  <div><h2>💬 প্রশ্ন ব্যবস্থাপনা</h2><p class="sub">প্রশ্নের উত্তর, প্রকাশ বা মুছে ফেলুন।</p></div>
+</div>
+<div id="admin-questions"></div>
+<script>
+window.renderAdminQuestions = function () {
+  const host = $("admin-questions");
+  if (!host) return;
+  const rows = cache.questions || [];
+  host.innerHTML = rows.length
+    ? rows.map(q =>
+        '<article class="question"><h3>' + esc(q.question) + '</h3>' +
+        '<p>' + esc(q.name || "নাম নেই") + ' • ' + esc(q.marhala || "মারহালা নেই") +
+        ' • ' + new Date(q.created_at).toLocaleString("bn-BD") + '</p>' +
+        '<div class="field"><label>উত্তর</label>' +
+        '<textarea id="answer-' + esc(q.id) + '">' + esc(q.answer || "") + '</textarea></div>' +
+        '<div class="toolbar">' +
+        '<select id="qstatus-' + esc(q.id) + '">' +
+        '<option value="pending" ' + (q.status === "pending" ? "selected" : "") + '>Pending</option>' +
+        '<option value="answered" ' + (q.status === "answered" ? "selected" : "") + '>Answered / প্রকাশ</option>' +
+        '</select>' +
+        '<button class="btn btn-primary btn-small" data-answer="' + esc(q.id) + '">উত্তর সংরক্ষণ</button>' +
+        '<button class="btn btn-danger btn-small" data-qdelete="' + esc(q.id) + '">মুছুন</button>' +
+        '</div></article>'
+      ).join("")
+    : '<div class="empty">কোনো প্রশ্ন নেই।</div>';
+};
+
+if (!window.__qssAdminQuestionsBound) {
+  window.__qssAdminQuestionsBound = true;
+  document.addEventListener("click", async e => {
+    const ans = e.target.closest("[data-answer]");
+    if (ans) {
+      const id = ans.dataset.answer;
+      try {
+        await api("questions", "PATCH", "id=eq." + encodeURIComponent(id), {
+          answer: $("answer-" + id).value,
+          status: $("qstatus-" + id).value
+        });
+        await loadAdmin();
+      } catch (err) { alert(err.message); }
+      return;
+    }
+    const qd = e.target.closest("[data-qdelete]");
+    if (qd && confirm("প্রশ্নটি মুছে ফেলবেন?")) {
+      try {
+        await api("questions", "DELETE", "id=eq." + encodeURIComponent(qd.dataset.qdelete));
+        await loadAdmin();
+      } catch (err) { alert(err.message); }
+      return;
+    }
+  });
 }
-if(!window.__qssAdminQuestionsBound){window.__qssAdminQuestionsBound=true;document.addEventListener("click",async e=>{
- const ans=e.target.closest("[data-answer]");if(ans){const id=ans.dataset.answer;try{await api("questions","PATCH","id=eq."+id,{answer:$("answer-"+id).value,status:$("qstatus-"+id).value});await loadAdmin()}catch(err){alert(err.message)}return}
- const qd=e.target.closest("[data-qdelete]");if(qd&&confirm("প্রশ্নটি মুছে ফেলবেন?")){try{await api("questions","DELETE","id=eq."+qd.dataset.qdelete);await loadAdmin()}catch(err){alert(err.message)}}
-});}
 window.renderAdminQuestions();
 </script>
 </section>
