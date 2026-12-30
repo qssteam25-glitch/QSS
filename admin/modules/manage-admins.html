@@ -38,9 +38,29 @@ const QSS_PERM_LABELS = {
   promo_codes: "প্রোমো কোড", homepage: "হোমপেজ", settings: "সেটিংস",
   practice: "অনুশীলনী", notifications: "নোটিফিকেশন", audit: "অডিট লগ",
   audit_logs: "অডিট লগ", support: "সহায়তা", library: "ডিজিটাল লাইব্রেরি",
-  digital_library: "ডিজিটাল লাইব্রেরি", reports: "রিপোর্ট", admins: "অ্যাডমিন",
+  digital_library: "ডিজিটাল লাইব্রেরি", reports: "রিপোর্ট",
   member_demands: "সদস্য চাহিদা"
 };
+
+const QSS_PERM_ALIASES = {
+  users: "members", paper_boards: "boards", paper_classes: "classes",
+  paper_subjects: "subjects", answer_submissions: "submissions",
+  answer_sales: "sales", promo: "promo_codes", audit: "audit_logs",
+  library: "digital_library", member_demands: "sales"
+};
+const QSS_LEGACY_PERM_KEYS = [
+  "members","boards","classes","subjects","submissions","sales",
+  "promo_codes","audit_logs","digital_library"
+];
+function qssPermissionCheckboxes(selected = {}) {
+  return Object.entries(QSS_PERM_LABELS)
+    .filter(([key]) => !QSS_LEGACY_PERM_KEYS.includes(key))
+    .map(([key,label]) => {
+      const alias = QSS_PERM_ALIASES[key];
+      const checked = selected[key] === true || (alias && selected[alias] === true);
+      return '<label><input type="checkbox" value="' + esc(key) + '"' + (checked ? ' checked' : '') + '> ' + esc(label) + '</label>';
+    }).join("");
+}
 
 let adminAccountRows = [];
 
@@ -48,10 +68,7 @@ window.renderAdminAccounts = function () {
   const permHost = $("new-admin-permissions");
   if (permHost && !permHost.dataset.built) {
     permHost.dataset.built = "1";
-    permHost.innerHTML = Object.entries(QSS_PERM_LABELS)
-      .filter(([key]) => !["members","boards","classes","subjects","submissions","sales","promo_codes","audit_logs","digital_library"].includes(key))
-      .map(([key,label]) => '<label><input type="checkbox" value="' + esc(key) + '"> ' + esc(label) + '</label>')
-      .join("");
+    permHost.innerHTML = qssPermissionCheckboxes();
   }
 
   const list = $("admin-accounts-list");
@@ -74,6 +91,10 @@ window.renderAdminAccounts = function () {
             (active
               ? '<button class="btn btn-soft btn-small" data-admin-toggle="' + esc(account.user_id) + '" data-active="false">নিষ্ক্রিয় করুন</button>'
               : '<button class="btn btn-primary btn-small" data-admin-toggle="' + esc(account.user_id) + '" data-active="true">সক্রিয় করুন</button>') +
+            '<details class="admin-permission-editor"><summary>পারমিশন বদলান</summary>' +
+            '<div data-admin-permission-editor="' + esc(account.user_id) + '" class="admin-permission-grid">' +
+            qssPermissionCheckboxes(permissions) +
+            '<button class="btn btn-primary btn-small" data-admin-permission-save="' + esc(account.user_id) + '">পারমিশন সংরক্ষণ</button></div></details>' +
             '<button class="btn btn-danger btn-small" data-admin-delete="' + esc(account.user_id) + '">অ্যাডমিন অ্যাক্সেস সরান</button>') +
           '</div></div><p class="sub">অনুমতি: ' + esc(permText) + '</p></article>';
       }).join("")
@@ -149,6 +170,29 @@ if (!window.__qssAdminsAdminBound) {
   });
 
   document.addEventListener("click", async event => {
+    const savePermissions = event.target.closest?.("[data-admin-permission-save]");
+    if (savePermissions) {
+      if (!isSuperAdmin()) { alert("শুধু Super Admin পারমিশন পরিবর্তন করতে পারেন।"); return; }
+      const account = adminAccountRows.find(row => row.user_id === savePermissions.dataset.adminPermissionSave);
+      const editor = Array.from(document.querySelectorAll("[data-admin-permission-editor]"))
+        .find(node => node.dataset.adminPermissionEditor === savePermissions.dataset.adminPermissionSave);
+      if (!account || !editor) { alert("অ্যাডমিন পারমিশন ফর্ম পাওয়া যায়নি।"); return; }
+      const permissions = Object.fromEntries(
+        Array.from(editor.querySelectorAll("input:checked")).map(input => [input.value, true])
+      );
+      savePermissions.disabled = true;
+      try {
+        await api("rpc/qss_update_admin_account", "POST", "", {
+          p_user_id: account.user_id,
+          p_permissions: permissions,
+          p_is_active: account.is_active !== false
+        });
+        await loadAdminAccounts();
+      } catch (error) { alert(error.message); }
+      finally { savePermissions.disabled = false; }
+      return;
+    }
+
     const toggle = event.target.closest?.("[data-admin-toggle]");
     if (toggle) {
       if (!isSuperAdmin()) { alert("শুধু Super Admin এই কাজ করতে পারেন।"); return; }
