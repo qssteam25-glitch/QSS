@@ -15,7 +15,7 @@
   const api = (...args) => window.api(...args);
   const cache = {
     profile:null, boards:[], classes:[], subjects:[], settings:{}, submissions:[], demands:[],
-    orders:[], paperPurchases:[], volumePurchases:[], listings:[], listingAnswers:[],
+    orders:[], paperPurchases:[], volumePurchases:[], listings:[], answerRequests:[], purchasesAccess:[], listingAnswers:[],
     pastPapers:[], volumes:[], notifications:[], tickets:[], favorites:[], downloads:[],
     invoices:[], questions:[], practiceHistory:[], library:[]
   };
@@ -58,7 +58,7 @@
     if(!s?.user?.id)throw new Error("সদস্য সেশন পাওয়া যায়নি। আবার লগইন করুন।");
     userId=s.user.id;
     const [profile,boards,classes,subjects,submissions,demands,orders,papers,volPurchases,
-      listings,past,volumes,notifications,tickets,favorites,downloads,invoices,questions,
+      listings,answerRequests,purchasesAccess,past,volumes,notifications,tickets,favorites,downloads,invoices,questions,
       practiceHistory,library]=await Promise.all([
       loadRows("users",qs({select:"*",user_id:"eq."+userId})),
       loadRows("paper_boards","select=*&is_active=eq.true&order=sort_order.asc,board_name.asc"),
@@ -70,6 +70,8 @@
       loadRows("qss_paper_purchases",qs({select:"*",user_id:"eq."+userId,order:"created_at.desc"})),
       loadRows("qss_volume_purchases",qs({select:"*",user_id:"eq."+userId,order:"created_at.desc"})),
       loadRows("answer_marketplace_listings","select=*&status=eq.approved&order=created_at.desc"),
+      loadRows("answer_purchase_requests",qs({select:"*",buyer_id:"eq."+userId,order:"created_at.desc"})),
+      loadRows("answer_purchase_access",qs({select:"*",buyer_id:"eq."+userId,order:"granted_at.desc"})),
       loadRows("qss_past_papers","select=*&is_published=eq.true&order=created_at.desc"),
       loadRows("qss_paper_volumes","select=*&is_published=eq.true&order=created_at.desc"),
       loadRows("qss_notifications",qs({select:"*",user_id:"eq."+userId,order:"created_at.desc"})),
@@ -83,7 +85,7 @@
     ]);
     cache.profile=profile[0]||null; cache.boards=boards; cache.classes=classes; cache.subjects=subjects;
     cache.submissions=submissions; cache.demands=demands; cache.orders=orders; cache.paperPurchases=papers;
-    cache.volumePurchases=volPurchases; cache.listings=listings; cache.pastPapers=past; cache.volumes=volumes;
+    cache.volumePurchases=volPurchases; cache.listings=listings; cache.answerRequests=answerRequests; cache.purchasesAccess=purchasesAccess; cache.pastPapers=past; cache.volumes=volumes;
     cache.notifications=notifications; cache.tickets=tickets; cache.favorites=favorites; cache.downloads=downloads;
     cache.invoices=invoices; cache.questions=questions; cache.practiceHistory=practiceHistory; cache.library=library;
     await loadSettings();
@@ -122,7 +124,9 @@
     ["past-board","qvol-board","avol-board","ans-board","demand-board","paper-board"].forEach(id=>$(id)?.addEventListener("change",()=>refreshClasses(id)));
     ["past-gender","qvol-gender","avol-gender","ans-gender","demand-gender","paper-gender"].forEach(id=>$(id)?.addEventListener("change",()=>refreshClasses(id)));
     ["past-class","qvol-class","avol-class","ans-class","demand-class","paper-class"].forEach(id=>$(id)?.addEventListener("change",()=>refreshSubjects(id)));
+    ["qvol-class","qvol-gender"].forEach(id=>$(id)?.addEventListener("change",renderQuestionVolumeSubjects));
     $("ans-year")?.addEventListener("change",updateAnswerMode);
+    $("ans-subject")?.addEventListener("change",updateAnswerMode);
     $("ans-type")?.addEventListener("change",updateAnswerMode);
     $("ans-mode")?.addEventListener("change",toggleAnswerMode);
     $("paper-subject")?.addEventListener("change",updatePaperPrice);
@@ -150,18 +154,23 @@
     if(subjectFor(boardId)){opts(subjectFor(boardId),[],"subject_id","subject_name","আগে শ্রেণি নির্বাচন করুন");subjectFor(boardId).disabled=true;}
     refreshSubjects(boardId);
   }
+  function renderQuestionVolumeSubjects(){
+    const board=$("qvol-board")?.value||"",gender=$("qvol-gender")?.value||"",klass=$("qvol-class")?.value||"",group=$("qvol-subject-options");
+    if(!group)return;
+    const rows=cache.subjects.filter(x=>(!board||x.board===board)&&(!gender||x.madrasa_gender===gender)&&(!klass||x.class_name===klass));
+    const selected=new Set([...group.querySelectorAll("input:checked")].map(x=>x.value));
+    group.innerHTML=rows.map(x=>'<label style="display:inline-flex;gap:6px;margin:4px 10px 4px 0"><input type="checkbox" value="'+esc(x.subject_name)+'" '+(selected.has(x.subject_name)?"checked":"")+' > '+esc(x.subject_name)+'</label>').join("")||'<small class="sub">আগে জামাত নির্বাচন করুন।</small>';
+    group.querySelectorAll("input").forEach(x=>x.addEventListener("change",renderVolumes));
+  }
   function refreshSubjects(boardId){
     const board=$(boardId)?.value||"",gender=genderFor(boardId),klass=classFor(boardId)?.value||"",el=subjectFor(boardId);
+    if(boardId==="qvol-board"){renderQuestionVolumeSubjects();return;}
     if(!el)return;
     const rows=cache.subjects.filter(x=>(!board||x.board===board)&&(!gender||x.madrasa_gender===gender)&&(!klass||x.class_name===klass));
     opts(el,rows,"subject_id","subject_name","বিষয় / কিতাব নির্বাচন করুন");
     el.disabled=!klass||!rows.length;
     if(boardId==="ans-board")updateAnswerMode();
     if(boardId==="paper-board")updatePaperPrice();
-    if(boardId==="qvol-board"){
-      const group=$("qvol-subject-options");
-      if(group){const subjects=cache.subjects.filter(x=>(!board||x.board===board)&&(!gender||x.madrasa_gender===gender)&&(!classFor(boardId)?.value||x.class_name===classFor(boardId).value));group.innerHTML=subjects.map(x=>'<label style="display:inline-flex;gap:6px;margin:4px 10px 4px 0"><input type="checkbox" value="'+esc(x.subject_name)+'"> '+esc(x.subject_name)+'</label>').join("")||'<small class="sub">আগে জামাত নির্বাচন করুন।</small>';group.querySelectorAll("input").forEach(x=>x.addEventListener("change",renderVolumes));}
-    }
   }
 
   function renderSubmissions(){
@@ -487,7 +496,7 @@
     const html=result.files.map(f=>f.type==="typed"?"<article><h3>"+esc(f.title)+"</h3>"+(f.answers||[]).map(a=>"<h4>"+esc(a.question_number||"")+"</h4><p style='white-space:pre-wrap'>"+esc(a.answer)+"</p>").join("")+"</article>":"<p><a href='"+esc(f.url)+"' target='_blank' rel='noopener'>"+esc(f.title)+" — PDF খুলুন</a></p>").join("");
     const w=window.open("","_blank");if(!w)throw new Error("পপ-আপ অনুমতি দিন।");
     w.document.write("<!doctype html><html lang='bn'><meta charset='utf-8'><title>QSS ভলিউম</title><body style='font-family:serif;padding:24px'>"+html+"</body></html>");w.document.close();
-    await logDownload("book",id,"ভলিউম");
+    const vol=cache.volumes.find(x=>x.volume_id===id);await logDownload(vol?.volume_type==="answer"?"answer":"book",id,vol?.title||"ভলিউম");
   }
   async function openQuestionOrder(id){
     const order=cache.orders.find(x=>x.order_id===id);if(!order?.file_path)throw new Error("PDF পাওয়া যায়নি।");
