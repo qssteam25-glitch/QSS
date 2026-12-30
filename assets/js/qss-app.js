@@ -165,9 +165,21 @@
     if (isSuperAdmin()) return true;
     const acc = currentAdminAccount();
     if (!acc) return false;
-    const perms = acc.permissions || [];
+    const perms = acc.permissions || {};
     if (Array.isArray(perms)) return perms.includes(perm) || perms.includes("*");
-    if (typeof perms === "object") return !!perms[perm];
+    if (typeof perms === "object") {
+      if (perms[perm] === true || perms[perm] === "true") return true;
+      const aliases = {
+        users: "members", paper_boards: "boards", paper_classes: "classes",
+        paper_subjects: "subjects", answer_submissions: "submissions",
+        answer_sales: "sales", promo: "promo_codes", audit: "audit_logs",
+        library: "digital_library"
+      };
+      if (aliases[perm] && (perms[aliases[perm]] === true || perms[aliases[perm]] === "true")) return true;
+      if (["question_volumes", "answer_volumes"].includes(perm) &&
+          !("question_volumes" in perms) && !("answer_volumes" in perms) &&
+          (perms.past_papers === true || perms.past_papers === "true")) return true;
+    }
     return false;
   }
   window.isSuperAdmin = isSuperAdmin;
