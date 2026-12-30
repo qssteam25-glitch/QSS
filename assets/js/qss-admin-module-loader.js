@@ -1,7 +1,6 @@
 /* ============================================================
    QSS Admin Module Loader
-   Loads /admin/modules/*.html fragments into #admin-module-container
-   and triggers their render functions.
+   Loads permission-aware admin modules into #admin-module-container.
    ============================================================ */
 (function () {
   "use strict";
@@ -17,67 +16,124 @@
     "manage-support", "manage-library", "manage-reports", "manage-admins"
   ];
 
+  const MODULE_PERMISSIONS = {
+    "manage-questions": "questions",
+    "manage-paper-boards": "paper_boards",
+    "manage-paper-classes": "paper_classes",
+    "manage-paper-subjects": "paper_subjects",
+    "manage-answer-submissions": "answer_submissions",
+    "manage-member-demands": "member_demands",
+    "manage-answer-sales": "answer_sales",
+    "manage-past-papers": "past_papers",
+    "manage-question-volumes": "question_volumes",
+    "manage-answer-volumes": "answer_volumes",
+    "manage-paper-orders": "paper_orders",
+    "manage-paper-payments": "paper_payments",
+    "manage-invoices": "invoices",
+    "manage-books": "books",
+    "manage-users": "users",
+    "manage-orders": "orders",
+    "manage-payments": "payments",
+    "manage-marhala": "marhala",
+    "manage-categories": "categories",
+    "manage-promo": "promo",
+    "manage-homepage": "homepage",
+    "manage-settings": "settings",
+    "manage-practice": "practice",
+    "manage-notifications": "notifications",
+    "manage-audit": "audit",
+    "manage-support": "support",
+    "manage-library": "library",
+    "manage-reports": "reports",
+    "manage-admins": "admins"
+  };
+
   const BASE = "/admin/modules/";
   const container = () => document.getElementById("admin-module-container");
 
   async function loadOne(name) {
-    const host = container(); if (!host) return;
-    const existing = host.querySelector("#" + name);
-    if (existing) return;
+    const host = container();
+    if (!host || host.querySelector("#" + name)) return;
     try {
-      const r = await fetch(BASE + name + ".html", { cache: "no-cache" });
-      if (!r.ok) { console.warn("Module load failed:", name, r.status); return; }
-      const html = await r.text();
+      const response = await fetch(BASE + name + ".html", { cache: "no-cache" });
+      if (!response.ok) {
+        console.warn("Module load failed:", name, response.status);
+        return;
+      }
+      const html = await response.text();
       const wrapper = document.createElement("div");
       wrapper.innerHTML = html;
-      // Execute scripts inside the fragment
-      wrapper.querySelectorAll("script").forEach((oldScript) => {
-        const s = document.createElement("script");
-        if (oldScript.src) s.src = oldScript.src;
-        else s.textContent = oldScript.textContent;
-        oldScript.parentNode.replaceChild(s, oldScript);
+      wrapper.querySelectorAll("script").forEach(oldScript => {
+        const script = document.createElement("script");
+        if (oldScript.src) script.src = oldScript.src;
+        else script.textContent = oldScript.textContent;
+        oldScript.parentNode.replaceChild(script, oldScript);
       });
       host.appendChild(wrapper);
-    } catch (e) { console.warn("Module error:", name, e); }
+    } catch (error) {
+      console.warn("Module error:", name, error);
+    }
+  }
+
+  function applyModulePermissions() {
+    const isSuper = typeof window.isSuperAdmin === "function" && window.isSuperAdmin();
+    for (const [name, permission] of Object.entries(MODULE_PERMISSIONS)) {
+      const allowed = isSuper || (typeof window.hasAdminPermission === "function" && window.hasAdminPermission(permission));
+      const section = container()?.querySelector("#" + name);
+      const link = document.querySelector('.admin-shortcuts a[href="#' + name + '"]');
+      if (section) section.hidden = !allowed;
+      if (link) link.hidden = !allowed;
+    }
   }
 
   async function loadAll() {
-    const host = container(); if (!host) return;
-    // Sequentially to preserve render order & avoid race
-    for (const name of MODULES) {
-      await loadOne(name);
-    }
-    // Trigger admin load + render after all modules in DOM
-    if (window.adminSession && typeof window.loadAdmin === "function") {
+    const host = container();
+    if (!host) return;
+    for (const name of MODULES) await loadOne(name);
+    if (window.getAdminSession?.() && typeof window.loadAdmin === "function") {
       await window.loadAdmin();
     }
+    applyModulePermissions();
+  }
+
+  function denyAccess() {
+    localStorage.removeItem("qss_admin_session");
+    window.adminSession = null;
+    document.body.classList.remove("is-admin");
+    window.location.replace("/admin_panel.html");
   }
 
   async function init() {
-    const session = typeof window.getAdminSession === "function"
-      ? window.getAdminSession()
-      : window.adminSession;
+    const session = window.getAdminSession?.() || window.adminSession;
     if (!session) return;
-    const meta = session.user?.app_metadata || {};
-    if (meta.role !== "super_admin" && meta.qss_super_admin !== true) {
-      localStorage.removeItem("qss_admin_session");
-      window.adminSession = null;
-      window.location.replace("/admin_panel.html");
+    const role = session.user?.app_metadata?.role;
+    if (role !== "admin" && role !== "super_admin") {
+      denyAccess();
+      return;
+    }
+    if (typeof window.api !== "function") return;
+
+    let access;
+    try {
+      access = await window.api("rpc/qss_my_admin_permissions", "POST", "", {});
+    } catch (error) {
+      console.warn("Admin access check failed:", error);
+      return;
+    }
+    if (!access || access.is_active !== true) {
+      denyAccess();
       return;
     }
     await loadAll();
   }
 
-  // Expose
-  window.qssAdminLoader = { loadOne, loadAll };
+  window.qssAdminLoader = { loadOne, loadAll, applyModulePermissions };
 
-  // Run when document is ready
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", () => setTimeout(init, 300));
   } else {
     setTimeout(init, 300);
   }
 
-  // Re-run loadAll after admin login
   window.addEventListener("qss-admin-login-success", () => setTimeout(init, 200));
 })();
