@@ -173,7 +173,7 @@
         users: "members", paper_boards: "boards", paper_classes: "classes",
         paper_subjects: "subjects", answer_submissions: "submissions",
         answer_sales: "sales", promo: "promo_codes", audit: "audit_logs",
-        library: "digital_library"
+        library: "digital_library", member_demands: "sales"
       };
       if (aliases[perm] && (perms[aliases[perm]] === true || perms[aliases[perm]] === "true")) return true;
       if (["question_volumes", "answer_volumes"].includes(perm) &&
