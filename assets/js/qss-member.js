@@ -342,7 +342,7 @@ function memberInvoicePrint(inv, autoPrint = true) {
   const bnGender = v => ({ female: "ছাত্রী মাদ্রাসা", male: "ছাত্র মাদ্রাসা", both: "উভয়" }[String(v ?? "").trim().toLowerCase()] || v);
   const bnApplicant = v => ({ mumtahin: "মুমতাহিন", student: "শিক্ষার্থী", guardian: "অভিভাবক", teacher: "শিক্ষক", other: "অন্যান্য" }[String(v ?? "").trim().toLowerCase()] || v);
   const info = [
-    ["নাম", member.name], ["সদস্য কোড", member.member_code], ["আবেদনকারীর ধরন", bnApplicant(extra.applicant_type)],
+    ["নাম", member.name], ["সদস্য কোড", extra.member_code || member.member_code], ["আবেদনকারীর ধরন", bnApplicant(extra.applicant_type)],
     ["বোর্ড", extra.board], ["মাদরাসার ধরন", bnGender(extra.madrasa_gender)], ["শ্রেণি/জামাত", extra.class_name],
     ["বিষয়/কিতাব", extra.subject_name], ["মোবাইল", member.mobile], ["ইমেইল", member.email], ["শিক্ষাবর্ষ", extra.exam_year]
   ].filter(x => x[1] && x[1] !== "—");
