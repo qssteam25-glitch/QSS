@@ -991,9 +991,10 @@
   /* ---------- Page init ---------- */
   async function init() {
     const page = document.body.dataset.qssPage || "";
-    if (page === "home") {
+    const publicPages = ["home", "public-resources", "public-library", "public-qa"];
+    if (publicPages.includes(page)) {
       initHomepageInteractions();
-      await loadPublic();
+      await loadPublic().catch(() => {});
     }
     if (page === "user-dashboard" || page === "user") {
       // load public + member data
