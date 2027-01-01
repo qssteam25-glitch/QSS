@@ -991,18 +991,29 @@
   /* ---------- Ensure volume helper ---------- */
   async function ensureQssVolumeForRecord(type, record) {
     try {
-      const lookup = "volume_type=eq." + type +
-        "&exam_year=eq." + encodeURIComponent(record.exam_year || "") +
-        "&class_name=eq." + encodeURIComponent(record.class_name || "") +
-        "&board_name=eq." + encodeURIComponent(record.board_name || "") +
-        "&" + (record.madrasa_gender ? "madrasa_gender=eq." + encodeURIComponent(record.madrasa_gender) : "madrasa_gender=is.null");
+      record = record || {};
+      const examYear = String(record.exam_year ?? record.examYear ?? record.year ?? "").trim();
+      const className = String(record.class_name ?? record.className ?? record.marhala ?? "").trim();
+      if (!examYear || !className) {
+        console.warn("ensureQssVolumeForRecord skipped: required exam_year/class_name missing", {
+          type, submission_id: record.submission_id || null,
+          exam_year: examYear || null, class_name: className || null
+        });
+        return null;
+      }
+      const normalized = { ...record, exam_year: examYear, class_name: className };
+      const lookup = "volume_type=eq." + encodeURIComponent(type) +
+        "&exam_year=eq." + encodeURIComponent(examYear) +
+        "&class_name=eq." + encodeURIComponent(className) +
+        "&board_name=eq." + encodeURIComponent(normalized.board_name || "") +
+        "&" + (normalized.madrasa_gender ? "madrasa_gender=eq." + encodeURIComponent(normalized.madrasa_gender) : "madrasa_gender=is.null");
       const existing = await api("qss_paper_volumes", "GET", "select=volume_id&" + lookup + "&limit=1").catch(() => []);
       if (existing && existing.length) return existing[0].volume_id;
-      const title = [record.exam_year, record.board_name, record.class_name, record.subject_name].filter(Boolean).join(" • ");
+      const title = [examYear, normalized.board_name, className, normalized.subject_name].filter(Boolean).join(" • ");
       const created = await api("qss_paper_volumes", "POST", "", {
-        volume_type: type, exam_year: record.exam_year, class_name: record.class_name,
-        board_name: record.board_name, subject_name: record.subject_name || null,
-        madrasa_gender: record.madrasa_gender || null,
+        volume_type: type, exam_year: examYear, class_name: className,
+        board_name: normalized.board_name || null, subject_name: normalized.subject_name || null,
+        madrasa_gender: normalized.madrasa_gender || null,
         title: title || "ভলিউম", price: 0, is_published: false,
       });
       const volId = created && created[0] && created[0].volume_id;
