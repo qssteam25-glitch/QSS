@@ -114,7 +114,7 @@ window.renderAdminPastPapers = function () {
           '<td>' + esc(p.subject_name || "—") + '</td>' +
           '<td>' + (Number(p.price || 0) > 0 ? '৳' + Number(p.price).toLocaleString("bn-BD") : "ফ্রি") + '</td>' +
           '<td><span class="badge ' + (p.is_published ? "ok" : "wait") + '">' + (p.is_published ? "প্রকাশিত" : "অপ্রকাশিত") + '</span></td>' +
-          '<td>' + (p.pdf_path ? '<button class="btn btn-soft btn-small" data-past-preview="' + esc(p.pdf_path) + '">👁️ প্রিভিউ</button>' : "—") + '</td>' +
+          '<td>' + ((p.watermarked_path || p.original_path) ? '<button class="btn btn-soft btn-small" data-past-preview="' + esc(p.watermarked_path || p.original_path) + '">👁️ প্রিভিউ</button>' : "—") + '</td>' +
           '<td><button class="btn btn-soft btn-small" data-past-toggle="' + esc(p.paper_id) + '" data-active="' + (!p.is_published) + '">' + (p.is_published ? "অপ্রকাশ করুন" : "প্রকাশ করুন") + '</button></td>' +
           '<td><button class="btn btn-danger btn-small" data-past-delete="' + esc(p.paper_id) + '">মুছুন</button></td>' +
           '</tr>').join("") + '</tbody></table></div>'
