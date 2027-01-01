@@ -367,7 +367,7 @@
       safe("paper_subjects", "select=*&order=subject_name.asc"),
       safe("qss_past_papers", "select=*&order=created_at.desc"), safe("qss_paper_purchases", "select=*&order=created_at.desc"),
       safe("qss_paper_volumes", "select=*&order=created_at.desc"), safe("qss_paper_volume_items", "select=*"),
-      paperVolumes, safe("qss_answer_volume_items", "select=*"),
+      [], safe("qss_answer_volume_items", "select=*"),
       safe("qss_volume_purchases", "select=*&order=created_at.desc"),
       safe("answer_submissions", "select=*&order=created_at.desc"), safe("answer_submission_items", "select=*"),
       safe("answer_marketplace_listings", "select=*&order=created_at.desc"),
