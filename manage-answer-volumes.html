@@ -42,9 +42,11 @@ window.renderAdminAnswerUploadOptions = function () {
       values.map(v => '<option value="' + esc(v) + '">' + esc(v) + '</option>').join("");
     if (values.includes(selected)) el.value = selected;
   };
-  const activeClasses = (cache.paper_classes || []).filter(x => x.is_active !== false);
+  // Read from the canonical shared cache; this renderer is called again after loadAdmin().
+  const data = window.cache || cache;
+  const activeClasses = (data.paper_classes || []).filter(x => x.is_active !== false);
   const renderBoards = (preferred = board.value) => {
-    const boardRows = (cache.paper_boards || []).filter(x => x.is_active !== false);
+    const boardRows = (data.paper_boards || []).filter(x => x.is_active !== false);
     const boardNames = boardRows.map(x => x.board_name).filter(Boolean);
     const names = [...new Set(boardNames.length ? boardNames : activeClasses.map(x => x.board_name).filter(Boolean))].sort((a, b) => a.localeCompare(b, "bn"));
     fill(board, "বোর্ড নির্বাচন করুন", names, preferred);
@@ -52,7 +54,7 @@ window.renderAdminAnswerUploadOptions = function () {
     gender.disabled = !board.value;
   };
   const renderSubjects = (preferred = subject.value) => {
-    const names = [...new Set((cache.paper_subjects || []).filter(x =>
+    const names = [...new Set((data.paper_subjects || []).filter(x =>
       x.is_active !== false && (x.madrasa_gender === gender.value || x.madrasa_gender === "both") &&
       x.board === board.value && x.class_name === klass.value
     ).map(x => x.subject_name).filter(Boolean))].sort((a, b) => a.localeCompare(b, "bn"));
