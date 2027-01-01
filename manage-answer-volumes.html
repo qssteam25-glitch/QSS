@@ -8,7 +8,7 @@
     <div class="qss-answer-volume-grid">
       <div class="field"><label>শিক্ষাবর্ষ *</label><input name="exam_year" required maxlength="40" placeholder="2026 (1446-47)"></div>
       <div class="field"><label>বোর্ড *</label><select id="admin-answer-volume-board" name="board_name" required><option value="">বোর্ড নির্বাচন করুন</option></select></div>
-      <div class="field"><label>মাদরাসার ধরন *</label><select id="admin-answer-volume-gender" name="madrasa_gender" required><option value="both">উভয়</option><option value="male">ছাত্র</option><option value="female">ছাত্রী</option></select></div>
+      <div class="field"><label>মাদরাসার ধরন *</label><select id="admin-answer-volume-gender" name="madrasa_gender" required><option value="">ধরন নির্বাচন করুন</option><option value="male">ছাত্র</option><option value="female">ছাত্রী</option></select></div>
       <div class="field"><label>জামাত / শ্রেণি *</label><select id="admin-answer-volume-class" name="class_name" required disabled><option value="">আগে বোর্ড নির্বাচন করুন</option></select></div>
       <div class="field"><label>বিষয় / কিতাব *</label><select id="admin-answer-volume-subject" name="subject_name" required disabled><option value="">আগে জামাত / শ্রেণি নির্বাচন করুন</option></select></div>
       <div class="field"><label>ভলিউম মূল্য (৳)</label><input name="price" type="number" min="0" step="0.01" value="0" required></div>
@@ -44,7 +44,9 @@ window.renderAdminAnswerUploadOptions = function () {
   };
   const activeClasses = (cache.paper_classes || []).filter(x => x.is_active !== false);
   const renderBoards = (preferred = board.value) => {
-    const names = [...new Set(activeClasses.map(x => x.board_name).filter(Boolean))].sort((a, b) => a.localeCompare(b, "bn"));
+    const boardRows = (cache.paper_boards || []).filter(x => x.is_active !== false);
+    const boardNames = boardRows.map(x => x.board_name).filter(Boolean);
+    const names = [...new Set(boardNames.length ? boardNames : activeClasses.map(x => x.board_name).filter(Boolean))].sort((a, b) => a.localeCompare(b, "bn"));
     fill(board, "বোর্ড নির্বাচন করুন", names, preferred);
     board.disabled = !names.length;
     gender.disabled = !board.value;
@@ -126,22 +128,30 @@ window.renderAdminAnswerVolumes = async function () {
     );
     const table = filtered.length
       ? '<div class="qss-volume-table-wrap"><table class="qss-volume-table"><thead><tr>' +
-        '<th>সন</th><th>মাদরাসার ধরন</th><th>বোর্ড</th><th>শ্রেণী</th><th>বিষয়</th><th>মূল্য</th><th>অবস্থা</th><th>প্রিভিউ</th><th>ডিলিট</th><th>প্রকাশ / অপ্রকাশ</th>' +
+        '<th>সন</th><th>মাদরাসার ধরন</th><th>বোর্ড</th><th>শ্রেণী</th><th>বিষয়</th><th>যুক্ত PDF</th><th>মূল্য</th><th>অবস্থা</th><th>ডিলিট</th><th>প্রকাশ / অপ্রকাশ</th>' +
         '</tr></thead><tbody>' +
         filtered.map(({ volume: v, submissions }) => {
           const previews = submissions.map(s =>
-            '<button type="button" class="btn btn-soft btn-small" data-sales-volume-preview="' + esc(s.submission_id) + '">👁️ প্রিভিউ</button>'
+            '<button type="button" class="btn btn-soft btn-small" data-sales-volume-preview="' + esc(s.submission_id) + '">👁️ PDF প্রিভিউ</button>'
           ).join('<div class="qss-volume-action-gap"></div>');
+          const linkedDetails = submissions.length
+            ? '<div class="qss-volume-linked-papers">' + submissions.map(s =>
+                '<div class="qss-volume-linked-paper"><span><b>' + esc(s.answer_code || s.subject_name || "উত্তরপত্র") + '</b><small>' +
+                esc(s.exam_year || v.exam_year || "—") + ' • ' + esc(s.class_name || v.class_name || "—") + ' • ' +
+                esc(s.subject_name || v.subject_name || "—") + ' • ' + esc(s.status || "—") + '</small></span>' +
+                '<button type="button" class="btn btn-soft btn-small" data-sales-volume-preview="' + esc(s.submission_id) + '">PDF দেখুন</button></div>'
+              ).join("") + '</div>'
+            : '<span class="sub">এই ভলিউমে কোনো PDF যুক্ত নেই।</span>';
           const deletes = submissions.filter(s => s.user_id === adminSession?.user?.id).map(s =>
             '<button type="button" class="btn btn-danger btn-small" data-sales-volume-delete="' + esc(s.submission_id) + '" data-volume-id="' + esc(v.volume_id) + '">🗑️ ডিলিট</button>'
           ).join('<div class="qss-volume-action-gap"></div>');
           return '<tr><td>' + esc(v.exam_year) + '</td>' +
-            '<td>' + (v.madrasa_gender === "male" ? "পুরুষ" : v.madrasa_gender === "female" ? "মহিলা" : v.madrasa_gender === "both" ? "উভয়" : "—") + '</td>' +
-            '<td>' + esc(v.board_name) + '</td><td>' + esc(v.class_name) + '</td><td>' + esc(v.subject_name) + '</td>' +
+            '<td>' + (v.madrasa_gender === "male" ? "ছাত্র" : v.madrasa_gender === "female" ? "ছাত্রী" : v.madrasa_gender === "both" ? "উভয়" : "নির্ধারিত নয়") + '</td>' +
+            '<td>' + esc(v.board_name) + '</td><td>' + esc(v.class_name) + '</td><td>' + esc(v.subject_name || "—") + '</td>' +
+            '<td>' + submissions.length.toLocaleString("bn-BD") + 'টি<br>' + linkedDetails + '</td>' +
             '<td>৳' + Number(v.price || 0).toLocaleString("bn-BD") + '</td>' +
             '<td><span class="qss-status-pill ' + (v.is_published ? "published" : "unpublished") + '">' +
               (v.is_published ? "প্রকাশিত" : "অপ্রকাশিত") + '</span></td>' +
-            '<td class="qss-volume-action-cell">' + (previews || "—") + '</td>' +
             '<td class="qss-volume-action-cell">' + (deletes || "—") + '</td>' +
             '<td class="qss-volume-action-cell"><button type="button" class="btn btn-soft btn-small" data-sales-volume-publish="' + v.volume_id + '" data-state="' + (!v.is_published) + '">' + (v.is_published ? "অপ্রকাশ করুন" : "প্রকাশ করুন") + '</button></td></tr>';
         }).join("") + '</tbody></table></div>'
