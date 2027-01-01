@@ -64,7 +64,7 @@ function renderPastPaperOptions() {
   const fillSubjects = () => {
     const rows = (cache.paper_subjects || []).filter(x =>
       x.is_active !== false && x.board === board.value && x.class_name === klass.value &&
-      (!gender?.value || x.madrasa_gender === gender.value)
+      (!gender?.value || x.madrasa_gender === gender.value || x.madrasa_gender === "both")
     );
     const names = [...new Set(rows.map(x => x.subject_name).filter(Boolean))].sort((a, b) => a.localeCompare(b, "bn"));
     const prev = subject.value;
@@ -76,7 +76,7 @@ function renderPastPaperOptions() {
   const fillClasses = () => {
     const rows = (cache.paper_classes || []).filter(x =>
       x.is_active !== false && x.board_name === board.value &&
-      (!gender?.value || x.madrasa_gender === gender.value)
+      (!gender?.value || x.madrasa_gender === gender.value || x.madrasa_gender === "both")
     ).sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
     const names = [...new Set(rows.map(x => x.class_name).filter(Boolean))];
     const prev = klass.value;
