@@ -8,6 +8,7 @@
     <div class="form-row">
       <div class="field"><label>শিক্ষাবর্ষ *</label><input name="exam_year" required maxlength="40" placeholder="2026 (1446-47)"></div>
       <div class="field"><label>বোর্ড *</label><select name="board_name" required><option value="">বোর্ড নির্বাচন করুন</option></select></div>
+      <div class="field"><label>মাদরাসার ধরন *</label><select name="madrasa_gender" required><option value="">ধরন নির্বাচন করুন</option><option value="male">ছাত্র</option><option value="female">ছাত্রী</option><option value="both">উভয়</option></select></div>
     </div>
     <div class="form-row">
       <div class="field"><label>জামাত *</label><select name="class_name" required disabled><option value="">আগে বোর্ড নির্বাচন করুন</option></select></div>
@@ -20,6 +21,20 @@
   <div id="admin-question-volume-list"><div class="empty">ভলিউম লোড হচ্ছে...</div></div>
 </div>
 <script>
+function renderQssQuestionVolumeOptions(form) {
+ if (!form) return;
+ const board = form.elements.board_name, gender = form.elements.madrasa_gender;
+ if (!board || !gender) return;
+ const oldBoard = board.value;
+ const boardRows = (cache.paper_boards || []).filter(x => x.is_active !== false);
+ const names = [...new Set(boardRows.map(x => x.board_name).filter(Boolean))];
+ const fallback = [...new Set((cache.paper_classes || []).filter(x => x.is_active !== false).map(x => x.board_name).filter(Boolean))];
+ const values = names.length ? names : fallback;
+ board.innerHTML = '<option value="">বোর্ড নির্বাচন করুন</option>' +
+   values.map(x => '<option value="' + esc(x) + '">' + esc(x) + '</option>').join("");
+ if (values.includes(oldBoard)) board.value = oldBoard;
+ updateQssVolumeClassOptions(form);
+}
 function updateQssVolumeClassOptions(form) {
  if (!form) return;
  const board = form.elements.board_name, gender = form.elements.madrasa_gender,
@@ -51,7 +66,7 @@ function updateQssVolumeClassOptions(form) {
    if (subjects.includes(oldSubject)) subject.value = oldSubject;
  }
 }
-document.querySelectorAll("[data-volume-create]").forEach(form => {
+document.querySelectorAll('[data-volume-create="question"]').forEach(form => {
  form.elements.board_name?.addEventListener("change", () => updateQssVolumeClassOptions(form));
  form.elements.madrasa_gender?.addEventListener("change", () => updateQssVolumeClassOptions(form));
  form.elements.class_name?.addEventListener("change", () => updateQssVolumeClassOptions(form));
@@ -67,8 +82,8 @@ document.querySelectorAll("[data-volume-create]").forEach(form => form.addEventL
  const klass = form.elements.class_name.value;
  const subject = form.elements.subject_name?.value || "";
  const price = Number(form.elements.price.value || 0);
- if (!year || !board || !klass || !Number.isFinite(price) || price < 0 ||
-     (type === "answer" && (!subject || !genderChoice))) {
+ if (!year || !board || !klass || !genderChoice || !Number.isFinite(price) || price < 0 ||
+     (type === "answer" && !subject)) {
    alert("শিক্ষাবর্ষ, বোর্ড, মাদরাসার ধরন, জামাত, বিষয় ও সঠিক মূল্য দিন।");
    return;
  }
@@ -209,15 +224,20 @@ window.renderAdminQuestionVolumes = function () {
     '<thead><tr><th>শিক্ষাবর্ষ</th><th>বোর্ড</th><th>জামাত</th><th>কিতাব</th><th>ক্রয়</th><th>মূল্য</th><th>অবস্থা</th><th>প্রকাশনা</th></tr></thead><tbody>' +
     volumes.map(v => {
       const linked = items.filter(x => x.volume_id === v.volume_id);
-      const paperNames = linked.map(x => {
-        const paper = (cache.qss_past_papers || []).find(p => p.paper_id === x.paper_id);
-        return paper ? (paper.title || paper.subject_name || "প্রশ্নপত্র") : "প্রশ্নপত্র";
-      });
+      const paperRows = linked.map(x => ({
+        link: x,
+        paper: (cache.qss_past_papers || []).find(p => p.paper_id === x.paper_id)
+      }));
+      const paperNames = paperRows.map(({paper}) => paper ? (paper.title || paper.subject_name || "প্রশ্নপত্র") : "প্রশ্নপত্র");
       const paid = purchases.filter(p => p.volume_id === v.volume_id && String(p.status || "").toLowerCase() === "approved").length;
       return '<tr><td>' + esc(v.exam_year || "—") + '</td>' +
         '<td>' + esc(v.board_name || "—") + '</td><td>' + esc(v.class_name || "—") + '</td>' +
         '<td><strong>' + linked.length.toLocaleString("bn-BD") + 'টি</strong>' +
-          (paperNames.length ? '<div class="sub">' + paperNames.map(esc).join("، ") + '</div>' : '') + '</td>' +
+          (paperRows.length ? '<div class="qss-volume-linked-papers">' + paperRows.map(({link,paper}) =>
+            '<div class="qss-volume-linked-paper"><span>' + esc(paper ? (paper.title || paper.subject_name || "প্রশ্নপত্র") : "সংযুক্ত রেকর্ড পাওয়া যায়নি") + '</span>' +
+            (paper ? '<button type="button" class="btn btn-soft btn-small" data-question-volume-preview="' + esc(paper.paper_id) + '">PDF দেখুন</button>' : '') +
+            '</div>'
+          ).join("") + '</div>' : '<div class="sub">এই ভলিউমে এখনো কোনো প্রশ্নপত্র যুক্ত নেই।</div>') + '</td>' +
         '<td>' + paid.toLocaleString("bn-BD") + 'টি</td>' +
         '<td>৳' + Number(v.price || 0).toLocaleString("bn-BD") + '</td>' +
         '<td><span class="qss-status-pill ' + (v.is_published ? "published" : "unpublished") + '">' +
@@ -231,6 +251,23 @@ window.renderAdminQuestionVolumes = function () {
 if (!window.__qssQuestionVolumesAdminBound) {
   window.__qssQuestionVolumesAdminBound = true;
   document.addEventListener("click", async e => {
+    const preview = e.target.closest("[data-question-volume-preview]");
+    if (preview) {
+      const paper = (cache.qss_past_papers || []).find(p => p.paper_id === preview.dataset.questionVolumePreview);
+      const path = paper && (paper.watermarked_path || paper.original_path);
+      if (!path) { alert("এই প্রশ্নপত্রের PDF ফাইল পাওয়া যায়নি।"); return; }
+      try {
+        const r = await fetch(SUPABASE_URL + "/storage/v1/object/sign/question-papers/" + path.split("/").map(encodeURIComponent).join("/"), {
+          method: "POST",
+          headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + token(), "Content-Type": "application/json" },
+          body: JSON.stringify({ expiresIn: 300 })
+        });
+        const d = await r.json();
+        if (!r.ok) throw Error(d.message || "PDF লিংক তৈরি হয়নি");
+        window.open(SUPABASE_URL + "/storage/v1" + d.signedURL, "_blank", "noopener");
+      } catch (err) { alert("PDF খোলা যায়নি: " + err.message); }
+      return;
+    }
     const button = e.target.closest("[data-question-volume-publish]");
     if (!button) return;
     button.disabled = true;
@@ -247,6 +284,10 @@ if (!window.__qssQuestionVolumesAdminBound) {
     }
   });
 }
+window.renderAdminQuestionVolumeOptions = function () {
+  document.querySelectorAll('[data-volume-create="question"]').forEach(renderQssQuestionVolumeOptions);
+};
 window.renderAdminQuestionVolumes();
+window.renderAdminQuestionVolumeOptions();
 </script>
 </section>
