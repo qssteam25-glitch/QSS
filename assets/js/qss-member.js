@@ -271,7 +271,7 @@
     }).join("");
   }
   function renderOrders(){
-    const host=$("member-paper-orders");if(host){
+    const host=$("member-paper-orders-list");if(host){
       const rows=cache.orders;
       host.innerHTML=rows.length?rows.map(x=>'<article class="paper-order-card"><b>'+esc(x.subject_name)+'</b><p>'+esc(x.order_code||x.display_order_no||"অর্ডার")+' • '+money(x.amount)+'</p><p>অবস্থা: '+esc(x.status)+'</p>'+(x.admin_note?'<p>'+esc(x.admin_note)+'</p>':"")+(x.file_path&&x.status==="approved"?'<button class="btn btn-soft btn-small" data-question-order="'+esc(x.order_id)+'">PDF ডাউনলোড</button>':"")+'</article>').join(""):'<div class="empty">কোনো অর্ডার নেই।</div>';
     }
