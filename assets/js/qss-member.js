@@ -197,7 +197,8 @@
     if(!selectEventsBound){
       ["past-board","qvol-board","avol-board","ans-board","demand-board","paper-board"].forEach(id=>$(id)?.addEventListener("change",()=>refreshClasses(id)));
       ["past-gender","qvol-gender","avol-gender","ans-gender","demand-gender","paper-gender"].forEach(id=>$(id)?.addEventListener("change",()=>refreshClasses(id)));
-      ["past-class","qvol-class","avol-class","ans-class","demand-class","paper-class"].forEach(id=>$(id)?.addEventListener("change",()=>refreshSubjects(id)));
+      const classBoardMap={"past-class":"past-board","avol-class":"avol-board","ans-class":"ans-board","demand-class":"demand-board","paper-class":"paper-board"};
+      Object.entries(classBoardMap).forEach(([classId,boardId])=>$(classId)?.addEventListener("change",()=>refreshSubjects(boardId)));
       ["qvol-class","qvol-gender"].forEach(id=>$(id)?.addEventListener("change",renderQuestionVolumeSubjects));
       ["avm-year","avm-board","avm-gender","avm-class","avm-subject"].forEach(id=>$(id)?.addEventListener("change",renderMarketplace));
       $("ans-year")?.addEventListener("change",updateAnswerMode);
