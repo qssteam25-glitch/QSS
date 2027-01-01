@@ -5,19 +5,19 @@
 <section class="paper-order-box">
   <h3>📤 তৈরি উত্তরপত্র PDF আপলোড</h3>
   <p class="sub">একই সন, মাদরাসার ধরন, বোর্ড, শ্রেণী ও বিষয়ের জন্য দ্বিতীয় ভলিউম তৈরি করা যাবে না। আগে থেকে থাকলে সেটি দেখানো হবে।</p>
-  <form id="admin-answer-volume-upload-form" class="qss-answer-upload-form">
-    <div class="field qss-answer-year-field"><label>শিক্ষাবর্ষ / সন *</label><input id="admin-answer-volume-year" maxlength="40" required placeholder="যেমন ২০২৬ / 2026-27 / ১৪৪৭-৪৮"></div>
+  <form id="admin-answer-sales-upload-form" class="qss-answer-upload-form">
+    <div class="field qss-answer-year-field"><label>শিক্ষাবর্ষ / সন *</label><input id="admin-answer-sales-year" maxlength="40" required placeholder="যেমন ২০২৬ / 2026-27 / ১৪৪৭-৪৮"></div>
     <div class="qss-answer-form-grid">
-      <div class="field"><label>বোর্ড *</label><select id="admin-answer-volume-board" required><option value="">বোর্ড নির্বাচন করুন</option></select></div>
-      <div class="field"><label>মাদরাসার ধরন *</label><select id="admin-answer-volume-gender" required disabled><option value="">ধরন নির্বাচন করুন</option><option value="male">পুরুষ</option><option value="female">মহিলা</option></select></div>
-      <div class="field qss-answer-class-field"><label>শ্রেণী *</label><select id="admin-answer-volume-class" required disabled><option value="">আগে বোর্ড নির্বাচন করুন</option></select></div>
-      <div class="field"><label>বিষয় *</label><select id="admin-answer-volume-subject" required disabled><option value="">আগে শ্রেণী নির্বাচন করুন</option></select></div>
-      <div class="field"><label>ভলিউম মূল্য (৳) *</label><input id="admin-answer-volume-price" type="number" min="0" step="0.01" required placeholder="মূল্য লিখুন"></div>
-      <div class="field"><label>PDF ফাইল *</label><input id="admin-answer-volume-file" type="file" accept="application/pdf,.pdf" required><small class="sub">শুধু PDF • সর্বোচ্চ ৫০ MB</small></div>
+      <div class="field"><label>বোর্ড *</label><select id="admin-answer-sales-board" required><option value="">বোর্ড নির্বাচন করুন</option></select></div>
+      <div class="field"><label>মাদরাসার ধরন *</label><select id="admin-answer-sales-gender" required disabled><option value="">ধরন নির্বাচন করুন</option><option value="male">পুরুষ</option><option value="female">মহিলা</option></select></div>
+      <div class="field qss-answer-class-field"><label>শ্রেণী *</label><select id="admin-answer-sales-class" required disabled><option value="">আগে বোর্ড নির্বাচন করুন</option></select></div>
+      <div class="field"><label>বিষয় *</label><select id="admin-answer-sales-subject" required disabled><option value="">আগে শ্রেণী নির্বাচন করুন</option></select></div>
+      <div class="field"><label>ভলিউম মূল্য (৳) *</label><input id="admin-answer-sales-price" type="number" min="0" step="0.01" required placeholder="মূল্য লিখুন"></div>
+      <div class="field"><label>PDF ফাইল *</label><input id="admin-answer-sales-file" type="file" accept="application/pdf,.pdf" required><small class="sub">শুধু PDF • সর্বোচ্চ ৫০ MB</small></div>
     </div>
-    <label class="check-row"><input id="admin-answer-volume-publish" type="checkbox"> আপলোডের পর বিক্রয়ের জন্য প্রকাশ করুন</label>
+    <label class="check-row"><input id="admin-answer-sales-publish" type="checkbox"> আপলোডের পর বিক্রয়ের জন্য প্রকাশ করুন</label>
     <button class="btn btn-primary" type="submit">PDF আপলোড ও ভলিউম তৈরি করুন</button>
-    <p id="admin-answer-volume-status" class="status" aria-live="polite"></p>
+    <p id="admin-answer-sales-status" class="status" aria-live="polite"></p>
   </form>
 </section>
 <div class="qss-answer-sales-reports">
@@ -39,6 +39,70 @@
   </section>
 </div>
 <script>
+window.renderAdminAnswerSalesUploadOptions = function () {
+  const board = $("admin-answer-sales-board");
+  const gender = $("admin-answer-sales-gender");
+  const klass = $("admin-answer-sales-class");
+  const subject = $("admin-answer-sales-subject");
+  if (!board || !gender || !klass || !subject) return;
+  const fill = (el, placeholder, values, selected) => {
+    el.innerHTML = '<option value="">' + placeholder + '</option>' +
+      values.map(v => '<option value="' + esc(v) + '">' + esc(v) + '</option>').join("");
+    if (values.includes(selected)) el.value = selected;
+  };
+  const boardRows = (cache.paper_boards || []).filter(x => x.is_active !== false);
+  const classRows = (cache.paper_classes || []).filter(x => x.is_active !== false);
+  const boardNames = [...new Set((boardRows.length ? boardRows.map(x => x.board_name) : classRows.map(x => x.board_name)).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, "bn"));
+  const previous = { board: board.value, gender: gender.value, klass: klass.value, subject: subject.value };
+  fill(board, "বোর্ড নির্বাচন করুন", boardNames, previous.board);
+  board.disabled = !boardNames.length;
+  const renderSubjects = (preferred = subject.value) => {
+    const names = [...new Set((cache.paper_subjects || []).filter(x =>
+      x.is_active !== false && x.board === board.value && x.class_name === klass.value &&
+      (x.madrasa_gender === gender.value || x.madrasa_gender === "both")
+    ).map(x => x.subject_name).filter(Boolean))].sort((a, b) => a.localeCompare(b, "bn"));
+    fill(subject, "বিষয় নির্বাচন করুন", names, preferred);
+    subject.disabled = !board.value || !gender.value || !klass.value || !names.length;
+  };
+  const renderClasses = (preferred = klass.value) => {
+    const names = [...new Set(classRows.filter(x =>
+      x.board_name === board.value && (x.madrasa_gender === gender.value || x.madrasa_gender === "both")
+    ).sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0)).map(x => x.class_name).filter(Boolean))];
+    fill(klass, "শ্রেণী নির্বাচন করুন", names, preferred);
+    klass.disabled = !board.value || !gender.value || !names.length;
+    renderSubjects();
+  };
+  if (!board.dataset.qssSalesBound) {
+    board.addEventListener("change", () => {
+      gender.value = "";
+      gender.disabled = !board.value;
+      fill(klass, "আগে মাদরাসার ধরন নির্বাচন করুন", [], "");
+      fill(subject, "আগে শ্রেণী নির্বাচন করুন", [], "");
+      klass.disabled = subject.disabled = true;
+    });
+    gender.addEventListener("change", () => renderClasses(""));
+    klass.addEventListener("change", () => renderSubjects(""));
+    board.dataset.qssSalesBound = "1";
+  }
+  if (!board.value) {
+    gender.value = ""; gender.disabled = true;
+    fill(klass, "আগে বোর্ড নির্বাচন করুন", [], "");
+    fill(subject, "আগে শ্রেণী নির্বাচন করুন", [], "");
+    klass.disabled = subject.disabled = true;
+    return;
+  }
+  gender.disabled = false;
+  if (!gender.value) {
+    fill(klass, "আগে মাদরাসার ধরন নির্বাচন করুন", [], "");
+    fill(subject, "আগে শ্রেণী নির্বাচন করুন", [], "");
+    klass.disabled = subject.disabled = true;
+    return;
+  }
+  renderClasses(previous.klass);
+  if (previous.subject && !subject.value) subject.value = previous.subject;
+};
+
 window.renderAdminAnswerSales = async function () {
   const listings = cache.answer_marketplace_listings || [];
   const requests = cache.answer_purchase_requests || [];
@@ -105,7 +169,7 @@ window.renderAdminAnswerSales = async function () {
         }).join("")
       : '<div class="empty">কোনো বিক্রয় আয় নেই।</div>';
   }
-  if (typeof renderAdminAnswerUploadOptions === "function") renderAdminAnswerUploadOptions();
+  if (typeof renderAdminAnswerSalesUploadOptions === "function") renderAdminAnswerSalesUploadOptions();
   if (typeof renderAdminAnswerVolumes === "function") renderAdminAnswerVolumes();
 };
 
@@ -171,18 +235,18 @@ if (!window.__qssAnswerUploadFormBound) {
   window.__qssAnswerUploadFormBound = true;
   document.addEventListener("submit", async e => {
     const form = e.target;
-    if (form?.id !== "admin-answer-volume-upload-form") return;
+    if (form?.id !== "admin-answer-sales-upload-form") return;
     e.preventDefault();
     const btn = e.submitter;
-    const year = $("admin-answer-volume-year").value.trim();
-    const board = $("admin-answer-volume-board").value;
-    const gender = $("admin-answer-volume-gender").value;
-    const klass = $("admin-answer-volume-class").value;
-    const subject = $("admin-answer-volume-subject").value;
-    const price = Number($("admin-answer-volume-price").value || 0);
-    const file = $("admin-answer-volume-file").files[0];
-    const publish = $("admin-answer-volume-publish").checked;
-    const status = $("admin-answer-volume-status");
+    const year = $("admin-answer-sales-year").value.trim();
+    const board = $("admin-answer-sales-board").value;
+    const gender = $("admin-answer-sales-gender").value;
+    const klass = $("admin-answer-sales-class").value;
+    const subject = $("admin-answer-sales-subject").value;
+    const price = Number($("admin-answer-sales-price").value || 0);
+    const file = $("admin-answer-sales-file").files[0];
+    const publish = $("admin-answer-sales-publish").checked;
+    const status = $("admin-answer-sales-status");
     if (!year || !board || !gender || !klass || !subject || !file) {
       status.textContent = "সব তথ্য ও PDF ফাইল দিন।";
       return;
