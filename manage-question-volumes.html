@@ -289,6 +289,13 @@ window.renderAdminQuestionVolumes = function () {
 
 if (!window.__qssQuestionVolumesAdminBound) {
   window.__qssQuestionVolumesAdminBound = true;
+  document.addEventListener("keydown", e => {
+    const action = e.target.closest("[data-question-volume-preview], [data-question-volume-publish]");
+    if (action && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault();
+      action.click();
+    }
+  });
   document.addEventListener("click", async e => {
     const preview = e.target.closest("[data-question-volume-preview]");
     if (preview) {
