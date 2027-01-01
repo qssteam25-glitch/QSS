@@ -1,4 +1,4 @@
-const CACHE_NAME="qss-shell-v41";
+const CACHE_NAME="qss-shell-v42";
 
 const APP_SHELL=[
   "/","/index.html","/user.html","/user_dashboard.html",
@@ -39,6 +39,12 @@ const APP_SHELL=[
   "/manage-admins.html"
 ];
 const API_PREFIXES=["/rest/","/auth/","/functions/","/storage/"];
+
+async function cachedAsset(request,url){
+  const cache=await caches.open(CACHE_NAME);
+  return await cache.match(url.pathname)||await cache.match(request);
+}
+
 self.addEventListener("install",event=>{
  event.waitUntil((async()=>{
   const cache=await caches.open(CACHE_NAME);
@@ -52,41 +58,65 @@ self.addEventListener("install",event=>{
   await self.skipWaiting();
  })());
 });
+
 self.addEventListener("activate",event=>{
- event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith("qss-shell-")&&key!==CACHE_NAME).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));
+ event.waitUntil(
+  caches.keys()
+   .then(keys=>Promise.all(keys.filter(key=>key.startsWith("qss-shell-")&&key!==CACHE_NAME).map(key=>caches.delete(key))))
+   .then(()=>self.clients.claim())
+ );
 });
+
 self.addEventListener("fetch",event=>{
  const request=event.request;
  if(request.method!=="GET")return;
  const url=new URL(request.url);
  if(url.origin!==self.location.origin||API_PREFIXES.some(prefix=>url.pathname.startsWith(prefix)))return;
+
  if(request.mode==="navigate"){
   event.respondWith((async()=>{
    try{
     const response=await fetch(request,{cache:"no-store"});
-    if(response.ok){const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put(url.pathname,copy));}
+    if(response.ok){
+     const copy=response.clone();
+     caches.open(CACHE_NAME).then(cache=>cache.put(url.pathname,copy));
+    }else{
+     const cached=await cachedAsset(request,url);
+     if(cached)return cached;
+    }
     return response;
    }catch(e){
-    return await caches.match(url.pathname)||await caches.match("/index.html")||await caches.match("/offline.html")||Response.error();
+    return await cachedAsset(request,url)||await caches.match("/index.html")||await caches.match("/offline.html")||new Response("অফলাইন — সংযোগ ফিরে এলে আবার চেষ্টা করুন।",{status:503,headers:{"Content-Type":"text/plain; charset=utf-8"}});
    }
   })());
   return;
  }
+
  if(["style","script","image","font"].includes(request.destination)||url.pathname==="/manifest.webmanifest"){
   event.respondWith((async()=>{
    try{
     const response=await fetch(request,{cache:"no-cache"});
-    if(response.ok){const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put(request,copy));}
-    return response;
-   }catch(e){return await caches.match(request)||Response.error();}
+    if(response.ok){
+     const copy=response.clone();
+     caches.open(CACHE_NAME).then(cache=>cache.put(url.pathname,copy));
+     return response;
+    }
+    return await cachedAsset(request,url)||response;
+   }catch(e){
+    const cached=await cachedAsset(request,url);
+    if(cached)return cached;
+    return new Response("",{status:503,statusText:"Asset unavailable"});
+   }
   })());
  }
 });
+
 self.addEventListener("push",event=>{
  let payload={title:"QSS — নতুন নোটিফিকেশন",body:"আপনার জন্য নতুন নোটিফিকেশন এসেছে"};
  try{if(event.data)payload={...payload,...event.data.json()};}catch(e){if(event.data)payload.body=event.data.text();}
  event.waitUntil(self.registration.showNotification(payload.title,{body:payload.body,icon:"/favicon.svg",badge:"/favicon.svg",data:{url:payload.url||"/"},tag:payload.tag||"qss-notification"}));
 });
+
 self.addEventListener("notificationclick",event=>{
  event.notification.close();
  const target=new URL(event.notification.data?.url||"/",self.location.origin).href;
