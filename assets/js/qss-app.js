@@ -585,6 +585,16 @@
     } catch (err) { alert(err.message); }
   });
 
+  // CSV export control for the order management module.
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest("#orders-csv")) return;
+    qssExportCsv("qss-orders.csv", cache.orders || [], [
+      "order_id", "user_id", "book_id", "order_date", "payment_status",
+      "payment_method", "transaction_id", "amount", "discount_amount",
+      "final_amount", "delivery_status", "display_order_no"
+    ]);
+  });
+
   /* ---------- Password toggles ---------- */
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-toggle-password]");
