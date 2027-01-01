@@ -570,6 +570,7 @@ function memberInvoicePrint(inv, autoPrint = true) {
     if(board)board.disabled=!yearReady;
     if(gender)gender.disabled=!yearReady||!board?.value;
     const ready=yearReady&&!!board?.value&&!!gender?.value&&!!$("ans-class")?.value&&!!$("ans-subject")?.value&&!!$("ans-type")?.value;
+    document.querySelectorAll("#ans-items .answer-item").forEach(configureAnswerItemOptions);
     const mode=$("ans-mode");if(mode)mode.disabled=!ready;
     if(!ready){$("ans-mode-hint").textContent="সন, বোর্ড, ধরন, জামাত, বিষয় ও ভাষা নির্বাচন করুন।";return;}
     $("ans-mode-hint").textContent="PDF/মূল ফাইল আপলোড অথবা অনলাইনে উত্তর লিখুন।";
@@ -587,11 +588,40 @@ function memberInvoicePrint(inv, autoPrint = true) {
     ["ans-pdf","ans-source"].forEach(id=>{const el=$(id);if(el){el.disabled=!files;el.required=files;}});
     if(typed&&!$("ans-items").children.length)addAnswerItem();
   }
+  const answerQuestionLabels={
+    arabic:["الجواب عن السؤال الأول:","الجواب عن السؤال الثاني:","الجواب عن السؤال الثالث:","الجواب عن السؤال الرابع:","الجواب عن السؤال الخامس:"],
+    bengali:Array.from({length:14},(_,i)=>String(i+1).replace(/[0-9]/g,d=>"০১২৩৪৫৬৭৮৯"[Number(d)])+"নং প্রশ্নের উত্তর"),
+    both:Array.from({length:14},(_,i)=>String(i+1).replace(/[0-9]/g,d=>"০১২৩৪৫৬৭৮৯"[Number(d)])+"নং প্রশ্নের উত্তর")
+  };
+  const answerJuzLabels={
+    arabic:["(الف)","(ب)","(ج)","(د)","(هـ)","(و)","(ز)","(ح)","(ط)","(ي)","(ك)","(ل)","(م)","(ن)","(س)"],
+    bengali:["(ক)","(খ)","(গ)","(ঘ)","(ঙ)","(চ)","(ছ)","(জ)","(ঝ)","(ঞ)","(ট)","(ঠ)","(ড)","(ঢ)","(ণ)"],
+    both:["(ক)","(খ)","(গ)","(ঘ)","(ঙ)","(চ)","(ছ)","(জ)","(ঝ)","(ঞ)","(ট)","(ঠ)","(ড)","(ঢ)","(ণ)"]
+  };
+  function fillAnswerSelect(select,labels,selected,placeholder){
+    if(!select)return;
+    select.innerHTML='<option value="">'+esc(placeholder)+'</option>'+labels.map(label=>'<option value="'+esc(label)+'">'+esc(label)+'</option>').join("");
+    if(selected&&!labels.includes(String(selected))){
+      const opt=document.createElement("option");opt.value=String(selected);opt.textContent=String(selected);select.appendChild(opt);
+    }
+    select.value=selected||"";
+  }
+  function configureAnswerItemOptions(box){
+    const type=$("ans-type")?.value||"bengali";
+    const number=box.querySelector(".ai-number"),juz=box.querySelector(".ai-juz");
+    const oldNumber=number.value,oldJuz=juz.value;
+    fillAnswerSelect(number,answerQuestionLabels[type]||answerQuestionLabels.bengali,oldNumber,"প্রশ্ন নম্বর নির্বাচন করুন");
+    fillAnswerSelect(juz,answerJuzLabels[type]||answerJuzLabels.bengali,oldJuz,"জুয / অংশ নির্বাচন করুন");
+  }
   function addAnswerItem(item={}){
     const host=$("ans-items");if(!host)return;
     const box=document.createElement("div");box.className="paper-order-box answer-item";
-    box.innerHTML='<div class="field"><label>প্রশ্ন *</label><textarea class="ai-question" rows="3" maxlength="5000" required placeholder="প্রথমে এখানে সম্পূর্ণ প্রশ্ন লিখুন">'+esc(item.question||"")+'</textarea></div><div class="form-row"><div class="field"><label>প্রশ্ন নম্বর</label><input class="ai-number" maxlength="30" value="'+esc(item.question_number||"")+'"></div><div class="field"><label>জুয / অংশ</label><input class="ai-juz" maxlength="80" value="'+esc(item.question_juz||"")+'"></div></div><div class="field"><label>উত্তর *</label><textarea class="ai-answer" rows="5" required>'+esc(item.answer||"")+'</textarea></div><div class="field"><label>রেফারেন্স পৃষ্ঠা</label><input class="ai-reference" maxlength="40" value="'+esc(item.reference_page||"")+'"></div><button type="button" class="btn btn-soft btn-small ai-remove">এই প্রশ্ন মুছুন</button>';
-    host.appendChild(box);box.querySelector(".ai-remove").addEventListener("click",()=>box.remove());box.querySelectorAll("textarea,input").forEach(el=>el.addEventListener("input",renderAnswerPreview));renderAnswerPreview();
+    box.innerHTML='<div class="field"><label>প্রশ্ন *</label><textarea class="ai-question" rows="3" maxlength="5000" required placeholder="প্রথমে এখানে সম্পূর্ণ প্রশ্ন লিখুন">'+esc(item.question||"")+'</textarea></div><div class="form-row"><div class="field"><label>প্রশ্ন নম্বর</label><select class="ai-number"></select></div><div class="field"><label>জুয / অংশ</label><select class="ai-juz"></select></div></div><div class="field"><label>উত্তর *</label><textarea class="ai-answer" rows="5" required>'+esc(item.answer||"")+'</textarea></div><div class="field"><label>রেফারেন্স পৃষ্ঠা</label><input class="ai-reference" maxlength="40" value="'+esc(item.reference_page||"")+'"></div><button type="button" class="btn btn-soft btn-small ai-remove">এই প্রশ্ন মুছুন</button>';
+    host.appendChild(box);configureAnswerItemOptions(box);
+    box.querySelector(".ai-remove").addEventListener("click",()=>{box.remove();renderAnswerPreview();});
+    box.querySelectorAll("textarea,input,select").forEach(el=>el.addEventListener("input",renderAnswerPreview));
+    box.querySelectorAll("select").forEach(el=>el.addEventListener("change",renderAnswerPreview));
+    renderAnswerPreview();
   }
   function renderAnswerPreview(){
     const items=[...document.querySelectorAll("#ans-items .answer-item")];
