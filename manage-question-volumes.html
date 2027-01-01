@@ -286,7 +286,7 @@ if (!window.__qssQuestionVolumesAdminBound) {
       const path = paper && (paper.watermarked_path || paper.original_path);
       if (!path) { alert("এই প্রশ্নপত্রের PDF ফাইল পাওয়া যায়নি।"); return; }
       try {
-        const r = await fetch(SUPABASE_URL + "/storage/v1/object/sign/question-papers/" + path.split("/").map(encodeURIComponent).join("/"), {
+        const r = await fetch(SUPABASE_URL + "/storage/v1/object/sign/qss-past-papers/" + path.split("/").map(encodeURIComponent).join("/"), {
           method: "POST",
           headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + token(), "Content-Type": "application/json" },
           body: JSON.stringify({ expiresIn: 300 })
