@@ -590,7 +590,7 @@ function memberInvoicePrint(inv, autoPrint = true) {
   function addAnswerItem(item={}){
     const host=$("ans-items");if(!host)return;
     const box=document.createElement("div");box.className="paper-order-box answer-item";
-    box.innerHTML='<div class="form-row"><div class="field"><label>প্রশ্ন নম্বর</label><input class="ai-number" maxlength="30" value="'+esc(item.question_number||"")+'"></div><div class="field"><label>জুয / অংশ</label><input class="ai-juz" maxlength="80" value="'+esc(item.question_juz||"")+'"></div></div><div class="field"><label>প্রশ্ন (ঐচ্ছিক)</label><textarea class="ai-question" rows="2">'+esc(item.question||"")+'</textarea></div><div class="field"><label>উত্তর *</label><textarea class="ai-answer" rows="5" required>'+esc(item.answer||"")+'</textarea></div><div class="field"><label>রেফারেন্স পৃষ্ঠা</label><input class="ai-reference" maxlength="40" value="'+esc(item.reference_page||"")+'"></div><button type="button" class="btn btn-soft btn-small ai-remove">এই প্রশ্ন মুছুন</button>';
+    box.innerHTML='<div class="field"><label>প্রশ্ন *</label><textarea class="ai-question" rows="3" maxlength="5000" required placeholder="প্রথমে এখানে সম্পূর্ণ প্রশ্ন লিখুন">'+esc(item.question||"")+'</textarea></div><div class="form-row"><div class="field"><label>প্রশ্ন নম্বর</label><input class="ai-number" maxlength="30" value="'+esc(item.question_number||"")+'"></div><div class="field"><label>জুয / অংশ</label><input class="ai-juz" maxlength="80" value="'+esc(item.question_juz||"")+'"></div></div><div class="field"><label>উত্তর *</label><textarea class="ai-answer" rows="5" required>'+esc(item.answer||"")+'</textarea></div><div class="field"><label>রেফারেন্স পৃষ্ঠা</label><input class="ai-reference" maxlength="40" value="'+esc(item.reference_page||"")+'"></div><button type="button" class="btn btn-soft btn-small ai-remove">এই প্রশ্ন মুছুন</button>';
     host.appendChild(box);box.querySelector(".ai-remove").addEventListener("click",()=>box.remove());box.querySelectorAll("textarea,input").forEach(el=>el.addEventListener("input",renderAnswerPreview));renderAnswerPreview();
   }
   function renderAnswerPreview(){
@@ -609,14 +609,15 @@ function memberInvoicePrint(inv, autoPrint = true) {
     return {user_id:userId,exam_year:$("ans-year").value,board_name:$("ans-board").value,madrasa_gender:$("ans-gender").value,class_name:$("ans-class").value,subject_name:$("ans-subject").selectedOptions[0]?.textContent||"",answer_type:$("ans-type").value,coverage_type:$("ans-coverage").value,submission_mode:mode,pdf_path:paths.pdf||null,source_path:paths.source||null,status:statusValue};
   }
   function collectTyped(){
-    return [...document.querySelectorAll("#ans-items .answer-item")].map((x,i)=>({
+    const rows=[...document.querySelectorAll("#ans-items .answer-item")];
+    return rows.map((x,i)=>({
       question_number:x.querySelector(".ai-number").value.trim()||String(i+1),
       question_juz:x.querySelector(".ai-juz").value.trim()||null,
       question:x.querySelector(".ai-question").value.trim(),
       answer:x.querySelector(".ai-answer").value.trim(),
       reference_page:x.querySelector(".ai-reference").value.trim()||null,
       sort_order:i
-    })).filter(x=>x.answer);
+    }));
   }
   async function saveAnswer(finalSubmit){
     if(!requireApproved())return;
@@ -624,7 +625,9 @@ function memberInvoicePrint(inv, autoPrint = true) {
     if(!form.reportValidity())return;
     if(!mode)throw new Error("জমার পদ্ধতি নির্বাচন করুন।");
     const items=mode==="typed"?collectTyped():[];
-    if(mode==="typed"&&!items.length)throw new Error("কমপক্ষে একটি উত্তর লিখুন।");
+    if(mode==="typed"&&!items.length)throw new Error("কমপক্ষে একটি প্রশ্ন ও উত্তর লিখুন।");
+    if(mode==="typed"&&items.some(x=>!x.question))throw new Error("প্রতিটি প্রশ্নের জন্য প্রশ্নের বিবরণ লিখতে হবে।");
+    if(mode==="typed"&&items.some(x=>!x.answer))throw new Error("প্রতিটি প্রশ্নের উত্তর লিখতে হবে।");
     const pdf=$("ans-pdf").files[0],source=$("ans-source").files[0];
     if(mode==="files"&&(!pdf||!source)&&!currentDraft)throw new Error("PDF ও মূল ফাইল দুটিই নির্বাচন করুন।");
     if(mode==="files"&&((pdf&&pdf.type!=="application/pdf")|| (source&&!/\.(doc|docx|odt|zip)$/i.test(source.name))))throw new Error("অনুমোদিত ফাইল ফরম্যাট নির্বাচন করুন।");
