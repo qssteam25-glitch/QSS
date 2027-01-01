@@ -45,7 +45,7 @@ body[data-qss-page="user-dashboard"] .member-profile-photo-wrap{width:116px;heig
 body[data-qss-page="user-dashboard"] #member-profile-avatar,body[data-qss-page="user-dashboard"] .member-profile-avatar-fallback{width:100%;height:100%;display:grid;place-items:center;border-radius:21px;object-fit:cover;background:#e4f3e9;color:#176344;font-size:44px;font-weight:900}
 body[data-qss-page="user-dashboard"] #member-profile-avatar[hidden]{display:none}
 body[data-qss-page="user-dashboard"] .member-profile-avatar-fallback[hidden]{display:none}
-body[data-qss-page="user-dashboard"] .member-profile-photo-mark{position:absolute;right:-5px;bottom:-5px;width:29px;height:29px;display:grid;place-items:center;border:3px solid white;border-radius:50%;background:#168552;color:white;font-weight:900}
+body[data-qss-page="user-dashboard"] .member-profile-photo-mark{position:absolute;right:-5px;bottom:-5px;width:29px;height:29px;display:grid;place-items:center;border:3px solid white;border-radius:50%;background:#168552;color:white;font-weight:900}body[data-qss-page="user-dashboard"] label.member-profile-photo-mark{cursor:pointer;font-size:14px;z-index:2}body[data-qss-page="user-dashboard"] label.member-profile-photo-mark:focus-visible{outline:3px solid #1b8b58;outline-offset:3px}
 body[data-qss-page="user-dashboard"] .member-profile-main{min-width:0}
 body[data-qss-page="user-dashboard"] .member-profile-title{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 body[data-qss-page="user-dashboard"] .member-profile-eyebrow{font-size:10px;font-weight:900;letter-spacing:1.5px;color:#668b76}
@@ -103,14 +103,14 @@ body[data-qss-page="user-dashboard"] .qss-member-invoice-table td:nth-child(4){w
 <nav class="qss-main-nav" aria-label="প্রধান মেনু"><div class="nav-inner"><a href="/index.html"><span>হোম</span></a><i class="nav-separator">│</i><a href="/user.html#member-register"><span>সদস্য নিবন্ধন</span></a><i class="nav-separator">│</i><a href="/user.html#member-login"><span>সদস্য লগইন</span></a><i class="nav-separator">│</i><a href="/index.html#about-us"><span>আমাদের সম্পর্কে</span></a><i class="nav-separator">│</i><a href="/admin_panel.html#admin"><span>এডমিন লগইন</span></a><span class="nav-spacer"></span><div class="qss-header-notifications"><button type="button" class="qss-header-notification-toggle" data-qss-notification-toggle aria-label="নোটিফিকেশন" aria-expanded="false">🔔<span class="qss-header-notification-count" data-qss-header-notification-count hidden>0</span></button><div class="qss-header-notification-list" data-qss-header-notification-list hidden></div></div><button class="theme-pill" id="theme-toggle" aria-label="থিম পরিবর্তন">☀️ <span>🌙</span></button><button class="btn btn-light qss-install-btn" id="pwa-install" type="button" hidden>⬇ অ্যাপ ইনস্টল</button></div></nav>
 <div class="qss-notice-ticker" aria-label="চলমান নোটিশ"><strong>📢 নোটিশ</strong><div class="ticker-window"><div id="qss-ticker-track">QSS-এর সকল শিক্ষামূলক আপডেট ও ঘোষণা এখানে প্রকাশিত হবে।</div></div></div>
 <script src="/assets/js/qss-app.js?v=20261230-audit5" defer></script>
-<script src="/assets/js/qss-member.js?v=20261231-polish1" defer></script>
+<script src="/assets/js/qss-member.js?v=20270101-profile1" defer></script>
 <main>
 <section class="panel member-feature hidden" id="member-dashboard">
  <div class="member-dashboard-sticky">
   <div class="panel-head"><div><h2>আপনার সদস্য ড্যাশবোর্ড</h2><p class="sub" id="member-welcome">স্বাগতম</p></div><div class="member-header-actions"><a class="btn btn-primary btn-small member-invoice-quick-link" href="#member-invoices" aria-label="ইনভয়েস দেখুন">🧾 <span>ইনভয়েস</span></a><button class="btn btn-danger btn-small" id="member-logout">লগআউট</button></div></div>
   <div id="member-summary" class="status member-id-summary"></div>
   <section class="member-profile-card" aria-label="সদস্য পরিচিতি">
-   <div class="member-profile-photo-wrap"><img id="member-profile-avatar" alt="সদস্যের প্রোফাইল ছবি" hidden><div id="member-profile-avatar-fallback" class="member-profile-avatar-fallback">স</div><span class="member-profile-photo-mark" aria-hidden="true">✓</span></div>
+   <div class="member-profile-photo-wrap"><img id="member-profile-avatar" alt="সদস্যের প্রোফাইল ছবি" hidden><div id="member-profile-avatar-fallback" class="member-profile-avatar-fallback">স</div><label class="member-profile-photo-mark" for="member-avatar-file" title="প্রোফাইল ছবি পরিবর্তন" aria-label="প্রোফাইল ছবি পরিবর্তন">📷</label><input id="member-avatar-file" type="file" accept="image/jpeg,image/png,image/webp" hidden><span id="member-avatar-status" class="sr-only" aria-live="polite"></span></div>
    <div class="member-profile-main"><div class="member-profile-title"><div><span class="member-profile-eyebrow">QSS MEMBER PROFILE</span><h3 id="member-profile-name">সদস্য</h3><span class="member-profile-code">সদস্য আইডি: <b id="member-profile-code">—</b></span></div><span class="member-profile-status" id="member-profile-status">যাচাই হচ্ছে</span></div>
     <div class="member-profile-details">
      <div><small>মোবাইল</small><b id="member-profile-mobile">—</b></div>
