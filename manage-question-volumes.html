@@ -45,7 +45,7 @@ function updateQssVolumeClassOptions(form) {
    ? window.qssPastUploadClasses : (cache.paper_classes || []);
  const rows = classSource.filter(x =>
    x.board_name === board.value && x.is_active !== false &&
-   (!gender?.value || gender.value === "both" || x.madrasa_gender === gender.value)
+   (!gender?.value || gender.value === "both" || (x.madrasa_gender === gender.value || x.madrasa_gender === "both"))
  ).sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
  const names = [...new Set(rows.map(x => x.class_name))];
  cls.innerHTML = '<option value="">' + (names.length ? "জামাত নির্বাচন করুন" : "এই বোর্ডে জামাত পাওয়া যায়নি") + '</option>' +
@@ -58,7 +58,7 @@ function updateQssVolumeClassOptions(form) {
      ? window.qssPastUploadSubjects : (cache.paper_subjects || []);
    const subjects = [...new Set(subjectSource.filter(x =>
      x.is_active !== false && x.board === board.value && x.class_name === cls.value &&
-     (!gender?.value || gender.value === "both" || x.madrasa_gender === gender.value)
+     (!gender?.value || gender.value === "both" || (x.madrasa_gender === gender.value || x.madrasa_gender === "both"))
    ).map(x => x.subject_name).filter(Boolean))].sort((a, b) => a.localeCompare(b, "bn"));
    subject.innerHTML = '<option value="">' + (subjects.length ? "বিষয় নির্বাচন করুন" : "এই শ্রেণীতে বিষয় পাওয়া যায়নি") + '</option>' +
      subjects.map(x => '<option value="' + esc(x) + '">' + esc(x) + '</option>').join("");
