@@ -191,5 +191,62 @@ document.querySelectorAll("[data-volume-create]").forEach(form => form.addEventL
    alert("ভলিউম তৈরি হয়নি: " + err.message);
  } finally { btn.disabled = false; }
 }));
+
+window.renderAdminQuestionVolumes = function () {
+  const host = $("admin-question-volume-list");
+  if (!host) return;
+  const volumes = (cache.qss_paper_volumes || [])
+    .filter(v => v.volume_type === "question")
+    .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+  if (!volumes.length) {
+    host.innerHTML = '<div class="empty">এখনো কোনো প্রশ্নপত্র ভলিউম তৈরি হয়নি।</div>';
+    return;
+  }
+  const items = cache.qss_paper_volume_items || [];
+  const purchases = cache.qss_volume_purchases || [];
+  host.innerHTML =
+    '<div class="qss-volume-table-wrap"><table class="qss-volume-table">' +
+    '<thead><tr><th>শিক্ষাবর্ষ</th><th>বোর্ড</th><th>জামাত</th><th>কিতাব</th><th>ক্রয়</th><th>মূল্য</th><th>অবস্থা</th><th>প্রকাশনা</th></tr></thead><tbody>' +
+    volumes.map(v => {
+      const linked = items.filter(x => x.volume_id === v.volume_id);
+      const paperNames = linked.map(x => {
+        const paper = (cache.qss_past_papers || []).find(p => p.paper_id === x.paper_id);
+        return paper ? (paper.title || paper.subject_name || "প্রশ্নপত্র") : "প্রশ্নপত্র";
+      });
+      const paid = purchases.filter(p => p.volume_id === v.volume_id && String(p.status || "").toLowerCase() === "approved").length;
+      return '<tr><td>' + esc(v.exam_year || "—") + '</td>' +
+        '<td>' + esc(v.board_name || "—") + '</td><td>' + esc(v.class_name || "—") + '</td>' +
+        '<td><strong>' + linked.length.toLocaleString("bn-BD") + 'টি</strong>' +
+          (paperNames.length ? '<div class="sub">' + paperNames.map(esc).join("، ") + '</div>' : '') + '</td>' +
+        '<td>' + paid.toLocaleString("bn-BD") + 'টি</td>' +
+        '<td>৳' + Number(v.price || 0).toLocaleString("bn-BD") + '</td>' +
+        '<td><span class="qss-status-pill ' + (v.is_published ? "published" : "unpublished") + '">' +
+          (v.is_published ? "প্রকাশিত" : "অপ্রকাশিত") + '</span></td>' +
+        '<td><button type="button" class="btn btn-soft btn-small" data-question-volume-publish="' + esc(v.volume_id) +
+          '" data-state="' + (!v.is_published) + '">' + (v.is_published ? "অপ্রকাশ করুন" : "প্রকাশ করুন") + '</button></td></tr>';
+    }).join("") +
+    '</tbody></table></div>';
+};
+
+if (!window.__qssQuestionVolumesAdminBound) {
+  window.__qssQuestionVolumesAdminBound = true;
+  document.addEventListener("click", async e => {
+    const button = e.target.closest("[data-question-volume-publish]");
+    if (!button) return;
+    button.disabled = true;
+    try {
+      await api("qss_paper_volumes", "PATCH",
+        "volume_id=eq." + encodeURIComponent(button.dataset.questionVolumePublish), {
+          is_published: button.dataset.state === "true",
+          updated_at: new Date().toISOString()
+        });
+      await loadAdmin();
+    } catch (err) {
+      alert("প্রকাশনার অবস্থা পরিবর্তন হয়নি: " + err.message);
+      button.disabled = false;
+    }
+  });
+}
+window.renderAdminQuestionVolumes();
 </script>
 </section>
