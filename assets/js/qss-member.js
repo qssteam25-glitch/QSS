@@ -229,7 +229,7 @@
     if(!el)return;
     const genderMap={"past-board":"past-gender","qvol-board":"qvol-gender","avol-board":"avol-gender","ans-board":"ans-gender","demand-board":"demand-gender","paper-board":"paper-gender"};
     const genderEl=$(genderMap[boardId]);if(genderEl)genderEl.disabled=!board;
-    const rows=cache.classes.filter(x=>(!board||x.board_name===board)&&(!gender||x.madrasa_gender===gender));
+    const rows=cache.classes.filter(x=>(!board||x.board_name===board)&&(!gender||x.madrasa_gender===gender||x.madrasa_gender==="both"));
     opts(el,rows,"class_name","class_name","শ্রেণি নির্বাচন করুন");
     el.disabled=!rows.length;
     refreshSubjects(boardId);
@@ -237,7 +237,7 @@
   function renderQuestionVolumeSubjects(){
     const board=$("qvol-board")?.value||"",gender=$("qvol-gender")?.value||"",klass=$("qvol-class")?.value||"",group=$("qvol-subject-options");
     if(!group)return;
-    const rows=cache.subjects.filter(x=>(!board||x.board===board)&&(!gender||x.madrasa_gender===gender)&&(!klass||x.class_name===klass));
+    const rows=cache.subjects.filter(x=>(!board||x.board===board)&&(!gender||x.madrasa_gender===gender||x.madrasa_gender==="both")&&(!klass||x.class_name===klass));
     const selected=new Set([...group.querySelectorAll("input:checked")].map(x=>x.value));
     group.innerHTML=rows.map(x=>'<label style="display:inline-flex;gap:6px;margin:4px 10px 4px 0"><input type="checkbox" value="'+esc(x.subject_name)+'" '+(selected.has(x.subject_name)?"checked":"")+' > '+esc(x.subject_name)+'</label>').join("")||'<small class="sub">আগে জামাত নির্বাচন করুন।</small>';
     group.querySelectorAll("input").forEach(x=>x.addEventListener("change",renderVolumes));
