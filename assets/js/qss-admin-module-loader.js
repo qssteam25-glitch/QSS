@@ -51,28 +51,45 @@
   const BASE = "/";
   const container = () => document.getElementById("admin-module-container");
 
-  async function loadOne(name) {
+  // Prevent duplicate module insertion when init/login events overlap.
+  const moduleLoads = new Map();
+  let loadAllPromise = null;
+
+  function loadOne(name) {
     const host = container();
-    if (!host || host.querySelector("#" + name)) return;
-    try {
-      const response = await fetch(BASE + name + ".html", { cache: "no-cache" });
-      if (!response.ok) {
-        console.warn("Module load failed:", name, response.status);
-        return;
+    if (!host || host.querySelector("#" + name)) return Promise.resolve();
+    if (moduleLoads.has(name)) return moduleLoads.get(name);
+
+    const task = (async () => {
+      try {
+        // Recheck after the in-flight guard is acquired.
+        if (host.querySelector("#" + name)) return;
+        const response = await fetch(BASE + name + ".html", { cache: "no-cache" });
+        if (!response.ok) {
+          console.warn("Module load failed:", name, response.status);
+          return;
+        }
+        const html = await response.text();
+        // Another load path may have inserted it while the response was pending.
+        if (host.querySelector("#" + name)) return;
+        const wrapper = document.createElement("div");
+        wrapper.innerHTML = html;
+        wrapper.querySelectorAll("script").forEach(oldScript => {
+          const script = document.createElement("script");
+          if (oldScript.src) script.src = oldScript.src;
+          else script.textContent = oldScript.textContent;
+          oldScript.parentNode.replaceChild(script, oldScript);
+        });
+        host.appendChild(wrapper);
+      } catch (error) {
+        console.warn("Module error:", name, error);
       }
-      const html = await response.text();
-      const wrapper = document.createElement("div");
-      wrapper.innerHTML = html;
-      wrapper.querySelectorAll("script").forEach(oldScript => {
-        const script = document.createElement("script");
-        if (oldScript.src) script.src = oldScript.src;
-        else script.textContent = oldScript.textContent;
-        oldScript.parentNode.replaceChild(script, oldScript);
-      });
-      host.appendChild(wrapper);
-    } catch (error) {
-      console.warn("Module error:", name, error);
-    }
+    })().finally(() => {
+      moduleLoads.delete(name);
+    });
+
+    moduleLoads.set(name, task);
+    return task;
   }
 
   function applyModulePermissions() {
@@ -86,14 +103,20 @@
     }
   }
 
-  async function loadAll() {
-    const host = container();
-    if (!host) return;
-    for (const name of MODULES) await loadOne(name);
-    if (window.getAdminSession?.() && typeof window.loadAdmin === "function") {
-      await window.loadAdmin();
-    }
-    applyModulePermissions();
+  function loadAll() {
+    if (loadAllPromise) return loadAllPromise;
+    loadAllPromise = (async () => {
+      const host = container();
+      if (!host) return;
+      for (const name of MODULES) await loadOne(name);
+      if (window.getAdminSession?.() && typeof window.loadAdmin === "function") {
+        await window.loadAdmin();
+      }
+      applyModulePermissions();
+    })().finally(() => {
+      loadAllPromise = null;
+    });
+    return loadAllPromise;
   }
 
   function denyAccess() {
