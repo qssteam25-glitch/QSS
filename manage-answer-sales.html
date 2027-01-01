@@ -106,37 +106,66 @@ window.renderAdminAnswerSalesUploadOptions = function () {
 window.renderAdminAnswerSales = async function () {
   const listings = cache.answer_marketplace_listings || [];
   const requests = cache.answer_purchase_requests || [];
-  const pendingListings = listings.filter(l => String(l.status || "").toLowerCase() === "pending");
+  const submissions = cache.answer_submissions || [];
+  const users = cache.users || [];
+  const submissionFor = listing => submissions.find(s => s.submission_id === listing?.submission_id) || {};
+  const userFor = userId => users.find(u => u.user_id === userId) || {};
+  const statusLabel = status => ({
+    approved: "অনুমোদিত • বিক্রয়ের জন্য উন্মুক্ত",
+    pending: "অনুমোদনের অপেক্ষায়",
+    rejected: "প্রত্যাখ্যাত"
+  }[String(status || "").toLowerCase()] || String(status || "অজানা"));
+
+  // Show every marketplace listing, not only pending rows. Resolve the submission
+  // and seller from the already-loaded admin cache instead of relying on an
+  // embedded relation that the current API query does not request.
   const listHost = $("admin-answer-listings");
   if (listHost) {
-    listHost.innerHTML = pendingListings.length
-      ? pendingListings.map(l => {
-          const s = l.answer_submissions || {};
-          return '<article class="paper-order-admin qss-pending-listing"><b>' + esc(s.subject_name || "উত্তরপত্র") + '</b>' +
-            '<div class="toolbar"><button class="btn btn-primary btn-small" data-listing-review="' + esc(l.listing_id) + '" data-state="approved">বিক্রয় অনুমোদন</button>' +
-            '<button class="btn btn-danger btn-small" data-listing-review="' + esc(l.listing_id) + '" data-state="rejected">বাতিল</button></div></article>';
-        }).join("")
-      : '<div class="empty">কোনো অপেক্ষমাণ বিক্রয় অনুমোদন নেই।</div>';
+    listHost.innerHTML = listings.length
+      ? '<div class="table-wrap"><table class="admin-order-table"><thead><tr>' +
+        '<th>উত্তরপত্র</th><th>বিক্রেতা</th><th>মূল্য</th><th>অবস্থা</th><th>তারিখ</th><th>কার্যক্রম</th>' +
+        '</tr></thead><tbody>' +
+        listings.map(l => {
+          const s = submissionFor(l);
+          const seller = userFor(l.seller_id);
+          const state = String(l.status || "").toLowerCase();
+          const action = state === "pending"
+            ? '<button class="btn btn-primary btn-small" data-listing-review="' + esc(l.listing_id) + '" data-state="approved">বিক্রয় অনুমোদন</button> ' +
+              '<button class="btn btn-danger btn-small" data-listing-review="' + esc(l.listing_id) + '" data-state="rejected">বাতিল</button>'
+            : "—";
+          return '<tr><td><b>' + esc(s.subject_name || "উত্তরপত্র") + '</b><br>' +
+            esc(s.exam_year || "—") + ' • ' + esc(s.board_name || "—") + ' • ' + esc(s.class_name || "—") +
+            '</td><td>' + esc(seller.name || "নাম পাওয়া যায়নি") + '<br>সদস্য কোড: ' +
+            esc(seller.member_code || seller.code || "—") + '</td>' +
+            '<td>৳' + Number(l.price || 0).toLocaleString("bn-BD") + '</td>' +
+            '<td>' + esc(statusLabel(state)) + (l.admin_note ? '<br><small>' + esc(l.admin_note) + '</small>' : '') + '</td>' +
+            '<td>' + (l.created_at ? new Date(l.created_at).toLocaleString("bn-BD") : "—") + '</td>' +
+            '<td>' + action + '</td></tr>';
+        }).join("") +
+        '</tbody></table></div>'
+      : '<div class="empty">এখনো কোনো মার্কেটপ্লেস তালিকা নেই।</div>';
   }
+
   const pending = requests.filter(r => String(r.status || "").toLowerCase() === "pending");
   const purchaseTable = items => items.length
     ? '<div class="table-wrap"><table class="admin-order-table"><thead><tr>' +
       '<th>উত্তরপত্র</th><th>ক্রেতা</th><th>মূল্য</th><th>পেমেন্ট তথ্য</th><th>তারিখ</th><th>অবস্থা</th><th>কার্যক্রম</th>' +
       '</tr></thead><tbody>' +
       items.map(r => {
-        const s = r.answer_marketplace_listings?.answer_submissions || {};
-        const u = (cache.users || []).find(x => x.user_id === r.buyer_id) || {};
+        const listing = listings.find(l => l.listing_id === r.listing_id);
+        const s = submissionFor(listing);
+        const u = userFor(r.buyer_id);
         const status = String(r.status || "").toLowerCase();
         const action = status === "pending"
           ? '<button class="btn btn-primary btn-small" data-purchase-review="' + esc(r.request_id) + '" data-state="approved">যাচাই ও অনুমোদন</button>' +
             '<button class="btn btn-danger btn-small" data-purchase-review="' + esc(r.request_id) + '" data-state="rejected">বাতিল</button>'
           : '—';
         return '<tr><td><b>' + esc(s.subject_name || "উত্তরপত্র") + '</b><br>' +
-          esc(s.class_name || "—") + ' • ' + esc(s.exam_year || "") + '</td>' +
-          '<td>' + esc(u.name || "—") + '<br>সদস্য কোড: ' + esc(u.member_code || "কোড তৈরি হয়নি") + '<br>' + esc(u.mobile || "—") + '</td>' +
+          esc(s.class_name || "—") + ' • ' + esc(s.exam_year || "—") + '</td>' +
+          '<td>' + esc(u.name || "—") + '<br>সদস্য কোড: ' + esc(u.member_code || u.code || "কোড তৈরি হয়নি") + '<br>' + esc(u.mobile || "—") + '</td>' +
           '<td>৳' + Number(r.amount || 0).toLocaleString("bn-BD") + '</td>' +
           '<td>' + esc(r.payment_method || "—") + '<br>TrxID: <b>' + esc(r.transaction_id || "—") + '</b><br>প্রেরক: ' + esc(r.sender_mobile || "—") + '</td>' +
-          '<td>' + new Date(r.created_at).toLocaleString("bn-BD") + '</td>' +
+          '<td>' + (r.created_at ? new Date(r.created_at).toLocaleString("bn-BD") : "—") + '</td>' +
           '<td><span class="badge ' + (status === "approved" ? "ok" : status === "rejected" ? "off" : "wait") + '">' +
             (status === "approved" ? "অনুমোদিত" : status === "rejected" ? "বাতিল" : "পেন্ডিং") + '</span></td>' +
           '<td>' + action + '</td></tr>';
@@ -151,20 +180,21 @@ window.renderAdminAnswerSales = async function () {
       '<h4><span>📋</span><span>সকল ক্রয় অনুরোধ (' + requests.length + ')</span></h4>' +
       purchaseTable(requests);
   }
+
   const earnings = cache.answer_seller_earnings || [];
   const earnHost = $("admin-answer-earnings");
   if (earnHost) {
     earnHost.innerHTML = earnings.length
       ? earnings.map(x => {
-          const seller = (cache.users || []).find(u => u.user_id === x.seller_id) || {};
-          const sub = (cache.answer_submissions || []).find(s => s.submission_id === x.submission_id) || {};
+          const seller = userFor(x.seller_id);
+          const sub = submissions.find(s => s.submission_id === x.submission_id) || {};
           return '<article class="paper-order-admin"><b>' + esc(sub.subject_name || "উত্তরপত্র") + '</b>' +
             '<p>বিক্রেতা: ' + esc(seller.name || "নাম পাওয়া যায়নি") +
-            ' • সদস্য কোড: ' + esc(seller.member_code || qssMemberCode(x.seller_id)) +
-            ' • পাওনা ৳' + Number(x.amount).toLocaleString("bn-BD") +
+            ' • সদস্য কোড: ' + esc(seller.member_code || seller.code || qssMemberCode(x.seller_id)) +
+            ' • পাওনা ৳' + Number(x.amount || 0).toLocaleString("bn-BD") +
             ' • ' + (x.payout_status === "paid" ? "পরিশোধিত" : "অপেক্ষমাণ") + '</p>' +
             (x.payout_status === "pending"
-              ? '<button class="btn btn-primary btn-small" data-payout-paid="' + x.earning_id + '">পরিশোধ সম্পন্ন</button>'
+              ? '<button class="btn btn-primary btn-small" data-payout-paid="' + esc(x.earning_id) + '">পরিশোধ সম্পন্ন</button>'
               : '') + '</article>';
         }).join("")
       : '<div class="empty">কোনো বিক্রয় আয় নেই।</div>';
@@ -172,7 +202,6 @@ window.renderAdminAnswerSales = async function () {
   if (typeof renderAdminAnswerSalesUploadOptions === "function") renderAdminAnswerSalesUploadOptions();
   if (typeof renderAdminAnswerVolumes === "function") renderAdminAnswerVolumes();
 };
-
 if (!window.__qssAnswerSalesActionsBound) {
   window.__qssAnswerSalesActionsBound = true;
   document.addEventListener("click", async e => {
