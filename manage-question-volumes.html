@@ -314,7 +314,16 @@ if (!window.__qssQuestionVolumesAdminBound) {
   });
 }
 window.renderAdminQuestionVolumeOptions = function () {
-  document.querySelectorAll('[data-volume-create="question"]').forEach(renderQssQuestionVolumeOptions);
+  const forms = document.querySelectorAll('[data-volume-create="question"]');
+  forms.forEach(form => {
+    // Always read from the shared, freshly populated cache.
+    if (window.cache) {
+      if (!window.cache.paper_boards?.length && cache.paper_boards?.length) window.cache.paper_boards = cache.paper_boards;
+      if (!window.cache.paper_classes?.length && cache.paper_classes?.length) window.cache.paper_classes = cache.paper_classes;
+      if (!window.cache.paper_subjects?.length && cache.paper_subjects?.length) window.cache.paper_subjects = cache.paper_subjects;
+    }
+    renderQssQuestionVolumeOptions(form);
+  });
 };
 window.renderAdminQuestionVolumes();
 window.renderAdminQuestionVolumeOptions();
