@@ -15,7 +15,7 @@
   const api = (...args) => window.api(...args);
   const cache = {
     profile:null, boards:[], classes:[], subjects:[], settings:{}, submissions:[], demands:[],
-    orders:[], paperPurchases:[], volumePurchases:[], listings:[], answerRequests:[], purchasesAccess:[], listingAnswers:[],
+    orders:[], paperPurchases:[], volumePurchases:[], listings:[], answerRequests:[], purchasesAccess:[], listingAnswers:[], sellerEarnings:[],
     pastPapers:[], volumes:[], volumeItems:[], notifications:[], tickets:[], favorites:[], downloads:[],
     invoices:[], questions:[], practiceHistory:[], library:[], books:[], publishedQuestions:[], notices:[]
   };
@@ -72,7 +72,7 @@
     const s=await validateMemberSession();
     userId=s.user.id;
     const [profile,boards,classes,subjects,submissions,demands,orders,papers,volPurchases,
-      listings,answerRequests,purchasesAccess,past,volumes,volumeItems,notifications,tickets,favorites,downloads,invoices,questions,
+      listings,answerRequests,purchasesAccess,sellerEarnings,past,volumes,volumeItems,notifications,tickets,favorites,downloads,invoices,questions,
       practiceHistory,library,books,publishedQuestions,notices]=await Promise.all([
       loadRows("users",qs({select:"*",user_id:"eq."+userId})),
       loadRows("paper_boards","select=*&is_active=eq.true&order=sort_order.asc,board_name.asc"),
@@ -83,9 +83,10 @@
       loadRows("question_paper_orders",qs({select:"*",user_id:"eq."+userId,order:"created_at.desc"})),
       loadRows("qss_paper_purchases",qs({select:"*",user_id:"eq."+userId,order:"created_at.desc"})),
       loadRows("qss_volume_purchases",qs({select:"*",user_id:"eq."+userId,order:"created_at.desc"})),
-      loadRows("answer_marketplace_listings","select=*&status=eq.approved&order=created_at.desc"),
+      loadRows("answer_marketplace_listings","select=*&order=created_at.desc"),
       loadRows("answer_purchase_requests",qs({select:"*",buyer_id:"eq."+userId,order:"created_at.desc"})),
       loadRows("answer_purchase_access",qs({select:"*",buyer_id:"eq."+userId,order:"granted_at.desc"})),
+      loadRows("answer_seller_earnings",qs({select:"*",seller_id:"eq."+userId,order:"created_at.desc"})),
       loadRows("qss_past_papers","select=*&is_published=eq.true&order=created_at.desc"),
       loadRows("qss_paper_volumes","select=*&is_published=eq.true&order=created_at.desc"),
       loadRows("qss_paper_volume_items","select=volume_id,paper_id"),
@@ -103,7 +104,7 @@
     ]);
     cache.profile=profile[0]||null; cache.boards=boards; cache.classes=classes; cache.subjects=subjects;
     cache.submissions=submissions; cache.demands=demands; cache.orders=orders; cache.paperPurchases=papers;
-    cache.volumePurchases=volPurchases; cache.listings=listings; cache.answerRequests=answerRequests; cache.purchasesAccess=purchasesAccess; cache.pastPapers=past; cache.volumes=volumes; cache.volumeItems=volumeItems;
+    cache.volumePurchases=volPurchases; cache.listings=listings; cache.answerRequests=answerRequests; cache.purchasesAccess=purchasesAccess; cache.sellerEarnings=sellerEarnings; cache.pastPapers=past; cache.volumes=volumes; cache.volumeItems=volumeItems;
     cache.notifications=notifications; cache.tickets=tickets; cache.favorites=favorites; cache.downloads=downloads;
     cache.invoices=invoices; cache.questions=questions; cache.practiceHistory=practiceHistory; cache.library=library; cache.books=books; cache.publishedQuestions=publishedQuestions; cache.notices=notices;
     await loadSettings();
@@ -316,6 +317,22 @@
       const action=own?"আপনার প্রকাশিত উত্তরপত্র":access?'<button class="btn btn-primary btn-small" data-answer-open="'+esc(l.submission_id)+'">উত্তরপত্র খুলুন</button>':request?.status==="pending"?"আপনার পেমেন্ট যাচাইাধীন":request?.status==="rejected"?"অনুরোধ প্রত্যাখ্যাত • প্রশাসনের সঙ্গে যোগাযোগ করুন":'<button class="btn btn-primary btn-small" data-answer-buy="'+esc(l.listing_id)+'">ক্রয় / পেমেন্ট</button>';
       return '<article class="paper-order-card"><h4>'+esc(s.subject_name)+'</h4><p>'+esc(s.exam_year)+' • '+esc(s.board_name||"")+' • '+esc(s.class_name)+' • '+esc(s.answer_type)+'</p><b>'+money(l.price)+'</b><p>'+action+'</p><button class="btn btn-soft btn-small" data-favorite-type="answer" data-favorite-id="'+esc(l.listing_id)+'">☆ সংরক্ষণ</button></article>';
     }).join(""):'<div class="empty">এখনো কোনো অনুমোদিত উত্তরপত্র প্রকাশিত হয়নি।</div>';
+    const ownApproved=cache.submissions.filter(s=>s.status==="approved");
+    const listingSelect=$("listing-submission");
+    if(listingSelect){
+      const current=listingSelect.value;
+      listingSelect.innerHTML='<option value="">উত্তরপত্র নির্বাচন করুন</option>'+ownApproved.map(s=>'<option value="'+esc(s.submission_id)+'">'+esc(s.subject_name||"উত্তরপত্র")+' • '+esc(s.exam_year||"")+' • '+esc(s.class_name||"")+'</option>').join("");
+      if(ownApproved.some(s=>s.submission_id===current))listingSelect.value=current;
+    }
+    const sales=$("my-answer-sales");
+    const ownListings=cache.listings.filter(l=>l.seller_id===userId);
+    if(sales)sales.innerHTML=ownListings.length?ownListings.map(l=>{
+      const s=cache.listingAnswers.find(x=>x.submission_id===l.submission_id)||{};
+      const label=({approved:"অনুমোদিত • ক্রয়ের জন্য উন্মুক্ত",pending:"অ্যাডমিন অনুমোদনের অপেক্ষায়",rejected:"প্রত্যাখ্যাত"}[String(l.status||"").toLowerCase()]||l.status||"অবস্থা অজানা");
+      return '<article class="paper-order-card"><b>'+esc(s.subject_name||"উত্তরপত্র")+' • '+esc(s.exam_year||"")+'</b><p>'+esc(s.board_name||"")+' • '+esc(s.class_name||"")+'</p><p>বিক্রয় মূল্য: '+money(l.price)+' • অবস্থা: '+esc(label)+'</p>'+(l.admin_note?'<p>'+esc(l.admin_note)+'</p>':"")+'</article>';
+    }).join(""):'<div class="empty">এখনো কোনো উত্তরপত্র বিক্রির জন্য জমা দেননি।</div>';
+    const earnings=$("my-answer-earnings");
+    if(earnings)earnings.innerHTML=cache.sellerEarnings.length?cache.sellerEarnings.map(x=>'<article class="paper-order-card"><b>'+money(x.amount)+'</b><p>'+(x.payout_status==="paid"?"পরিশোধিত":"পরিশোধ অপেক্ষমাণ")+' • '+date(x.created_at)+'</p>'+(x.payout_note?'<p>'+esc(x.payout_note)+'</p>':"")+'</article>').join(""):'<div class="empty">এখনো কোনো বিক্রয় আয় নেই।</div>';
     const req=$("my-answer-purchases");
     if(req)req.innerHTML=(cache.answerRequests||[]).length?cache.answerRequests.map(x=>'<p class="paper-order-card">অর্ডার '+esc(x.display_order_no||"")+' • '+money(x.amount)+' • '+esc(x.status)+'</p>').join(""):'<div class="empty">কোনো ক্রয় অনুরোধ নেই।</div>';
     const purchased=$("my-purchased-answers");
@@ -791,6 +808,23 @@ function memberInvoicePrint(inv, autoPrint = true) {
     status("member-avatar-status","ছবি আপলোড হচ্ছে…");
     try{await uploadMemberAvatar(file);}catch(err){status("member-avatar-status",err.message,true);alert(err.message);}
     finally{input.value="";}
+  });
+  $("answer-listing-form")?.addEventListener("submit",async e=>{
+    e.preventDefault();
+    if(!requireApproved())return;
+    const form=e.currentTarget,button=form.querySelector('button[type="submit"]');
+    const submissionId=$("listing-submission")?.value,price=Number($("listing-price")?.value);
+    if(!submissionId||!Number.isFinite(price)||price<=0){status("listing-status","অনুমোদিত উত্তরপত্র ও সঠিক মূল্য নির্বাচন করুন।",true);return;}
+    const submission=cache.submissions.find(x=>x.submission_id===submissionId&&x.status==="approved");
+    if(!submission){status("listing-status","শুধু আপনার অনুমোদিত উত্তরপত্র বিক্রির জন্য জমা দিতে পারবেন।",true);return;}
+    if(cache.listings.some(x=>x.submission_id===submissionId&&x.seller_id===userId&&["pending","approved"].includes(String(x.status).toLowerCase()))){status("listing-status","এই উত্তরপত্রের বিক্রির আবেদন আগে থেকেই রয়েছে।",true);return;}
+    if(button)button.disabled=true;
+    status("listing-status","বিক্রির আবেদন জমা হচ্ছে…");
+    try{
+      await api("answer_marketplace_listings","POST","",{submission_id:submissionId,seller_id:userId,price,status:"pending"},false);
+      form.reset();status("listing-status","বিক্রির আবেদন জমা হয়েছে। অ্যাডমিন অনুমোদনের পর মার্কেটপ্লেসে দেখা যাবে।");await loadMemberData();
+    }catch(err){status("listing-status","জমা হয়নি: "+err.message,true);}
+    finally{if(button)button.disabled=false;}
   });
   $("answer-submission-form")?.addEventListener("submit",e=>{e.preventDefault();saveAnswer(true).catch(err=>status("ans-status",err.message,true));});
   $("ans-save-draft")?.addEventListener("click",()=>saveAnswer(false).catch(err=>status("ans-status",err.message,true)));
