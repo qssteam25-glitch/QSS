@@ -1152,7 +1152,10 @@
       // load public + member data
       await loadPublic().catch(() => {});
     }
-    if ((page === "super-admin-hub" || page === "admin") && adminSession) {
+    // The super-admin hub loader owns module initialization and calls loadAdmin()
+    // only after every permission-aware module has registered its cfg/render functions.
+    // Loading here first creates a race where cfg-driven tables can remain blank.
+    if (page === "admin" && adminSession) {
       await loadAdmin().catch((e) => console.warn("loadAdmin", e));
     }
   }
