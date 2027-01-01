@@ -345,74 +345,153 @@
   };
 
   /* ---------- Load admin data ---------- */
+  let adminLoadPromise = null;
   async function loadAdmin() {
     if (!adminSession) return;
-    const safe = (table, query) => api(table, "GET", query || "select=*").catch(() => []);
-    const [
-      users, questions, books, categories, marhala, settings, orders, payments,
-      promo, practice, support, library, notifications, homepage, audit,
-      adminRows, downloads, invoices, invoiceProfiles, orderHistory,
-      boards, classes, subjects, pastPapers, paperPurchases, paperVolumes,
-      paperVolumeItems, answerVolumes, answerVolumeItems, volumePurchases,
-      answerSubmissions, answerItems, listings, purchaseReqs, earnings,
-      paperOrders, memberDemands
-    ] = await Promise.all([
-      safe("users"), safe("questions"), safe("books"), safe("categories"), safe("marhala"),
-      safe("settings"), safe("orders"), safe("payments"), safe("promo_codes"),
-      safe("qss_practice_questions"), safe("qss_support_tickets"), safe("qss_library_resources"),
-      safe("qss_notifications"), safe("qss_homepage_content"), safe("qss_audit_logs"),
-      [], // qss_admin_accounts is intentionally blocked by RLS; permissions come from the secure RPC below.
-      safe("qss_download_logs", "select=*&order=created_at.desc&limit=100"),
-      safe("qss_invoices", "select=*&order=created_at.desc"), safe("users", "select=user_id,name,member_code,code,mobile,email"),
-      safe("qss_order_status_history", "select=*&order=created_at.desc&limit=500"),
-      safe("paper_boards", "select=*&order=sort_order.asc"), safe("paper_classes", "select=*&order=sort_order.asc"),
-      safe("paper_subjects", "select=*&order=subject_name.asc"),
-      safe("qss_past_papers", "select=*&order=created_at.desc"), safe("qss_paper_purchases", "select=*&order=created_at.desc"),
-      safe("qss_paper_volumes", "select=*&order=created_at.desc"), safe("qss_paper_volume_items", "select=*"),
-      [], safe("qss_answer_volume_items", "select=*"),
-      safe("qss_volume_purchases", "select=*&order=created_at.desc"),
-      safe("answer_submissions", "select=*&order=created_at.desc"), safe("answer_submission_items", "select=*"),
-      safe("answer_marketplace_listings", "select=*&order=created_at.desc"),
-      safe("answer_purchase_requests", "select=*&order=created_at.desc"),
-      safe("answer_seller_earnings", "select=*&order=created_at.desc"),
-      safe("question_paper_orders", "select=*&order=created_at.desc"),
-      safe("qss_member_demands", "select=*&order=created_at.desc"),
-    ]);
-    const adminAccess = await api("rpc/qss_my_admin_permissions", "POST", "", {}).catch(() => null);
-    const admins = adminAccess ? [adminAccess] : [];
-    Object.assign(cache, {
-      users, questions, books, categories, marhala, settings, orders, payments,
-      promo_codes: promo, qss_practice_questions: practice, qss_support_tickets: support,
-      qss_library_resources: library, qss_notifications: notifications,
-      qss_homepage_content: homepage, qss_audit_logs: audit,
-      qss_admin_accounts: admins, qss_download_logs: downloads,
-      qss_invoices: invoices, qss_invoice_profiles: invoiceProfiles,
-      qss_order_status_history: orderHistory,
-      paper_boards: boards, paper_classes: classes, paper_subjects: subjects,
-      qss_past_papers: pastPapers, qss_paper_purchases: paperPurchases,
-      qss_paper_volumes: paperVolumes, qss_paper_volume_items: paperVolumeItems,
-      qss_answer_volumes: answerVolumes, qss_answer_volume_items: answerVolumeItems,
-      qss_volume_purchases: volumePurchases,
-      answer_submissions: answerSubmissions, answer_submission_items: answerItems,
-      answer_marketplace_listings: listings, answer_purchase_requests: purchaseReqs,
-      answer_seller_earnings: earnings, question_paper_orders: paperOrders,
-      qss_member_demands: memberDemands,
-    });
-    // Render registered modules after the shared cache has been populated.
-    Object.keys(window).forEach((k) => {
-      if (/^renderAdmin|^renderUser|^renderPaper|^loadPaper/.test(k) && typeof window[k] === "function") {
-        try { window[k](); } catch (e) { console.warn("render error", k, e); }
+    if (adminLoadPromise) return adminLoadPromise;
+
+    adminLoadPromise = (async () => {
+      const loadErrors = [];
+      const safe = async (table, query) => {
+        try {
+          const rows = await api(table, "GET", query || "select=*");
+          return Array.isArray(rows) ? rows : (rows == null ? [] : [rows]);
+        } catch (error) {
+          loadErrors.push({ table, message: error?.message || String(error) });
+          console.warn("QSS admin data load failed:", table, error);
+          return [];
+        }
+      };
+      const [
+        users, questions, books, categories, marhala, settings, orders, payments,
+        promo, practice, support, library, notifications, homepage, audit,
+        adminRows, downloads, invoices, invoiceProfiles, orderHistory,
+        boards, classes, subjects, pastPapers, paperPurchases, paperVolumes,
+        paperVolumeItems, answerVolumes, answerVolumeItems, volumePurchases,
+        answerSubmissions, answerItems, listings, purchaseReqs, earnings,
+        paperOrders, memberDemands
+      ] = await Promise.all([
+        safe("users"), safe("questions"), safe("books"), safe("categories"), safe("marhala"),
+        safe("settings"), safe("orders"), safe("payments"), safe("promo_codes"),
+        safe("qss_practice_questions"), safe("qss_support_tickets"), safe("qss_library_resources"),
+        safe("qss_notifications"), safe("qss_homepage_content"), safe("qss_audit_logs"),
+        Promise.resolve([]), // Admin account details are intentionally retrieved only through the secure RPC.
+        safe("qss_download_logs", "select=*&order=created_at.desc&limit=100"),
+        safe("qss_invoices", "select=*&order=created_at.desc"), safe("users", "select=user_id,name,member_code,code,mobile,email"),
+        safe("qss_order_status_history", "select=*&order=created_at.desc&limit=500"),
+        safe("paper_boards", "select=*&order=sort_order.asc"), safe("paper_classes", "select=*&order=sort_order.asc"),
+        safe("paper_subjects", "select=*&order=subject_name.asc"),
+        safe("qss_past_papers", "select=*&order=created_at.desc"), safe("qss_paper_purchases", "select=*&order=created_at.desc"),
+        safe("qss_paper_volumes", "select=*&order=created_at.desc"), safe("qss_paper_volume_items", "select=*"),
+        Promise.resolve([]), safe("qss_answer_volume_items", "select=*"),
+        safe("qss_volume_purchases", "select=*&order=created_at.desc"),
+        safe("answer_submissions", "select=*&order=created_at.desc"), safe("answer_submission_items", "select=*"),
+        safe("answer_marketplace_listings", "select=*&order=created_at.desc"),
+        safe("answer_purchase_requests", "select=*&order=created_at.desc"),
+        safe("answer_seller_earnings", "select=*&order=created_at.desc"),
+        safe("question_paper_orders", "select=*&order=created_at.desc"),
+        safe("qss_member_demands", "select=*&order=created_at.desc"),
+      ]);
+
+      let adminAccess = null;
+      try {
+        adminAccess = await api("rpc/qss_my_admin_permissions", "POST", "", {});
+      } catch (error) {
+        loadErrors.push({ table: "rpc/qss_my_admin_permissions", message: error?.message || String(error) });
+        console.warn("QSS admin permission refresh failed:", error);
       }
-    });
-    // Explicitly refresh dependent dropdowns last: question-volume options also use
-    // the class/subject datasets prepared by the past-paper module.
-    try { window.renderAdminPastPapers?.(); } catch (e) { console.warn("past-paper options refresh failed", e); }
-    try { window.renderAdminQuestionVolumeOptions?.(); } catch (e) { console.warn("question-volume options refresh failed", e); }
-    try { window.renderAdminAnswerUploadOptions?.(); } catch (e) { console.warn("answer-volume options refresh failed", e); }
-    renderStats();
-    document.querySelectorAll("[data-super-admin-only]").forEach((el) => {
-      el.hidden = !isSuperAdmin();
-    });
+      const admins = adminAccess ? [adminAccess] : [];
+      Object.assign(cache, {
+        users, questions, books, categories, marhala, settings, orders, payments,
+        promo_codes: promo, qss_practice_questions: practice, qss_support_tickets: support,
+        qss_library_resources: library, qss_notifications: notifications,
+        qss_homepage_content: homepage, qss_audit_logs: audit,
+        qss_admin_accounts: admins, qss_download_logs: downloads,
+        qss_invoices: invoices, qss_invoice_profiles: invoiceProfiles,
+        qss_order_status_history: orderHistory,
+        paper_boards: boards, paper_classes: classes, paper_subjects: subjects,
+        qss_past_papers: pastPapers, qss_paper_purchases: paperPurchases,
+        qss_paper_volumes: paperVolumes, qss_paper_volume_items: paperVolumeItems,
+        qss_answer_volumes: answerVolumes, qss_answer_volume_items: answerVolumeItems,
+        qss_volume_purchases: volumePurchases,
+        answer_submissions: answerSubmissions, answer_submission_items: answerItems,
+        answer_marketplace_listings: listings, answer_purchase_requests: purchaseReqs,
+        answer_seller_earnings: earnings, question_paper_orders: paperOrders,
+        qss_member_demands: memberDemands,
+      });
+
+      const renderErrors = [];
+      Object.keys(window).forEach((key) => {
+        if (/^renderAdmin|^renderUser|^renderPaper|^loadPaper/.test(key) && typeof window[key] === "function") {
+          try { window[key](); }
+          catch (error) {
+            renderErrors.push(key);
+            console.warn("QSS admin render failed:", key, error);
+          }
+        }
+      });
+
+      // Generic cfg-driven modules (boards, classes, subjects, books, orders, etc.)
+      // must be rendered explicitly after all module scripts have registered their configs.
+      Object.keys(cfg).forEach((key) => {
+        const host = $("table-" + key);
+        if (!host) return;
+        try {
+          const tableName = TABLE_MAP[key] || key;
+          renderTable(key, Array.isArray(cache[tableName]) ? cache[tableName] : []);
+        } catch (error) {
+          renderErrors.push("table-" + key);
+          console.warn("QSS generic table render failed:", key, error);
+        }
+      });
+
+      // Refresh dependent dropdowns after the source datasets have been loaded.
+      try { window.renderAdminPastPapers?.(); } catch (error) { renderErrors.push("past-papers-options"); console.warn(error); }
+      try { window.renderAdminQuestionVolumeOptions?.(); } catch (error) { renderErrors.push("question-volume-options"); console.warn(error); }
+      try { window.renderAdminAnswerUploadOptions?.(); } catch (error) { renderErrors.push("answer-volume-options"); console.warn(error); }
+
+      renderStats();
+      document.querySelectorAll("[data-super-admin-only]").forEach((element) => {
+        element.hidden = !isSuperAdmin();
+      });
+
+      const syncStatus = $("sync-status");
+      if (syncStatus) {
+        if (loadErrors.length || renderErrors.length) {
+          const failedTables = [...new Set(loadErrors.map((item) => item.table))];
+          syncStatus.textContent =
+            "ডাটা আংশিক লোড হয়েছে। ব্যর্থ ডাটা: " +
+            (failedTables.length ? failedTables.join(", ") : "রেন্ডারিং") +
+            (renderErrors.length ? "। রেন্ডার সমস্যা: " + renderErrors.join(", ") : "") +
+            "। বিস্তারিত জানতে ব্রাউজার কনসোল দেখুন।";
+          syncStatus.classList.add("error");
+          syncStatus.classList.remove("success");
+        } else {
+          syncStatus.textContent = "ডাটাবেজের তথ্য সফলভাবে লোড ও প্রদর্শন করা হয়েছে।";
+          syncStatus.classList.add("success");
+          syncStatus.classList.remove("error");
+        }
+      }
+
+      window.qssAdminLoadDiagnostics = {
+        loadedAt: new Date().toISOString(),
+        failedTables: loadErrors.map((item) => ({ table: item.table, message: item.message })),
+        renderErrors,
+        counts: {
+          users: users.length, questions: questions.length, books: books.length,
+          orders: orders.length, payments: payments.length, boards: boards.length,
+          classes: classes.length, subjects: subjects.length,
+          pastPapers: pastPapers.length, paperVolumes: paperVolumes.length,
+          answerSubmissions: answerSubmissions.length, supportTickets: support.length,
+        },
+      };
+    })();
+
+    try {
+      return await adminLoadPromise;
+    } finally {
+      adminLoadPromise = null;
+    }
   }
   window.loadAdmin = loadAdmin;
 
