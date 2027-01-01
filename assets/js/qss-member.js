@@ -308,7 +308,7 @@
     const subj=$("avm-subject");
     if(subj&&subj.options.length<=1){const subjects=[...new Set(cache.listingAnswers.map(x=>x.subject_name).filter(Boolean))].sort().map(x=>({name:x}));opts(subj,subjects,"name","name","সকল বিষয়");}
     f.subject_name=subj?.value||"";
-    const rows=cache.listings.filter(l=>{const s=cache.listingAnswers.find(x=>x.submission_id===l.submission_id);return s&&Object.entries(f).every(([k,v])=>!v||String(s[k]||"")===v);});
+    const rows=cache.listings.filter(l=>(String(l.status||"").toLowerCase()==="approved"||l.seller_id===userId)).filter(l=>{const s=cache.listingAnswers.find(x=>x.submission_id===l.submission_id);return s&&Object.entries(f).every(([k,v])=>!v||String(s[k]||"")===v);});
     host.innerHTML=rows.length?rows.map(l=>{
       const s=cache.listingAnswers.find(x=>x.submission_id===l.submission_id);
       const access=cache.purchasesAccess?.some(x=>x.listing_id===l.listing_id);
