@@ -115,6 +115,31 @@
     renderAll();
   }
 
+  async function uploadMemberAvatar(file){
+    const session=window.getMemberSession?.();
+    if(!session?.access_token||!userId)throw new Error("আবার লগইন করুন।");
+    const allowed={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"};
+    if(!file||!allowed[file.type]||file.size>2097152)throw new Error("JPG, PNG বা WebP ছবি দিন (সর্বোচ্চ ২ MB)।");
+    const path=userId+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+allowed[file.type];
+    const base=String(window.SUPABASE_URL||"").replace(/\/$/,"");
+    const headers={apikey:window.SUPABASE_ANON_KEY,Authorization:"Bearer "+session.access_token};
+    const uploaded=await fetch(base+"/storage/v1/object/member-avatars/"+path,{method:"POST",headers:{...headers,"Content-Type":file.type,"x-upsert":"false"},body:file});
+    if(!uploaded.ok)throw new Error("ছবি আপলোড হয়নি: "+(await uploaded.text()).slice(0,200));
+    const saved=await fetch(base+"/rest/v1/rpc/qss_set_member_avatar",{method:"POST",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify({p_avatar_path:path})});
+    if(!saved.ok){
+      await fetch(base+"/storage/v1/object/member-avatars/"+path,{method:"DELETE",headers}).catch(()=>{});
+      throw new Error("প্রোফাইল সংরক্ষণ হয়নি: "+(await saved.text()).slice(0,180));
+    }
+    const previous=cache.profile?.avatar_path;
+    cache.profile={...cache.profile,avatar_path:path};
+    renderMemberProfile();
+    if(previous){
+      const oldPath=String(previous).split("/").map(encodeURIComponent).join("/");
+      fetch(base+"/storage/v1/object/member-avatars/"+oldPath,{method:"DELETE",headers}).catch(()=>{});
+    }
+    status("member-avatar-status","প্রোফাইল ছবি পরিবর্তন হয়েছে।");
+  }
+
   function renderMemberProfile(){
     const p=cache.profile||{},name=p.name||window.getMemberSession?.()?.user?.user_metadata?.full_name||"সদস্য";
     const put=(id,value)=>{const el=$(id);if(el)el.textContent=value||"—";};
@@ -760,6 +785,12 @@ function memberInvoicePrint(inv, autoPrint = true) {
       else if(b.dataset.previewInvoice){const invoice=cache.invoices.find(x=>x.invoice_id===b.dataset.previewInvoice);if(invoice)memberInvoicePrint(invoice,false);}
       else if(b.dataset.printInvoice){const invoice=cache.invoices.find(x=>x.invoice_id===b.dataset.printInvoice);if(invoice)memberInvoicePrint(invoice,true);}
     }catch(err){alert(err.message||"অনুরোধ সম্পন্ন হয়নি");}
+  });
+  $("member-avatar-file")?.addEventListener("change",async e=>{
+    const input=e.target,file=input.files?.[0];if(!file)return;
+    status("member-avatar-status","ছবি আপলোড হচ্ছে…");
+    try{await uploadMemberAvatar(file);}catch(err){status("member-avatar-status",err.message,true);alert(err.message);}
+    finally{input.value="";}
   });
   $("answer-submission-form")?.addEventListener("submit",e=>{e.preventDefault();saveAnswer(true).catch(err=>status("ans-status",err.message,true));});
   $("ans-save-draft")?.addEventListener("click",()=>saveAnswer(false).catch(err=>status("ans-status",err.message,true)));
