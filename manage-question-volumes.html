@@ -261,7 +261,7 @@ window.renderAdminQuestionVolumes = function () {
       const paid = purchases.filter(p => p.volume_id === v.volume_id && String(p.status || "").toLowerCase() === "approved").length;
       return '<tr><td>' + esc(v.exam_year || "—") + '</td>' +
         '<td>' + esc(v.board_name || "—") + '</td><td>' + esc(v.class_name || "—") + '</td>' +
-        '<td><strong>' + linked.length.toLocaleString("bn-BD") + 'টি</strong>' +
+        '<td>' +
           (paperRows.length ? '<div class="qss-volume-linked-papers">' + paperRows.map(({link,paper}) =>
             '<div class="qss-volume-linked-paper"><span>' + esc(paper ? (paper.title || paper.subject_name || "প্রশ্নপত্র") : "সংযুক্ত রেকর্ড পাওয়া যায়নি") + '</span>' +
             (paper ? '<button type="button" class="btn btn-soft btn-small" data-question-volume-preview="' + esc(paper.paper_id) + '">PDF দেখুন</button>' : '') +
