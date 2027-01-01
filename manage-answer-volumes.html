@@ -53,7 +53,7 @@ window.renderAdminAnswerUploadOptions = function () {
   };
   const renderSubjects = (preferred = subject.value) => {
     const names = [...new Set((cache.paper_subjects || []).filter(x =>
-      x.is_active !== false && x.madrasa_gender === gender.value &&
+      x.is_active !== false && (x.madrasa_gender === gender.value || x.madrasa_gender === "both") &&
       x.board === board.value && x.class_name === klass.value
     ).map(x => x.subject_name).filter(Boolean))].sort((a, b) => a.localeCompare(b, "bn"));
     fill(subject, "বিষয় নির্বাচন করুন", names, preferred);
@@ -61,7 +61,7 @@ window.renderAdminAnswerUploadOptions = function () {
   };
   const renderClasses = (preferred = klass.value) => {
     const names = [...new Set(activeClasses.filter(x =>
-      x.madrasa_gender === gender.value && x.board_name === board.value
+      (x.madrasa_gender === gender.value || x.madrasa_gender === "both") && x.board_name === board.value
     ).sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0)).map(x => x.class_name).filter(Boolean))];
     fill(klass, "শ্রেণী নির্বাচন করুন", names, preferred);
     klass.disabled = !gender.value || !board.value || !names.length;
