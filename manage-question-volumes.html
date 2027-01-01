@@ -71,9 +71,11 @@ document.querySelectorAll('[data-volume-create="question"]').forEach(form => {
  form.elements.madrasa_gender?.addEventListener("change", () => updateQssVolumeClassOptions(form));
  form.elements.class_name?.addEventListener("change", () => updateQssVolumeClassOptions(form));
 });
-document.querySelectorAll("[data-volume-create]").forEach(form => form.addEventListener("submit", async e => {
+document.addEventListener("submit", async e => {
+ const form = e.target.closest("[data-volume-create]");
+ if (!form) return;
  e.preventDefault();
- const btn = e.submitter;
+ const btn = e.submitter || form.querySelector('[type="submit"]');
  const type = form.dataset.volumeCreate;
  const year = form.elements.exam_year.value.trim();
  const board = form.elements.board_name.value;
@@ -95,6 +97,10 @@ document.querySelectorAll("[data-volume-create]").forEach(form => form.addEventL
    alert("অন্তত একটি নতুন PDF আপলোড করুন অথবা অনুমোদিত PDF তালিকা থেকে নির্বাচন করুন।");
    return;
  }
+ if (type === "answer" && newFiles.length && selectedIds.length) {
+   alert("একটি ভলিউমে একটি PDF-ই যুক্ত করা যাবে। নতুন PDF অথবা তালিকার একটি PDF—যেকোনো একটি নির্বাচন করুন।");
+   return;
+ }
  for (const file of newFiles) {
    if (!file.name.toLowerCase().endsWith(".pdf") || (file.type && file.type !== "application/pdf")) {
      alert("শুধু PDF ফাইল আপলোড করা যাবে: " + file.name); return;
@@ -104,6 +110,7 @@ document.querySelectorAll("[data-volume-create]").forEach(form => form.addEventL
  btn.disabled = true;
  const uploadedPaths = [], createdSubmissionIds = [];
  let createdVolumeId = null;
+ let createdNewVolume = false;
  try {
    let records = [];
    if (type === "question") {
@@ -128,23 +135,45 @@ document.querySelectorAll("[data-volume-create]").forEach(form => form.addEventL
      (type === "answer"
        ? "&subject_name=eq." + encodeURIComponent(subject) + "&" + (gender ? "madrasa_gender=eq." + encodeURIComponent(gender) : "madrasa_gender=is.null")
        : "&" + (gender ? "madrasa_gender=eq." + encodeURIComponent(gender) : "madrasa_gender=is.null"));
-   const existingVolume = (await api("qss_paper_volumes", "GET", "select=volume_id,title&" + lookup + "&limit=1"))[0];
-   if (existingVolume) throw Error("এই শিক্ষাবর্ষ, বোর্ড, মাদরাসার ধরন, শ্রেণি ও বিষয়ের ভলিউম আগে থেকেই তৈরি আছে। একই তথ্য দিয়ে দ্বিতীয় ভলিউম বা নতুন PDF যোগ করা যাবে না। বিদ্যমান ভলিউমটি তালিকা থেকে দেখুন।");
-   const created = await api("qss_paper_volumes", "POST", "", {
-     volume_type: type, exam_year: year, class_name: klass, board_name: board,
-     subject_name: subject || null, madrasa_gender: gender,
-     title: year + " • " + board + " • " + klass + (subject ? " • " + subject : "") +
-       " " + (type === "question" ? "প্রশ্নপত্র" : "উত্তরপত্র") + " ভলিউম",
-     price, is_published: false
-   });
-   createdVolumeId = created && created[0] && created[0].volume_id;
-   if (!createdVolumeId) {
-     const found = (await api("qss_paper_volumes", "GET", "select=volume_id&" + lookup + "&limit=1"))[0];
-     createdVolumeId = found?.volume_id;
-   }
-   if (!createdVolumeId) throw Error("ভলিউম তৈরি হয়েছে, কিন্তু শনাক্ত করা যায়নি।");
    const table = type === "question" ? "qss_paper_volume_items" : "qss_answer_volume_items";
    const key = type === "question" ? "paper_id" : "submission_id";
+   let existingVolume = (await api("qss_paper_volumes", "GET", "select=volume_id,title&" + lookup + "&limit=1"))[0];
+   // Adopt a legacy empty answer volume (old records had no subject/gender metadata) instead of leaving it unusable.
+   if (!existingVolume && type === "answer") {
+     const legacyLookup = "volume_type=eq.answer&exam_year=eq." + encodeURIComponent(year) +
+       "&class_name=eq." + encodeURIComponent(klass) + "&board_name=eq." + encodeURIComponent(board) +
+       "&subject_name=is.null&madrasa_gender=is.null";
+     existingVolume = (await api("qss_paper_volumes", "GET", "select=volume_id,title&" + legacyLookup + "&limit=1"))[0];
+   }
+   if (existingVolume) {
+     const existingItems = await api(table, "GET", "select=" + key + "&volume_id=eq." + encodeURIComponent(existingVolume.volume_id));
+     if (existingItems.length) {
+       throw Error("এই তথ্যের ভলিউমে ইতিমধ্যে কিতাব/PDF যুক্ত আছে। একই ভলিউমে দ্বিতীয় PDF যোগ করা যাবে না।");
+     }
+     createdVolumeId = existingVolume.volume_id;
+     if (type === "answer") {
+       await api("qss_paper_volumes", "PATCH", "volume_id=eq." + encodeURIComponent(createdVolumeId), {
+         subject_name: subject || null, madrasa_gender: gender, price,
+         title: year + " • " + board + " • " + klass + " • " + subject + " উত্তরপত্র ভলিউম",
+         is_published: false, updated_at: new Date().toISOString()
+       });
+     }
+   } else {
+     const created = await api("qss_paper_volumes", "POST", "", {
+       volume_type: type, exam_year: year, class_name: klass, board_name: board,
+       subject_name: subject || null, madrasa_gender: gender,
+       title: year + " • " + board + " • " + klass + (subject ? " • " + subject : "") +
+         " " + (type === "question" ? "প্রশ্নপত্র" : "উত্তরপত্র") + " ভলিউম",
+       price, is_published: false
+     });
+     createdVolumeId = created && created[0] && created[0].volume_id;
+     if (!createdVolumeId) {
+       const found = (await api("qss_paper_volumes", "GET", "select=volume_id&" + lookup + "&limit=1"))[0];
+       createdVolumeId = found?.volume_id;
+     }
+     if (!createdVolumeId) throw Error("ভলিউম তৈরি হয়েছে, কিন্তু শনাক্ত করা যায়নি।");
+     createdNewVolume = true;
+   }
    for (const r of records) {
      try {
        await api(table, "POST", "", { volume_id: createdVolumeId, [key]: type === "question" ? r.paper_id : r.submission_id });
@@ -191,7 +220,7 @@ document.querySelectorAll("[data-volume-create]").forEach(form => form.addEventL
    if (typeof renderQssApprovedAnswerPicker === "function") renderQssApprovedAnswerPicker(form);
    await loadAdmin();
  } catch (err) {
-   if (createdVolumeId) {
+   if (createdVolumeId && createdNewVolume) {
      try { await api("qss_paper_volumes", "DELETE", "volume_id=eq." + createdVolumeId); } catch (_) {}
    }
    for (const id of createdSubmissionIds) {
@@ -205,7 +234,7 @@ document.querySelectorAll("[data-volume-create]").forEach(form => form.addEventL
    }
    alert("ভলিউম তৈরি হয়নি: " + err.message);
  } finally { btn.disabled = false; }
-}));
+});
 
 window.renderAdminQuestionVolumes = function () {
   const host = $("admin-question-volume-list");
