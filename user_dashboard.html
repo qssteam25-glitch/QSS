@@ -96,176 +96,47 @@ body[data-qss-page="user-dashboard"] .qss-member-invoice-table th{background:#ed
 body[data-qss-page="user-dashboard"] .qss-member-invoice-table td{background:#fff}
 body[data-qss-page="user-dashboard"] .qss-member-invoice-table td:nth-child(4){white-space:nowrap;font-weight:800}
 
-/* Explicitly keep every member service tile icon and title visible. */
-body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-home,
-body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-grid{display:grid!important;visibility:visible!important;opacity:1!important}
-body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-tile{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;min-width:0!important;min-height:132px!important;visibility:visible!important;opacity:1!important;overflow:visible!important}
-body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-icon{display:grid!important;flex:0 0 56px!important;width:56px!important;height:56px!important;place-items:center!important;visibility:visible!important;opacity:1!important;font-size:30px!important;line-height:1!important}
-body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-label{display:block!important;visibility:visible!important;opacity:1!important;color:#204d3e!important;font-size:13px!important;font-weight:800!important;line-height:1.4!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;max-width:100%!important}
-body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-arrow{display:block!important;visibility:visible!important;opacity:1!important}
-@media(max-width:600px){
- body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-tile{min-height:116px!important;padding:10px 5px!important}
- body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-icon{flex-basis:48px!important;width:48px!important;height:48px!important;font-size:26px!important}
- body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-label{font-size:12px!important}
-}
-
-/* Ensure the complete member service icon grid is rendered without clipping. */
-body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-home{
-  display:block!important;width:100%!important;height:auto!important;max-height:none!important;
-  visibility:visible!important;opacity:1!important;overflow:visible!important;
-}
-body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-grid{
-  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
-  grid-auto-flow:row!important;grid-auto-rows:minmax(118px,auto)!important;
-  width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
-  visibility:visible!important;opacity:1!important;overflow:visible!important;
-}
-body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-grid>.member-feature-tile{
-  display:flex!important;visibility:visible!important;opacity:1!important;
-  min-width:0!important;width:auto!important;height:auto!important;max-height:none!important;
-}
-@media(max-width:900px){
-  body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-grid{
-    grid-template-columns:repeat(4,minmax(0,1fr))!important;
-  }
-}
-@media(max-width:600px){
-  body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-grid{
-    grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:minmax(112px,auto)!important;
-  }
-}
-
-/* QSS member icon grid: keep every service tile in normal document flow. */
+/* Unified member feature grid: compact cards, no clipping, responsive columns. */
 body[data-qss-page="user-dashboard"] #member-dashboard,
 body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-home,
 body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-grid{
-  box-sizing:border-box!important;
-  height:auto!important;
-  min-height:0!important;
-  max-height:none!important;
-  overflow:visible!important;
-  contain:none!important;
-  content-visibility:visible!important;
-  clip-path:none!important;
+  box-sizing:border-box!important;height:auto!important;min-height:0!important;max-height:none!important;
+  overflow:visible!important;contain:none!important;content-visibility:visible!important;clip-path:none!important;
 }
-body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-grid{
-  display:grid!important;
-  grid-template-columns:repeat(5,minmax(0,1fr))!important;
-  grid-auto-flow:row!important;
-  grid-auto-rows:minmax(126px,auto)!important;
-  align-items:stretch!important;
-  justify-items:stretch!important;
-  gap:13px!important;
-  margin:14px 0 24px!important;
-}
-body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-grid>.member-feature-tile{
-  display:flex!important;
-  box-sizing:border-box!important;
-  flex-direction:column!important;
-  align-items:center!important;
-  justify-content:center!important;
-  width:auto!important;
-  min-width:0!important;
-  min-height:126px!important;
-  max-height:none!important;
-  visibility:visible!important;
-  opacity:1!important;
-  overflow:visible!important;
-}
-@media(max-width:1000px){
-  body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-grid{
-    grid-template-columns:repeat(4,minmax(0,1fr))!important;
-    grid-auto-rows:minmax(120px,auto)!important;
-    gap:11px!important;
-  }
-}
-@media(max-width:640px){
-  body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-grid{
-    grid-template-columns:repeat(2,minmax(0,1fr))!important;
-    grid-auto-rows:minmax(112px,auto)!important;
-    gap:9px!important;
-  }
-  body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-grid>.member-feature-tile{
-    min-height:112px!important;
-    padding:10px 6px!important;
-  }
-  body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-icon{
-    flex:0 0 48px!important;
-    width:48px!important;
-    height:48px!important;
-    font-size:25px!important;
-  }
-  body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-label{
-    display:block!important;
-    max-width:100%!important;
-    white-space:normal!important;
-    overflow-wrap:anywhere!important;
-    font-size:11px!important;
-    line-height:1.35!important;
-  }
-  body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-arrow{display:none!important}
-}
-
-
-
-/* Compact member launcher cards: reduce left/right card and dashboard gutters. */
-body[data-qss-page="user-dashboard"] #member-dashboard{
-  padding:8px!important;
-  margin:10px auto!important;
-  max-width:100%!important;
-}
+body[data-qss-page="user-dashboard"] #member-dashboard{padding:8px!important;margin:10px auto!important;max-width:100%!important}
 body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-home{
-  padding-left:0!important;
-  padding-right:0!important;
-  margin-left:0!important;
-  margin-right:0!important;
-  width:100%!important;
-  max-width:100%!important;
+  display:block!important;width:100%!important;max-width:100%!important;padding:8px 0 18px!important;margin:0!important;
 }
 body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-grid{
-  width:100%!important;
-  max-width:100%!important;
-  grid-template-columns:repeat(6,minmax(0,1fr))!important;
-  gap:7px!important;
-  padding:0!important;
-  margin-left:0!important;
-  margin-right:0!important;
+  display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-auto-flow:row!important;
+  grid-auto-rows:minmax(112px,auto)!important;gap:7px!important;width:100%!important;max-width:100%!important;
+  padding:0!important;margin:14px 0 24px!important;align-items:stretch!important;justify-items:stretch!important;
 }
 body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-grid>.member-feature-tile{
-  min-width:0!important;
-  padding:8px 3px!important;
-  border-radius:12px!important;
-  box-shadow:0 2px 7px rgba(18,60,43,.07)!important;
+  display:flex!important;box-sizing:border-box!important;flex-direction:column!important;align-items:center!important;
+  justify-content:center!important;width:auto!important;min-width:0!important;min-height:112px!important;
+  max-height:none!important;padding:8px 3px!important;border-radius:12px!important;
+  visibility:visible!important;opacity:1!important;overflow:visible!important;box-shadow:0 2px 7px rgba(18,60,43,.07)!important;
+}
+body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-icon{
+  display:grid!important;flex:0 0 50px!important;width:50px!important;height:50px!important;
+  place-items:center!important;font-size:26px!important;line-height:1!important;
+}
+body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-label{
+  display:block!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;
+  font-size:12px!important;line-height:1.35!important;visibility:visible!important;opacity:1!important;
 }
 @media(max-width:1000px){
-  body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-grid{
-    grid-template-columns:repeat(5,minmax(0,1fr))!important;
-    gap:6px!important;
-  }
+ body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px!important}
 }
 @media(max-width:640px){
-  body[data-qss-page="user-dashboard"] #member-dashboard{
-    padding:6px!important;
-    margin:6px auto!important;
-    border-radius:14px!important;
-  }
-  body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-grid{
-    grid-template-columns:repeat(3,minmax(0,1fr))!important;
-    gap:6px!important;
-  }
-  body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-grid>.member-feature-tile{
-    min-height:104px!important;
-    padding:7px 2px!important;
-    border-radius:10px!important;
-  }
+ body[data-qss-page="user-dashboard"] #member-dashboard{padding:6px!important;margin:6px auto!important}
+ body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+ body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-grid>.member-feature-tile{min-height:104px!important;padding:7px 2px!important;border-radius:10px!important}
+ body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-icon{flex-basis:46px!important;width:46px!important;height:46px!important;font-size:24px!important}
+ body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-label{font-size:11px!important}
+ body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-arrow{display:none!important}
 }
-@media(max-width:360px){
-  body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-grid{
-    grid-template-columns:repeat(3,minmax(0,1fr))!important;
-    gap:4px!important;
-  }
-}
-
 </style>
 </head>
 <body data-qss-page="user-dashboard">
@@ -324,7 +195,7 @@ body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-grid>.mem
  <section class="paper-order-box" id="answer-submission-area"><h3>🖊️ উত্তরপত্র জমা দিন</h3><p class="sub">PDF ও সম্পাদনাযোগ্য ফাইল আপলোড করুন অথবা অনলাইনে উত্তর লিখুন।</p><form id="answer-submission-form"><div class="form-row"><div class="field"><label>সন *</label><select id="ans-year" required><option value="">সন নির্বাচন করুন</option></select></div><div class="field"><label>বোর্ড *</label><select id="ans-board" required disabled><option value="">বোর্ড নির্বাচন করুন</option></select></div></div><div class="form-row"><div class="field"><label>মাদরাসার ধরন *</label><select id="ans-gender" required disabled><option value="">আগে বোর্ড নির্বাচন করুন</option></select></div><div class="field"><label>শ্রেণী / জামাত *</label><select id="ans-class" required disabled><option value="">আগে মাদরাসার ধরন নির্বাচন করুন</option></select></div></div><div class="form-row"><div class="field"><label>কিতাব/বিষয় *</label><select id="ans-subject" required disabled><option value="">আগে শ্রেণী নির্বাচন করুন</option></select><small class="sub" id="ans-subject-hint">নির্বাচিত বোর্ড, মাদরাসার ধরন ও শ্রেণি অনুযায়ী বিষয় দেখাবে।</small></div><div class="field"><label>উত্তরের ভাষা *</label><select id="ans-type" required><option value="">ভাষা নির্বাচন করুন</option><option value="arabic">আরবি</option><option value="bengali">বাংলা</option><option value="both">আরবি ও বাংলা</option></select></div></div><div class="field"><label>উত্তরপত্রের পরিধি *</label><select id="ans-coverage" required><option value="">ধরন নির্বাচন করুন</option><option value="full">পূর্ণাঙ্গ উত্তরপত্র</option><option value="partial">আংশিক উত্তরপত্র</option></select><small class="sub">সম্পূর্ণ কিতাবের উত্তর হলে পূর্ণাঙ্গ, কিছু প্রশ্ন/জুজের উত্তর হলে আংশিক নির্বাচন করুন।</small></div><div class="field"><label>জমা দেওয়ার পদ্ধতি *</label><select id="ans-mode" disabled required><option value="">আগে উপরের তথ্য পূরণ করুন</option><option value="files">PDF ও মূল ফাইল আপলোড</option><option value="typed">অনলাইনে উত্তর লিখুন</option></select><small class="sub" id="ans-mode-hint">সন, শ্রেণী, কিতাব/বিষয় এবং উত্তরের ভাষা নির্বাচন/পূরণ করলে জমার পদ্ধতি চালু হবে।</small><p id="ans-match-status" class="status" aria-live="polite"></p></div><div id="ans-file-fields" class="hidden"><div class="field"><label>উত্তরপত্র PDF *</label><input id="ans-pdf" type="file" accept=".pdf,application/pdf" required disabled></div><div class="field"><label>মূল/সম্পাদনাযোগ্য ফাইল *</label><input id="ans-source" type="file" accept=".doc,.docx,.odt,.zip" required disabled></div></div><div id="ans-typed-fields" class="hidden"><div id="ans-items"></div><button type="button" class="btn btn-soft btn-small" id="ans-add">+ আরেকটি প্রশ্ন</button><div id="ans-live-preview" class="paper-order-box" aria-live="polite" style="margin-top:16px"><div class="panel-head"><div><h4>👁️ উত্তরপত্রের লাইভ প্রিভিউ</h4><p class="sub">আপনি উত্তর লিখলে এখানে জমা দেওয়ার আগের সাজানো রূপ দেখতে পাবেন।</p></div><span class="badge">লাইভ</span></div><div id="ans-live-preview-page" style="background:#fff;color:#172033;border:1px solid #d9dee8;border-radius:10px;padding:24px;min-height:160px"><div class="empty">প্রশ্ন নম্বর নির্বাচন করে উত্তর লিখলে প্রিভিউ দেখা যাবে।</div></div></div><p class="sub">আংশিক বা পূর্ণ উত্তর জমা দিতে পারবেন।</p></div><div class="toolbar"><button class="btn btn-soft" type="button" id="ans-save-draft">খসড়া সংরক্ষণ করুন</button><button class="btn btn-primary" type="submit">চূড়ান্ত জমা দিন</button></div><p id="ans-status" class="status" aria-live="polite" role="status"></p></form><h3>আমার জমা দেওয়া উত্তরপত্র</h3><div id="my-answer-submissions"></div></section>
  <section class="paper-order-box" id="member-demands"><div class="panel-head"><div><h3>📨 আমার চাহিদা</h3><p class="sub">QSS-এ না থাকা উত্তরপত্রের জন্য আবেদন করুন। প্রস্তুত হলে মূল্য পরিশোধ করে PDF পাবেন।</p></div></div><form id="member-demand-form"><div class="form-row"><div class="field"><label>শিক্ষাবর্ষ *</label><input id="demand-year" maxlength="40" required placeholder="যেমন 2026-27 / 1447-48"></div><div class="field"><label>বোর্ড *</label><select id="demand-board" required><option value="">বোর্ড নির্বাচন করুন</option></select></div><div class="field"><label>মাদরাসার ধরন *</label><select id="demand-gender" required><option value="">নির্বাচন করুন</option><option value="male">ছাত্র</option><option value="female">ছাত্রী</option><option value="both">উভয়</option></select></div><div class="field"><label>জামাত / শ্রেণি *</label><select id="demand-class" required disabled><option value="">আগে বোর্ড ও ধরন নির্বাচন করুন</option></select></div><div class="field"><label>বিষয় / কিতাব *</label><select id="demand-subject" required disabled><option value="">আগে জামাত নির্বাচন করুন</option></select></div><div class="field"><label>জুয / অংশ (ঐচ্ছিক)</label><input id="demand-juz" maxlength="80" placeholder="যেমন: (ক), (খ)"></div></div><div class="field"><label>বিশেষ নির্দেশনা (ঐচ্ছিক)</label><textarea id="demand-details" rows="3" maxlength="1200" placeholder="কোনো বিশেষ প্রয়োজন বা নির্দেশনা থাকলে লিখুন"></textarea></div><button class="btn btn-primary" type="submit">চাহিদা জমা দিন</button><p id="demand-form-status" class="status" aria-live="polite"></p></form><div class="divider"></div><h4>আমার আবেদনসমূহ ও অগ্রগতি</h4><div id="member-demand-list"><div class="empty">আবেদন লোড হচ্ছে...</div></div></section>
  <section class="paper-order-box" id="member-paper-order-area"><div class="panel-head"><div><h3>📑 উত্তরপত্র ক্রয়ের ফরম</h3><p class="sub">প্রতি বিষয় আলাদাভাবে সাবমিট করুন। সাবমিটের পর একটি স্বয়ংক্রিয় কিতাব কোড পাবেন।</p></div></div><form id="paper-order-form"><div class="form-row"><div class="field"><label>ধরন *</label><select id="paper-applicant-type" required><option value="">নির্বাচন করুন</option><option value="mumtahin">মুমতাহিন</option><option value="mumtahina">মুমতাহিনা</option></select></div><div class="field"><label>মাদ্রাসার ধরণ *</label><select id="paper-gender" required><option value="">নির্বাচন করুন</option><option value="male">পুরুষ</option><option value="female">মহিলা</option></select></div></div><div class="form-row"><div class="field"><label>বোর্ড *</label><select id="paper-board" required><option value="">বোর্ড নির্বাচন করুন</option></select></div><div class="field"><label>শ্রেণী *</label><select id="paper-class" required disabled><option value="">শ্রেণী নির্বাচন করুন</option></select></div></div><div class="form-row"><div class="field"><label>বিষয় *</label><select id="paper-subject" required disabled><option value="">বিষয় নির্বাচন করুন</option></select></div><div class="field"><label>নির্ধারিত মূল্য</label><input id="paper-price" value="বিষয় নির্বাচন করুন" readonly></div></div><div class="field"><label>পেমেন্ট মাধ্যম *</label><select id="paper-method" required><option value="">মাধ্যম নির্বাচন করুন</option><option value="Rocket">রকেট</option><option value="Nagad">নগদ</option><option value="bKash">বিকাশ</option><option value="CellFin">সেলফিন</option><option value="Bank">ব্যাংক</option></select></div><div id="paper-payment-info" class="notice">পেমেন্ট মাধ্যম নির্বাচন করলে পরিশোধের নির্দেশনা দেখানো হবে।</div><div class="form-row"><div class="field"><label>সদস্য কোড (ঐচ্ছিক)</label><input id="paper-member-code" maxlength="80" placeholder="সদস্য কোড"></div><div class="field"><label>ট্রানজেকশন আইডি (ঐচ্ছিক)</label><input id="paper-transaction-id" maxlength="120" placeholder="TrxID"></div></div><p class="sub">সদস্য কোড অথবা ট্রানজেকশন আইডি—যেকোনো একটি অবশ্যই দিতে হবে।</p><button class="btn btn-primary" type="submit">অর্ডার সাবমিট করুন</button><p id="paper-order-status" class="status" aria-live="polite"></p></form></section>
- <section class="paper-order-box" id="member-paper-orders"><h3>📄 আমার উত্তরপত্র ক্রয়ের অনুরোধ</h3><div class="empty">লোড হচ্ছে...</div></section>
+ <section class="paper-order-box" id="member-paper-orders"><h3>📄 আমার উত্তরপত্র ক্রয়ের অনুরোধ</h3><div id="member-paper-orders-list"><div class="empty">লোড হচ্ছে...</div></div></section>
  <div id="my-questions"></div>
  <section class="paper-order-box" id="member-books"><h3>📚 প্রকাশিত বই</h3><div id="member-books-list"><div class="empty">বই লোড হচ্ছে...</div></div></section>
  <section class="paper-order-box" id="member-library"><h3>🏛️ ডিজিটাল লাইব্রেরি</h3><div id="member-library-list"><div class="empty">লাইব্রেরি লোড হচ্ছে...</div></div></section>
@@ -369,7 +240,8 @@ body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-grid>.mem
   if(openFeature(id,true))event.preventDefault();
  });
  window.addEventListener("hashchange",()=>openFeature(decodeURIComponent(location.hash.slice(1)),false));
- if(location.hash)openFeature(decodeURIComponent(location.hash.slice(1)),false);
+ if(location.hash){if(!openFeature(decodeURIComponent(location.hash.slice(1)),false))openFeature("member-overview",false);}
+ else openFeature("member-overview",false);
 })();
 </script>
 
