@@ -1,4 +1,14 @@
 <section class="panel admin-panel" id="manage-question-volumes">
+<style>
+#admin-question-volume-list .qss-volume-table th,
+#admin-question-volume-list .qss-volume-table td { padding: 8px 10px; line-height: 1.35; vertical-align: middle; }
+#admin-question-volume-list .qss-volume-linked-paper { display: block; padding: 2px 0; line-height: 1.35; }
+#admin-question-volume-list [data-question-volume-preview],
+#admin-question-volume-list [data-question-volume-publish] { display: inline; padding: 0; margin: 0; border: 0; background: none; color: var(--link, #2563eb); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+#admin-question-volume-list [data-question-volume-preview]:hover,
+#admin-question-volume-list [data-question-volume-publish]:hover { color: var(--primary, #1d4ed8); }
+#admin-question-volume-list [data-question-volume-publish][aria-busy="true"] { opacity: .55; pointer-events: none; }
+</style>
 <div class="panel-head">
   <div><h2>📘 প্রশ্নপত্র ভলিউম ব্যবস্থাপনা</h2><p class="sub">প্রশ্নপত্রের সংকলনের মূল্য নির্ধারণ, প্রকাশনা এবং সদস্যদের ক্রয় অনুরোধ যাচাই করুন।</p></div>
 </div>
@@ -263,16 +273,16 @@ window.renderAdminQuestionVolumes = function () {
         '<td>' + esc(v.board_name || "—") + '</td><td>' + esc(v.class_name || "—") + '</td>' +
         '<td>' +
           (paperRows.length ? '<div class="qss-volume-linked-papers">' + paperRows.map(({link,paper}) =>
-            '<div class="qss-volume-linked-paper"><span>' + esc(paper ? (paper.title || paper.subject_name || "প্রশ্নপত্র") : "সংযুক্ত রেকর্ড পাওয়া যায়নি") + '</span>' +
-            (paper ? '<button type="button" class="btn btn-soft btn-small" data-question-volume-preview="' + esc(paper.paper_id) + '">PDF দেখুন</button>' : '') +
+            '<div class="qss-volume-linked-paper">' +
+            (paper ? '<span role="link" tabindex="0" data-question-volume-preview="' + esc(paper.paper_id) + '">' + esc(paper.title || paper.subject_name || "প্রশ্নপত্র") + ' — PDF দেখুন</span>' : '<span>সংযুক্ত রেকর্ড পাওয়া যায়নি</span>') +
             '</div>'
           ).join("") + '</div>' : '<div class="sub">এই ভলিউমে এখনো কোনো প্রশ্নপত্র যুক্ত নেই।</div>') + '</td>' +
         '<td>' + paid.toLocaleString("bn-BD") + 'টি</td>' +
         '<td>৳' + Number(v.price || 0).toLocaleString("bn-BD") + '</td>' +
         '<td><span class="qss-status-pill ' + (v.is_published ? "published" : "unpublished") + '">' +
           (v.is_published ? "প্রকাশিত" : "অপ্রকাশিত") + '</span></td>' +
-        '<td><button type="button" class="btn btn-soft btn-small" data-question-volume-publish="' + esc(v.volume_id) +
-          '" data-state="' + (!v.is_published) + '">' + (v.is_published ? "অপ্রকাশ করুন" : "প্রকাশ করুন") + '</button></td></tr>';
+        '<td><span role="button" tabindex="0" data-question-volume-publish="' + esc(v.volume_id) +
+          '" data-state="' + (!v.is_published) + '">' + (v.is_published ? "অপ্রকাশ করুন" : "প্রকাশ করুন") + '</span></td></tr>';
     }).join("") +
     '</tbody></table></div>';
 };
@@ -298,8 +308,8 @@ if (!window.__qssQuestionVolumesAdminBound) {
       return;
     }
     const button = e.target.closest("[data-question-volume-publish]");
-    if (!button) return;
-    button.disabled = true;
+    if (!button || button.getAttribute("aria-busy") === "true") return;
+    button.setAttribute("aria-busy", "true");
     try {
       await api("qss_paper_volumes", "PATCH",
         "volume_id=eq." + encodeURIComponent(button.dataset.questionVolumePublish), {
@@ -309,7 +319,7 @@ if (!window.__qssQuestionVolumesAdminBound) {
       await loadAdmin();
     } catch (err) {
       alert("প্রকাশনার অবস্থা পরিবর্তন হয়নি: " + err.message);
-      button.disabled = false;
+      button.removeAttribute("aria-busy");
     }
   });
 }
