@@ -382,14 +382,16 @@
 
     adminLoadPromise = (async () => {
       const loadErrors = [];
-      const safe = async (table, query) => {
+      const safe = async (table, query, fallbackCacheKey = table) => {
         try {
           const rows = await api(table, "GET", query || "select=*");
           return Array.isArray(rows) ? rows : (rows == null ? [] : [rows]);
         } catch (error) {
           loadErrors.push({ table, message: error?.message || String(error) });
           console.warn("QSS admin data load failed:", table, error);
-          return [];
+          // A temporary API/RLS/network failure must not erase already loaded dropdown data.
+          const previousRows = cache[fallbackCacheKey];
+          return Array.isArray(previousRows) ? previousRows : [];
         }
       };
       const [
@@ -407,7 +409,7 @@
         safe("qss_notifications"), safe("qss_homepage_content"), safe("qss_audit_logs"),
         Promise.resolve([]), // Admin account details are intentionally retrieved only through the secure RPC.
         safe("qss_download_logs", "select=*&order=created_at.desc&limit=100"),
-        safe("qss_invoices", "select=*&order=created_at.desc"), safe("users", "select=user_id,name,member_code,code,mobile,email"),
+        safe("qss_invoices", "select=*&order=created_at.desc"), safe("users", "select=user_id,name,member_code,code,mobile,email", "qss_invoice_profiles"),
         safe("qss_order_status_history", "select=*&order=created_at.desc&limit=500"),
         safe("paper_boards", "select=*&order=sort_order.asc"), safe("paper_classes", "select=*&order=sort_order.asc"),
         safe("paper_subjects", "select=*&order=subject_name.asc"),
@@ -442,7 +444,9 @@
         paper_boards: boards, paper_classes: classes, paper_subjects: subjects,
         qss_past_papers: pastPapers, qss_paper_purchases: paperPurchases,
         qss_paper_volumes: paperVolumes, qss_paper_volume_items: paperVolumeItems,
-        qss_answer_volumes: answerVolumes, qss_answer_volume_items: answerVolumeItems,
+        // Answer and question volumes share qss_paper_volumes; derive this view instead of replacing it with an empty placeholder.
+        qss_answer_volumes: paperVolumes.filter((volume) => volume.volume_type === "answer"),
+        qss_answer_volume_items: answerVolumeItems,
         qss_volume_purchases: volumePurchases,
         answer_submissions: answerSubmissions, answer_submission_items: answerItems,
         answer_marketplace_listings: listings, answer_purchase_requests: purchaseReqs,
