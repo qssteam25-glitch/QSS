@@ -801,7 +801,7 @@
       status.textContent = "প্রবেশ সফল। ড্যাশবোর্ড খুলছে...";
       window.dispatchEvent(new Event("qss-admin-login-success"));
       if (typeof window.qssOnAdminLoginSuccess === "function") window.qssOnAdminLoginSuccess();
-      window.location.assign("/super_admin_hub.html");
+      window.location.assign(role === "admin" ? "/admin_dashboard.html" : "/super_admin_hub.html");
     } catch (err) { status.textContent = "ব্যর্থ: " + err.message; }
   });
 
@@ -826,7 +826,7 @@
       if (as) {
         adminSession = JSON.parse(as);
         // Apply the admin-only layout only on the admin dashboard.
-        if (page === "super-admin-hub") document.body.classList.add("is-admin");
+        if (page === "admin-dashboard" || page === "super-admin-hub") document.body.classList.add("is-admin");
       }
     } catch (e) {
       console.warn("QSS session restore failed", e);
@@ -1233,13 +1233,13 @@
       if (page === "user" || page === "home") location.href = "/user_dashboard.html";
     };
     window.qssOnAdminLoginSuccess = function () {
-      if (page === "admin" || page === "home") location.href = "/super_admin_hub.html";
+      if (page === "admin" || page === "home") { const role = adminSession?.user?.app_metadata?.role; location.href = role === "admin" ? "/admin_dashboard.html" : "/super_admin_hub.html"; }
     };
     window.qssOnLogout = function () { location.href = "/index.html"; };
     if (page === "user-dashboard" && !document.body.classList.contains("is-member")) {
       location.replace("/user.html#member-login");
     }
-    if (page === "super-admin-hub" && !document.body.classList.contains("is-admin")) {
+    if ((page === "admin-dashboard" || page === "super-admin-hub") && !document.body.classList.contains("is-admin")) {
       location.replace("/admin_panel.html#admin");
     }
   })();
