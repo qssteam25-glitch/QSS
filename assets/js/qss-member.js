@@ -17,7 +17,7 @@
     profile:null, boards:[], classes:[], subjects:[], settings:{}, submissions:[], demands:[],
     orders:[], paperPurchases:[], volumePurchases:[], listings:[], answerRequests:[], purchasesAccess:[], listingAnswers:[],
     pastPapers:[], volumes:[], volumeItems:[], notifications:[], tickets:[], favorites:[], downloads:[],
-    invoices:[], questions:[], practiceHistory:[], library:[], books:[], publishedQuestions:[]
+    invoices:[], questions:[], practiceHistory:[], library:[], books:[], publishedQuestions:[], notices:[]
   };
   let userId = "";
   let currentDraft = null;
@@ -73,7 +73,7 @@
     userId=s.user.id;
     const [profile,boards,classes,subjects,submissions,demands,orders,papers,volPurchases,
       listings,answerRequests,purchasesAccess,past,volumes,volumeItems,notifications,tickets,favorites,downloads,invoices,questions,
-      practiceHistory,library,books,publishedQuestions]=await Promise.all([
+      practiceHistory,library,books,publishedQuestions,notices]=await Promise.all([
       loadRows("users",qs({select:"*",user_id:"eq."+userId})),
       loadRows("paper_boards","select=*&is_active=eq.true&order=sort_order.asc,board_name.asc"),
       loadRows("paper_classes","select=*&is_active=eq.true&order=sort_order.asc,class_name.asc"),
@@ -98,13 +98,14 @@
       loadRows("qss_practice_attempts",qs({select:"*",user_id:"eq."+userId,order:"created_at.desc"})),
       loadRows("qss_library_resources","select=*&is_active=eq.true&order=sort_order.asc,created_at.desc"),
       loadRows("books","select=*&is_active=eq.true&order=book_name.asc"),
-      loadRows("questions","select=*&status=eq.answered&answer=not.is.null&order=created_at.desc")
+      loadRows("questions","select=*&status=eq.answered&answer=not.is.null&order=created_at.desc"),
+      loadRows("qss_homepage_content","select=*&content_type=eq.notice&is_active=eq.true&order=sort_order.asc,created_at.desc")
     ]);
     cache.profile=profile[0]||null; cache.boards=boards; cache.classes=classes; cache.subjects=subjects;
     cache.submissions=submissions; cache.demands=demands; cache.orders=orders; cache.paperPurchases=papers;
     cache.volumePurchases=volPurchases; cache.listings=listings; cache.answerRequests=answerRequests; cache.purchasesAccess=purchasesAccess; cache.pastPapers=past; cache.volumes=volumes; cache.volumeItems=volumeItems;
     cache.notifications=notifications; cache.tickets=tickets; cache.favorites=favorites; cache.downloads=downloads;
-    cache.invoices=invoices; cache.questions=questions; cache.practiceHistory=practiceHistory; cache.library=library; cache.books=books; cache.publishedQuestions=publishedQuestions;
+    cache.invoices=invoices; cache.questions=questions; cache.practiceHistory=practiceHistory; cache.library=library; cache.books=books; cache.publishedQuestions=publishedQuestions; cache.notices=notices;
     await loadSettings();
     const listingIds=listings.map(x=>x.submission_id).filter(Boolean);
     if(listingIds.length){
@@ -151,7 +152,7 @@
     renderSelects(); renderSubmissions(); renderDemands(); renderOrders(); renderPastPapers(); renderVolumes();
     renderMarketplace(); renderQuestions(); renderInvoices(); renderNotifications(); renderTickets();
     renderFavorites(); renderDownloads(); renderPracticeHistory(); renderPaymentInstructions();
-    renderBooks(); renderLibrary(); renderPublishedQuestions();
+    renderBooks(); renderLibrary(); renderPublishedQuestions(); renderNotices();
   }
 
   let selectEventsBound=false;
@@ -312,6 +313,13 @@
   function renderPublishedQuestions(){
     const host=$("member-published-questions-list");if(!host)return;
     host.innerHTML=cache.publishedQuestions.length?cache.publishedQuestions.filter(q=>String(q.answer||"").trim()).slice(0,50).map(q=>'<article class="paper-order-card"><h4>'+esc(q.question)+'</h4><p class="sub">'+esc(q.name||"প্রশ্নকারী")+(q.marhala?" • "+esc(q.marhala):"")+'</p><div class="notice">'+esc(q.answer)+'</div><small>'+date(q.created_at)+'</small></article>').join(""):'<div class="empty">এখনো কোনো প্রশ্নোত্তর প্রকাশিত হয়নি।</div>';
+  }
+  function renderNotices(){
+    const host=$("member-notice-list");if(!host)return;
+    host.innerHTML=cache.notices.length?cache.notices.map(n=>{
+      let url="";try{const u=new URL(String(n.link_url||""),location.origin);if(["http:","https:"].includes(u.protocol))url=u.href;}catch(_){}
+      return '<article class="paper-order-card"><h4>'+esc(n.title||"QSS নোটিশ")+'</h4>'+(n.body?'<p style="white-space:pre-wrap">'+esc(n.body)+'</p>':"")+(url?'<a class="btn btn-soft btn-small" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">বিস্তারিত</a>':"")+'<small>'+date(n.created_at)+'</small></article>';
+    }).join(""):'<div class="empty">এখনো কোনো নোটিশ প্রকাশিত হয়নি।</div>';
   }
 
   function renderQuestions(){
