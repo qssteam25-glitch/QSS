@@ -529,7 +529,7 @@
       // Question papers are stored in qss_past_papers, not the public Q&A questions table.
       ["প্রশ্নপত্র", cache.qss_past_papers.length],
       ["বই", cache.books.length],
-      ["অর্ডার", cache.orders.length],
+      ["অর্ডার", cache.orders.length + cache.question_paper_orders.length],
       ["উত্তরপত্র", cache.answer_submissions.length],
     ];
     stats.innerHTML = items.map(([l, n]) =>
