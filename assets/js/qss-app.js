@@ -992,8 +992,23 @@
   async function ensureQssVolumeForRecord(type, record) {
     try {
       record = record || {};
-      const examYear = String(record.exam_year ?? record.examYear ?? record.year ?? "").trim();
-      const className = String(record.class_name ?? record.className ?? record.marhala ?? "").trim();
+      let examYear = String(record.exam_year ?? record.examYear ?? record.year ?? "").trim();
+      let className = String(record.class_name ?? record.className ?? record.marhala ?? "").trim();
+
+      // Admin module may hold a stale/partial cached row; reload authoritative metadata by ID.
+      if ((!examYear || !className) && type === "answer" && record.submission_id) {
+        const freshRows = await api(
+          "answer_submissions", "GET",
+          "select=submission_id,exam_year,class_name,subject_name,board_name,madrasa_gender&submission_id=eq." +
+            encodeURIComponent(record.submission_id) + "&limit=1"
+        ).catch(() => []);
+        if (freshRows && freshRows[0]) {
+          record = { ...record, ...freshRows[0] };
+          examYear = String(record.exam_year ?? record.examYear ?? record.year ?? "").trim();
+          className = String(record.class_name ?? record.className ?? record.marhala ?? "").trim();
+        }
+      }
+
       if (!examYear || !className) {
         console.warn("ensureQssVolumeForRecord skipped: required exam_year/class_name missing", {
           type, submission_id: record.submission_id || null,
