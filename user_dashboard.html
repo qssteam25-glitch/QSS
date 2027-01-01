@@ -206,6 +206,66 @@ body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-grid>.mem
   body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-arrow{display:none!important}
 }
 
+
+
+/* Compact member launcher cards: reduce left/right card and dashboard gutters. */
+body[data-qss-page="user-dashboard"] #member-dashboard{
+  padding:8px!important;
+  margin:10px auto!important;
+  max-width:100%!important;
+}
+body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-home{
+  padding-left:0!important;
+  padding-right:0!important;
+  margin-left:0!important;
+  margin-right:0!important;
+  width:100%!important;
+  max-width:100%!important;
+}
+body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-grid{
+  width:100%!important;
+  max-width:100%!important;
+  grid-template-columns:repeat(6,minmax(0,1fr))!important;
+  gap:7px!important;
+  padding:0!important;
+  margin-left:0!important;
+  margin-right:0!important;
+}
+body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-grid>.member-feature-tile{
+  min-width:0!important;
+  padding:8px 3px!important;
+  border-radius:12px!important;
+  box-shadow:0 2px 7px rgba(18,60,43,.07)!important;
+}
+@media(max-width:1000px){
+  body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-grid{
+    grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    gap:6px!important;
+  }
+}
+@media(max-width:640px){
+  body[data-qss-page="user-dashboard"] #member-dashboard{
+    padding:6px!important;
+    margin:6px auto!important;
+    border-radius:14px!important;
+  }
+  body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-grid{
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    gap:6px!important;
+  }
+  body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-grid>.member-feature-tile{
+    min-height:104px!important;
+    padding:7px 2px!important;
+    border-radius:10px!important;
+  }
+}
+@media(max-width:360px){
+  body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-grid{
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    gap:4px!important;
+  }
+}
+
 </style>
 </head>
 <body data-qss-page="user-dashboard">
