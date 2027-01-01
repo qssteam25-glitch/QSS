@@ -250,7 +250,7 @@ if (!window.__qssAnswerVolumesAdminBound) {
     if (pub) {
       try {
         await api("qss_paper_volumes", "PATCH", "volume_id=eq." + encodeURIComponent(pub.dataset.salesVolumePublish), {
-          is_published: pub.dataset.state === "true", updated_at: new Date().toISOString()
+          is_published: pub.dataset.state === "true"
         });
         await loadAdmin();
       } catch (err) { alert(err.message); }
