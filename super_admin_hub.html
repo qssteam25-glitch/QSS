@@ -36,6 +36,11 @@ body[data-qss-page="super-admin-hub"] #admin-module-container section[id^="manag
 body[data-qss-page="super-admin-hub"] #admin-module-container section[id^="manage-"].qss-feature-active:not([hidden]){display:block!important}
 body[data-qss-page="super-admin-hub"].qss-feature-open #admin-summary{display:none!important}
 body[data-qss-page="super-admin-hub"].qss-feature-open #admin-module-container>div:not(.qss-feature-active){display:none!important}
+body[data-qss-page="super-admin-hub"].qss-feature-open .admin-navigation{display:none!important}
+body[data-qss-page="super-admin-hub"].qss-feature-open #qss-feature-menu{display:inline-flex!important}
+body[data-qss-page="super-admin-hub"].qss-feature-menu-open #admin-summary{display:none!important}
+body[data-qss-page="super-admin-hub"].qss-feature-menu-open #admin-module-container{display:none!important}
+body[data-qss-page="super-admin-hub"].qss-feature-menu-open .admin-navigation{display:block!important}
 
 </style>
 </head>
@@ -48,7 +53,7 @@ body[data-qss-page="super-admin-hub"].qss-feature-open #admin-module-container>d
 <script src="/assets/js/qss-admin-module-loader.js?v=20261230-audit6" defer></script>
 <main>
 <div id="admin-area" class="hidden">
- <div class="toolbar" style="justify-content:flex-end;margin:0 0 12px"><button class="btn btn-danger btn-small" id="admin-logout" type="button" aria-label="অ্যাডমিন অ্যাকাউন্ট থেকে লগআউট">লগআউট</button></div>
+ <div class="toolbar" style="justify-content:flex-end;margin:0 0 12px"><button class="btn btn-soft btn-small" id="qss-feature-menu" type="button" style="display:none">☷ ফিচার মেনু</button><button class="btn btn-danger btn-small" id="admin-logout" type="button" aria-label="অ্যাডমিন অ্যাকাউন্ট থেকে লগআউট">লগআউট</button></div>
  <section class="panel admin-overview admin-panel" id="admin-summary"><div class="panel-head"><div><span class="eyebrow">QSS CONTROL CENTER</span><h2>🛡️ সুপার অ্যাডমিন Hub</h2><p class="sub">সকল অ্যাডমিন, অনুমতি, সদস্য, কনটেন্ট ও সাইট ব্যবস্থাপনার কেন্দ্রীয় Hub।</p></div><div class="qss-dashboard-head-actions"><div class="qss-header-notifications"><button type="button" class="qss-header-notification-toggle" data-qss-notification-toggle aria-label="নোটিফিকেশন" aria-expanded="false">🔔<span class="qss-header-notification-count" data-qss-header-notification-count hidden>0</span></button><div class="qss-header-notification-list" data-qss-header-notification-list hidden></div></div><button class="btn btn-soft btn-small" id="refresh">↻ রিফ্রেশ</button></div></div><div class="stats" id="stats"></div><div id="sync-status" class="status" style="margin-top:12px"></div></section>
  <section class="panel admin-navigation"><div class="admin-nav-heading"><div><h3>এডমিন মেনু</h3></div></div><div class="admin-shortcuts">
   <a href="#admin-summary"><b>📊 ড্যাশবোর্ড সারাংশ</b></a>
@@ -95,10 +100,11 @@ body[data-qss-page="super-admin-hub"].qss-feature-open #admin-module-container>d
  const area=document.getElementById("admin-area");
  const host=document.getElementById("admin-module-container");
  const summary=document.getElementById("admin-summary");
+ const menuButton=document.getElementById("qss-feature-menu");
  if(!area||!host||area.dataset.featureNavigationReady==="2")return;
  area.dataset.featureNavigationReady="2";
  function showSummary(scroll){
-  document.body.classList.remove("qss-feature-open");
+  document.body.classList.remove("qss-feature-open","qss-feature-menu-open");
   host.querySelectorAll(":scope > div").forEach(wrapper=>wrapper.classList.remove("qss-feature-active"));
   host.querySelectorAll('section[id^="manage-"]').forEach(section=>section.classList.remove("qss-feature-active"));
   if(scroll&&summary)summary.scrollIntoView({behavior:"smooth",block:"start"});
@@ -111,6 +117,7 @@ body[data-qss-page="super-admin-hub"].qss-feature-open #admin-module-container>d
   const wrapper=panel.parentElement;
   host.querySelectorAll(":scope > div").forEach(item=>item.classList.toggle("qss-feature-active",item===wrapper));
   host.querySelectorAll('section[id^="manage-"]').forEach(section=>section.classList.toggle("qss-feature-active",section===panel));
+  document.body.classList.remove("qss-feature-menu-open");
   document.body.classList.add("qss-feature-open");
   if(scroll)panel.scrollIntoView({behavior:"smooth",block:"start"});
   return true;
@@ -121,6 +128,16 @@ body[data-qss-page="super-admin-hub"].qss-feature-open #admin-module-container>d
   const id=decodeURIComponent(link.getAttribute("href").slice(1));
   if(openFeature(id,true))event.preventDefault();
  });
+ function showFeatureMenu(){
+  document.body.classList.remove("qss-feature-open");
+  document.body.classList.add("qss-feature-menu-open");
+  host.querySelectorAll(":scope > div").forEach(wrapper=>wrapper.classList.remove("qss-feature-active"));
+  host.querySelectorAll('section[id^="manage-"]').forEach(section=>section.classList.remove("qss-feature-active"));
+  if(location.hash)history.replaceState(null,"",location.pathname+location.search);
+  const nav=area.querySelector(".admin-navigation");
+  if(nav)nav.scrollIntoView({behavior:"smooth",block:"start"});
+ }
+ if(menuButton)menuButton.addEventListener("click",showFeatureMenu);
  window.addEventListener("hashchange",()=>openFeature(decodeURIComponent(location.hash.slice(1)),false));
  if(location.hash)openFeature(decodeURIComponent(location.hash.slice(1)),false);
  else showSummary(false);
