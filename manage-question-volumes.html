@@ -165,7 +165,7 @@ document.addEventListener("submit", async e => {
        await api("qss_paper_volumes", "PATCH", "volume_id=eq." + encodeURIComponent(createdVolumeId), {
          subject_name: subject || null, madrasa_gender: gender, price,
          title: year + " • " + board + " • " + klass + " • " + subject + " উত্তরপত্র ভলিউম",
-         is_published: false, updated_at: new Date().toISOString()
+         is_published: false
        });
      }
    } else {
@@ -320,8 +320,7 @@ if (!window.__qssQuestionVolumesAdminBound) {
     try {
       await api("qss_paper_volumes", "PATCH",
         "volume_id=eq." + encodeURIComponent(button.dataset.questionVolumePublish), {
-          is_published: button.dataset.state === "true",
-          updated_at: new Date().toISOString()
+          is_published: button.dataset.state === "true"
         });
       await loadAdmin();
     } catch (err) {
