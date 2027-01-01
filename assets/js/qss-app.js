@@ -94,7 +94,8 @@
     question_paper_orders: [],
     qss_member_demands: [],
   };
-  window.cache = window.cache || cache;
+  // Keep every dynamically loaded admin module on the exact cache object populated by loadAdmin().
+  window.cache = cache;
 
   /* ---------- Admin config table ---------- */
   const cfg = window.cfg || {};
@@ -396,12 +397,17 @@
       answer_seller_earnings: earnings, question_paper_orders: paperOrders,
       qss_member_demands: memberDemands,
     });
-    // Render everything that is registered
+    // Render registered modules after the shared cache has been populated.
     Object.keys(window).forEach((k) => {
       if (/^renderAdmin|^renderUser|^renderPaper|^loadPaper/.test(k) && typeof window[k] === "function") {
         try { window[k](); } catch (e) { console.warn("render error", k, e); }
       }
     });
+    // Explicitly refresh dependent dropdowns last: question-volume options also use
+    // the class/subject datasets prepared by the past-paper module.
+    try { window.renderAdminPastPapers?.(); } catch (e) { console.warn("past-paper options refresh failed", e); }
+    try { window.renderAdminQuestionVolumeOptions?.(); } catch (e) { console.warn("question-volume options refresh failed", e); }
+    try { window.renderAdminAnswerUploadOptions?.(); } catch (e) { console.warn("answer-volume options refresh failed", e); }
     renderStats();
     document.querySelectorAll("[data-super-admin-only]").forEach((el) => {
       el.hidden = !isSuperAdmin();
