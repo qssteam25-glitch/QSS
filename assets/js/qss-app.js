@@ -495,6 +495,31 @@
   }
   window.loadAdmin = loadAdmin;
 
+  // Dashboard refresh action: reload database-backed data and re-apply module access.
+  $("refresh")?.addEventListener("click", async () => {
+    const button = $("refresh");
+    if (!button || button.dataset.loading === "true") return;
+    const originalLabel = button.textContent;
+    button.dataset.loading = "true";
+    button.disabled = true;
+    button.textContent = "লোড হচ্ছে...";
+    try {
+      await loadAdmin();
+      window.qssAdminLoader?.applyModulePermissions?.();
+    } catch (error) {
+      console.error("QSS dashboard refresh failed:", error);
+      const status = $("sync-status");
+      if (status) {
+        status.textContent = "ড্যাশবোর্ড রিফ্রেশ ব্যর্থ: " + (error?.message || "অজানা সমস্যা");
+        status.classList.add("error");
+      }
+    } finally {
+      button.disabled = false;
+      button.dataset.loading = "false";
+      button.textContent = originalLabel;
+    }
+  });
+
   /* ---------- Admin stats ---------- */
   function renderStats() {
     const stats = $("stats");
