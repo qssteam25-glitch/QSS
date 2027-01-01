@@ -616,8 +616,11 @@ function memberInvoicePrint(inv, autoPrint = true) {
   function addAnswerItem(item={}){
     const host=$("ans-items");if(!host)return;
     const box=document.createElement("div");box.className="paper-order-box answer-item";
-    box.innerHTML='<div class="field"><label>প্রশ্ন *</label><textarea class="ai-question" rows="3" maxlength="5000" required placeholder="প্রথমে এখানে সম্পূর্ণ প্রশ্ন লিখুন">'+esc(item.question||"")+'</textarea></div><div class="form-row"><div class="field"><label>প্রশ্ন নম্বর</label><select class="ai-number"></select></div><div class="field"><label>জুয / অংশ</label><select class="ai-juz"></select></div></div><div class="field"><label>উত্তর *</label><textarea class="ai-answer" rows="5" required>'+esc(item.answer||"")+'</textarea></div><div class="field"><label>রেফারেন্স পৃষ্ঠা</label><input class="ai-reference" maxlength="40" value="'+esc(item.reference_page||"")+'"></div><button type="button" class="btn btn-soft btn-small ai-remove">এই প্রশ্ন মুছুন</button>';
+    box.innerHTML='<div class="form-row"><div class="field"><label>প্রশ্ন নম্বর</label><select class="ai-number"></select></div><div class="field"><label>জুয / অংশ *</label><select class="ai-juz" required></select></div></div><div class="field ai-question-wrap" hidden><label>নির্বাচিত জুযের প্রশ্ন লিখুন *</label><textarea class="ai-question" rows="3" maxlength="5000" required placeholder="নির্বাচিত জুযের প্রশ্ন এখানে লিখুন">'+esc(item.question||"")+'</textarea></div><div class="field"><label>উত্তর *</label><textarea class="ai-answer" rows="5" required>'+esc(item.answer||"")+'</textarea></div><div class="field"><label>রেফারেন্স পৃষ্ঠা</label><input class="ai-reference" maxlength="40" value="'+esc(item.reference_page||"")+'"></div><button type="button" class="btn btn-soft btn-small ai-remove">এই প্রশ্ন মুছুন</button>';
     host.appendChild(box);configureAnswerItemOptions(box);
+    const juzSelect=box.querySelector(".ai-juz"),questionWrap=box.querySelector(".ai-question-wrap");
+    questionWrap.hidden=!juzSelect.value;
+    juzSelect.addEventListener("change",()=>{questionWrap.hidden=!juzSelect.value;if(!juzSelect.value)box.querySelector(".ai-question").value="";renderAnswerPreview();});
     box.querySelector(".ai-remove").addEventListener("click",()=>{box.remove();renderAnswerPreview();});
     box.querySelectorAll("textarea,input,select").forEach(el=>el.addEventListener("input",renderAnswerPreview));
     box.querySelectorAll("select").forEach(el=>el.addEventListener("change",renderAnswerPreview));
