@@ -183,6 +183,7 @@
     }
     refreshClasses("past-board");refreshClasses("qvol-board");refreshClasses("avol-board");refreshClasses("ans-board");refreshClasses("demand-board");refreshClasses("paper-board");
     renderQuestionVolumeSubjects();
+    updateAnswerMode();
   }
   function genderFor(id){
     const map={"past-board":"past-gender","qvol-board":"qvol-gender","avol-board":"avol-gender","ans-board":"ans-gender","demand-board":"demand-gender","paper-board":"paper-gender"};
@@ -513,7 +514,11 @@ function memberInvoicePrint(inv, autoPrint = true) {
   }
 
   function updateAnswerMode(){
-    const ready=!!$("ans-year")?.value&&!!$("ans-board")?.value&&!!$("ans-gender")?.value&&!!$("ans-class")?.value&&!!$("ans-subject")?.value&&!!$("ans-type")?.value;
+    const yearReady=!!$("ans-year")?.value;
+    const board=$("ans-board"),gender=$("ans-gender");
+    if(board)board.disabled=!yearReady;
+    if(gender)gender.disabled=!yearReady||!board?.value;
+    const ready=yearReady&&!!board?.value&&!!gender?.value&&!!$("ans-class")?.value&&!!$("ans-subject")?.value&&!!$("ans-type")?.value;
     const mode=$("ans-mode");if(mode)mode.disabled=!ready;
     if(!ready){$("ans-mode-hint").textContent="সন, বোর্ড, ধরন, জামাত, বিষয় ও ভাষা নির্বাচন করুন।";return;}
     $("ans-mode-hint").textContent="PDF/মূল ফাইল আপলোড অথবা অনলাইনে উত্তর লিখুন।";
