@@ -30,8 +30,12 @@ body[data-qss-page="super-admin-hub"] .admin-shortcuts>a[href="#admin-summary"]>
 
 
 /* Admin module sections are opened from their matching app-style icon only. */
+body[data-qss-page="super-admin-hub"] #admin-module-container>div{display:none!important}
+body[data-qss-page="super-admin-hub"] #admin-module-container>div.qss-feature-active{display:block!important}
 body[data-qss-page="super-admin-hub"] #admin-module-container section[id^="manage-"]{display:none!important}
 body[data-qss-page="super-admin-hub"] #admin-module-container section[id^="manage-"].qss-feature-active:not([hidden]){display:block!important}
+body[data-qss-page="super-admin-hub"].qss-feature-open #admin-summary{display:none!important}
+body[data-qss-page="super-admin-hub"].qss-feature-open #admin-module-container>div:not(.qss-feature-active){display:none!important}
 
 </style>
 </head>
@@ -90,12 +94,24 @@ body[data-qss-page="super-admin-hub"] #admin-module-container section[id^="manag
  "use strict";
  const area=document.getElementById("admin-area");
  const host=document.getElementById("admin-module-container");
- if(!area||!host||area.dataset.featureNavigationReady==="1")return;
- area.dataset.featureNavigationReady="1";
+ const summary=document.getElementById("admin-summary");
+ if(!area||!host||area.dataset.featureNavigationReady==="2")return;
+ area.dataset.featureNavigationReady="2";
+ function showSummary(scroll){
+  document.body.classList.remove("qss-feature-open");
+  host.querySelectorAll(":scope > div").forEach(wrapper=>wrapper.classList.remove("qss-feature-active"));
+  host.querySelectorAll('section[id^="manage-"]').forEach(section=>section.classList.remove("qss-feature-active"));
+  if(scroll&&summary)summary.scrollIntoView({behavior:"smooth",block:"start"});
+  return true;
+ }
  function openFeature(id,scroll){
+  if(id==="admin-summary"){showSummary(scroll);return true;}
   const panel=document.getElementById(id);
   if(!panel||!host.contains(panel)||!panel.matches('section[id^="manage-"]')||panel.hidden)return false;
+  const wrapper=panel.parentElement;
+  host.querySelectorAll(":scope > div").forEach(item=>item.classList.toggle("qss-feature-active",item===wrapper));
   host.querySelectorAll('section[id^="manage-"]').forEach(section=>section.classList.toggle("qss-feature-active",section===panel));
+  document.body.classList.add("qss-feature-open");
   if(scroll)panel.scrollIntoView({behavior:"smooth",block:"start"});
   return true;
  }
@@ -107,7 +123,9 @@ body[data-qss-page="super-admin-hub"] #admin-module-container section[id^="manag
  });
  window.addEventListener("hashchange",()=>openFeature(decodeURIComponent(location.hash.slice(1)),false));
  if(location.hash)openFeature(decodeURIComponent(location.hash.slice(1)),false);
+ else showSummary(false);
+ window.qssShowAdminFeature=openFeature;
 })();
-</script>
+</script>>
 
 </body></html>
