@@ -119,45 +119,67 @@
   }
   window.token = token;
 
+  // Supabase rotates refresh tokens. Share one in-flight refresh across concurrent
+  // requests so parallel 401 responses cannot race the same one-time refresh token.
+  let adminRefreshPromise = null;
+  let memberRefreshPromise = null;
+
   async function refreshAdminSession() {
-    if (!adminSession || !adminSession.refresh_token) return false;
-    try {
-      const r = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token", {
-        method: "POST",
-        headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
-        body: JSON.stringify({ refresh_token: adminSession.refresh_token }),
-      });
-      if (!r.ok) return false;
-      const data = await r.json();
-      adminSession = {
-        access_token: data.access_token,
-        refresh_token: data.refresh_token,
-        user: data.user,
-      };
-      localStorage.setItem("qss_admin_session", JSON.stringify(adminSession));
-      return true;
-    } catch (e) { return false; }
+    if (adminRefreshPromise) return adminRefreshPromise;
+    const refreshToken = adminSession?.refresh_token;
+    if (!refreshToken) return false;
+    adminRefreshPromise = (async () => {
+      try {
+        const r = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token", {
+          method: "POST",
+          headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({ refresh_token: refreshToken }),
+        });
+        if (!r.ok) return false;
+        const data = await r.json();
+        if (!data.access_token || !data.refresh_token || !data.user) return false;
+        // Do not overwrite a newer session created by a fresh login in another flow.
+        if (!adminSession || adminSession.refresh_token !== refreshToken) return false;
+        adminSession = {
+          access_token: data.access_token,
+          refresh_token: data.refresh_token,
+          user: data.user,
+        };
+        localStorage.setItem("qss_admin_session", JSON.stringify(adminSession));
+        return true;
+      } catch (e) { console.warn("QSS admin session refresh failed:", e); return false; }
+      finally { adminRefreshPromise = null; }
+    })();
+    return adminRefreshPromise;
   }
   window.refreshAdminSession = refreshAdminSession;
 
   async function refreshMemberSession() {
-    if (!memberSession || !memberSession.refresh_token) return false;
-    try {
-      const r = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token", {
-        method: "POST",
-        headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
-        body: JSON.stringify({ refresh_token: memberSession.refresh_token }),
-      });
-      if (!r.ok) return false;
-      const data = await r.json();
-      memberSession = {
-        access_token: data.access_token,
-        refresh_token: data.refresh_token,
-        user: data.user,
-      };
-      localStorage.setItem("qss_member_session", JSON.stringify(memberSession));
-      return true;
-    } catch (e) { return false; }
+    if (memberRefreshPromise) return memberRefreshPromise;
+    const refreshToken = memberSession?.refresh_token;
+    if (!refreshToken) return false;
+    memberRefreshPromise = (async () => {
+      try {
+        const r = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token", {
+          method: "POST",
+          headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({ refresh_token: refreshToken }),
+        });
+        if (!r.ok) return false;
+        const data = await r.json();
+        if (!data.access_token || !data.refresh_token || !data.user) return false;
+        if (!memberSession || memberSession.refresh_token !== refreshToken) return false;
+        memberSession = {
+          access_token: data.access_token,
+          refresh_token: data.refresh_token,
+          user: data.user,
+        };
+        localStorage.setItem("qss_member_session", JSON.stringify(memberSession));
+        return true;
+      } catch (e) { console.warn("QSS member session refresh failed:", e); return false; }
+      finally { memberRefreshPromise = null; }
+    })();
+    return memberRefreshPromise;
   }
   window.refreshMemberSession = refreshMemberSession;
 
