@@ -205,8 +205,16 @@
     let r = await fetch(url, opts);
     if (r.status === 401) {
       let refreshed = false;
-      if (useAdmin && adminSession) refreshed = await refreshAdminSession();
-      else if (memberSession) refreshed = await refreshMemberSession();
+      if (useAdmin && adminSession?.access_token) {
+        // Another parallel request may already have refreshed this session.
+        refreshed = headers.Authorization !== "Bearer " + adminSession.access_token
+          ? true
+          : await refreshAdminSession();
+      } else if (memberSession?.access_token) {
+        refreshed = headers.Authorization !== "Bearer " + memberSession.access_token
+          ? true
+          : await refreshMemberSession();
+      }
       if (refreshed) {
         headers.Authorization = "Bearer " + (useAdmin && adminSession ? adminSession.access_token : memberSession.access_token);
         r = await fetch(url, opts);
