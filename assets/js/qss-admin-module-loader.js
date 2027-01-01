@@ -92,6 +92,29 @@
     return task;
   }
 
+  // Remove stale placeholder clones left by older module renders.
+  // The real answer-volume controls are the named form fields.
+  function dedupeAnswerVolumeFields() {
+    const ids = [
+      "admin-answer-volume-board",
+      "admin-answer-volume-class",
+      "admin-answer-volume-gender",
+      "admin-answer-volume-subject"
+    ];
+    for (const id of ids) {
+      const matches = Array.from(document.querySelectorAll('[id="' + id + '"]'));
+      if (matches.length < 2) continue;
+      const named = matches.filter((field) => field.hasAttribute("name"));
+      if (named.length) {
+        matches.filter((field) => !field.hasAttribute("name")).forEach((field) => field.remove());
+        const keep = named[0];
+        named.slice(1).forEach((field) => field.remove());
+      } else {
+        matches.slice(1).forEach((field) => field.remove());
+      }
+    }
+  }
+
   function applyModulePermissions() {
     const isSuper = typeof window.isSuperAdmin === "function" && window.isSuperAdmin();
     for (const [name, permission] of Object.entries(MODULE_PERMISSIONS)) {
@@ -109,6 +132,7 @@
       const host = container();
       if (!host) return;
       for (const name of MODULES) await loadOne(name);
+      dedupeAnswerVolumeFields();
       if (window.getAdminSession?.() && typeof window.loadAdmin === "function") {
         await window.loadAdmin();
       }
@@ -150,7 +174,7 @@
     await loadAll();
   }
 
-  window.qssAdminLoader = { loadOne, loadAll, applyModulePermissions };
+  window.qssAdminLoader = { loadOne, loadAll, applyModulePermissions, dedupeAnswerVolumeFields };
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", () => setTimeout(init, 300));
