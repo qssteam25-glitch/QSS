@@ -17,7 +17,7 @@
     profile:null, boards:[], classes:[], subjects:[], settings:{}, submissions:[], demands:[],
     orders:[], paperPurchases:[], volumePurchases:[], listings:[], answerRequests:[], purchasesAccess:[], listingAnswers:[],
     pastPapers:[], volumes:[], volumeItems:[], notifications:[], tickets:[], favorites:[], downloads:[],
-    invoices:[], questions:[], practiceHistory:[], library:[]
+    invoices:[], questions:[], practiceHistory:[], library:[], books:[], publishedQuestions:[]
   };
   let userId = "";
   let currentDraft = null;
@@ -73,7 +73,7 @@
     userId=s.user.id;
     const [profile,boards,classes,subjects,submissions,demands,orders,papers,volPurchases,
       listings,answerRequests,purchasesAccess,past,volumes,volumeItems,notifications,tickets,favorites,downloads,invoices,questions,
-      practiceHistory,library]=await Promise.all([
+      practiceHistory,library,books,publishedQuestions]=await Promise.all([
       loadRows("users",qs({select:"*",user_id:"eq."+userId})),
       loadRows("paper_boards","select=*&is_active=eq.true&order=sort_order.asc,board_name.asc"),
       loadRows("paper_classes","select=*&is_active=eq.true&order=sort_order.asc,class_name.asc"),
@@ -96,13 +96,15 @@
       loadRows("qss_invoices",qs({select:"*",user_id:"eq."+userId,order:"created_at.desc"})),
       loadRows("questions",qs({select:"*",user_id:"eq."+userId,order:"created_at.desc"})),
       loadRows("qss_practice_attempts",qs({select:"*",user_id:"eq."+userId,order:"created_at.desc"})),
-      loadRows("qss_library_resources","select=*&is_active=eq.true&order=sort_order.asc,created_at.desc")
+      loadRows("qss_library_resources","select=*&is_active=eq.true&order=sort_order.asc,created_at.desc"),
+      loadRows("books","select=*&is_active=eq.true&order=book_name.asc"),
+      loadRows("questions","select=*&status=eq.answered&answer=not.is.null&order=created_at.desc")
     ]);
     cache.profile=profile[0]||null; cache.boards=boards; cache.classes=classes; cache.subjects=subjects;
     cache.submissions=submissions; cache.demands=demands; cache.orders=orders; cache.paperPurchases=papers;
     cache.volumePurchases=volPurchases; cache.listings=listings; cache.answerRequests=answerRequests; cache.purchasesAccess=purchasesAccess; cache.pastPapers=past; cache.volumes=volumes; cache.volumeItems=volumeItems;
     cache.notifications=notifications; cache.tickets=tickets; cache.favorites=favorites; cache.downloads=downloads;
-    cache.invoices=invoices; cache.questions=questions; cache.practiceHistory=practiceHistory; cache.library=library;
+    cache.invoices=invoices; cache.questions=questions; cache.practiceHistory=practiceHistory; cache.library=library; cache.books=books; cache.publishedQuestions=publishedQuestions;
     await loadSettings();
     const listingIds=listings.map(x=>x.submission_id).filter(Boolean);
     if(listingIds.length){
@@ -149,24 +151,38 @@
     renderSelects(); renderSubmissions(); renderDemands(); renderOrders(); renderPastPapers(); renderVolumes();
     renderMarketplace(); renderQuestions(); renderInvoices(); renderNotifications(); renderTickets();
     renderFavorites(); renderDownloads(); renderPracticeHistory(); renderPaymentInstructions();
+    renderBooks(); renderLibrary(); renderPublishedQuestions();
   }
 
+  let selectEventsBound=false;
   function renderSelects(){
     const boardRows=cache.boards;
-    ["past-board","qvol-board","avol-board","ans-board","demand-board","paper-board","avm-board"].forEach(id=>opts($(id),boardRows,"board_name","board_name","সকল বোর্ড"));
+    ["past-board","qvol-board","avol-board","ans-board","demand-board","paper-board"].forEach(id=>opts($(id),boardRows,"board_name","board_name","সকল বোর্ড"));
     const years=[...new Set(cache.pastPapers.map(x=>x.exam_year).concat(cache.volumes.map(x=>x.exam_year)).filter(Boolean))].sort().reverse().map(x=>({v:x}));
-    ["past-year","qvol-year","avol-year","avm-year","ans-year"].forEach(id=>opts($(id),years,"v","v","সকল সন"));
-    ["past-board","qvol-board","avol-board","ans-board","demand-board","paper-board"].forEach(id=>$(id)?.addEventListener("change",()=>refreshClasses(id)));
-    ["past-gender","qvol-gender","avol-gender","ans-gender","demand-gender","paper-gender"].forEach(id=>$(id)?.addEventListener("change",()=>refreshClasses(id)));
-    ["past-class","qvol-class","avol-class","ans-class","demand-class","paper-class"].forEach(id=>$(id)?.addEventListener("change",()=>refreshSubjects(id)));
-    ["qvol-class","qvol-gender"].forEach(id=>$(id)?.addEventListener("change",renderQuestionVolumeSubjects));
-    $("ans-year")?.addEventListener("change",updateAnswerMode);
-    $("ans-subject")?.addEventListener("change",updateAnswerMode);
-    $("ans-type")?.addEventListener("change",updateAnswerMode);
-    $("ans-mode")?.addEventListener("change",toggleAnswerMode);
-    $("paper-subject")?.addEventListener("change",updatePaperPrice);
-    ["past-year","past-board","past-gender","past-class","past-subject","qvol-year","qvol-board","qvol-gender","qvol-class","avol-year","avol-board","avol-gender","avol-class","avol-subject","avm-year","avm-board","avm-gender","avm-class","avm-subject"].forEach(id=>$(id)?.addEventListener("change",()=>{renderPastPapers();renderVolumes();renderMarketplace();}));
+    ["past-year","qvol-year","avol-year","ans-year"].forEach(id=>opts($(id),years,"v","v","সকল সন"));
+    const genderRows=[{value:"male",label:"ছাত্র মাদরাসা"},{value:"female",label:"ছাত্রী মাদরাসা"}];
+    ["past-gender","qvol-gender","avol-gender","ans-gender"].forEach(id=>opts($(id),genderRows,"value","label","মাদরাসার ধরন নির্বাচন করুন"));
+    const marketplaceRows=cache.listingAnswers||[];
+    [["avm-year","exam_year","সকল সন"],["avm-board","board_name","সকল বোর্ড"],["avm-gender","madrasa_gender","সকল মাদরাসার ধরন"],["avm-class","class_name","সকল শ্রেণি"],["avm-subject","subject_name","সকল বিষয়"]].forEach(([id,key,first])=>{
+      const values=[...new Set(marketplaceRows.map(x=>x[key]).filter(Boolean))].sort((x,y)=>String(x).localeCompare(String(y),"bn"));
+      opts($(id),values.map(value=>({value})),"value","value",first);
+    });
+    if(!selectEventsBound){
+      ["past-board","qvol-board","avol-board","ans-board","demand-board","paper-board"].forEach(id=>$(id)?.addEventListener("change",()=>refreshClasses(id)));
+      ["past-gender","qvol-gender","avol-gender","ans-gender","demand-gender","paper-gender"].forEach(id=>$(id)?.addEventListener("change",()=>refreshClasses(id)));
+      ["past-class","qvol-class","avol-class","ans-class","demand-class","paper-class"].forEach(id=>$(id)?.addEventListener("change",()=>refreshSubjects(id)));
+      ["qvol-class","qvol-gender"].forEach(id=>$(id)?.addEventListener("change",renderQuestionVolumeSubjects));
+      ["avm-year","avm-board","avm-gender","avm-class","avm-subject"].forEach(id=>$(id)?.addEventListener("change",renderMarketplace));
+      $("ans-year")?.addEventListener("change",updateAnswerMode);
+      $("ans-subject")?.addEventListener("change",updateAnswerMode);
+      $("ans-type")?.addEventListener("change",updateAnswerMode);
+      $("ans-mode")?.addEventListener("change",toggleAnswerMode);
+      $("paper-subject")?.addEventListener("change",updatePaperPrice);
+      ["past-year","past-board","past-gender","past-class","past-subject","qvol-year","qvol-board","qvol-gender","qvol-class","avol-year","avol-board","avol-gender","avol-class","avol-subject"].forEach(id=>$(id)?.addEventListener("change",()=>{renderPastPapers();renderVolumes();}));
+      selectEventsBound=true;
+    }
     refreshClasses("past-board");refreshClasses("qvol-board");refreshClasses("avol-board");refreshClasses("ans-board");refreshClasses("demand-board");refreshClasses("paper-board");
+    renderQuestionVolumeSubjects();
   }
   function genderFor(id){
     const map={"past-board":"past-gender","qvol-board":"qvol-gender","avol-board":"avol-gender","ans-board":"ans-gender","demand-board":"demand-gender","paper-board":"paper-gender"};
@@ -183,10 +199,11 @@
   function refreshClasses(boardId){
     const board=$(boardId)?.value||"",gender=genderFor(boardId),el=classFor(boardId);
     if(!el)return;
+    const genderMap={"past-board":"past-gender","qvol-board":"qvol-gender","avol-board":"avol-gender","ans-board":"ans-gender","demand-board":"demand-gender","paper-board":"paper-gender"};
+    const genderEl=$(genderMap[boardId]);if(genderEl)genderEl.disabled=!board;
     const rows=cache.classes.filter(x=>(!board||x.board_name===board)&&(!gender||x.madrasa_gender===gender));
     opts(el,rows,"class_name","class_name","শ্রেণি নির্বাচন করুন");
     el.disabled=!rows.length;
-    if(subjectFor(boardId)){opts(subjectFor(boardId),[],"subject_id","subject_name","আগে শ্রেণি নির্বাচন করুন");subjectFor(boardId).disabled=true;}
     refreshSubjects(boardId);
   }
   function renderQuestionVolumeSubjects(){
@@ -277,6 +294,25 @@
     const purchased=$("my-purchased-answers");
     if(purchased)purchased.innerHTML=(cache.purchasesAccess||[]).length?cache.purchasesAccess.map(x=>'<p class="paper-order-card"><button class="btn btn-soft btn-small" data-answer-open="'+esc(x.submission_id)+'">ক্রয়কৃত উত্তরপত্র খুলুন</button></p>').join(""):'<div class="empty">এখনো কোনো উত্তরপত্র ক্রয় করেননি।</div>';
   }
+  function renderBooks(){
+    const host=$("member-books-list");if(!host)return;
+    host.innerHTML=cache.books.length?cache.books.map(b=>{
+      let url="";try{const u=new URL(String(b.file_url||""),location.origin);if(["http:","https:"].includes(u.protocol))url=u.href;}catch(_){}
+      return '<article class="paper-order-card"><h4>'+esc(b.book_name||"বই")+'</h4>'+(b.category?'<p class="sub">'+esc(b.category)+'</p>':"")+'<b>'+money(b.price)+'</b>'+(url?'<p><a class="btn btn-soft btn-small" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">বই দেখুন / ডাউনলোড</a></p>':"")+'</article>';
+    }).join(""):'<div class="empty">এখনো কোনো বই প্রকাশিত হয়নি।</div>';
+  }
+  function renderLibrary(){
+    const host=$("member-library-list");if(!host)return;
+    host.innerHTML=cache.library.length?cache.library.map(r=>{
+      let url="";try{const u=new URL(String(r.external_url||""),location.origin);if(["http:","https:"].includes(u.protocol))url=u.href;}catch(_){}
+      return '<article class="paper-order-card"><h4>'+esc(r.title||"লাইব্রেরি রিসোর্স")+'</h4><p class="sub">'+esc(r.author||"লেখক উল্লেখ নেই")+' • '+esc(r.resource_type||"রিসোর্স")+'</p>'+(r.description?'<p>'+esc(r.description)+'</p>':"")+(url?'<a class="btn btn-soft btn-small" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">রিসোর্স খুলুন</a>':"")+'</article>';
+    }).join(""):'<div class="empty">লাইব্রেরিতে এখনো কোনো রিসোর্স প্রকাশিত হয়নি।</div>';
+  }
+  function renderPublishedQuestions(){
+    const host=$("member-published-questions-list");if(!host)return;
+    host.innerHTML=cache.publishedQuestions.length?cache.publishedQuestions.filter(q=>String(q.answer||"").trim()).slice(0,50).map(q=>'<article class="paper-order-card"><h4>'+esc(q.question)+'</h4><p class="sub">'+esc(q.name||"প্রশ্নকারী")+(q.marhala?" • "+esc(q.marhala):"")+'</p><div class="notice">'+esc(q.answer)+'</div><small>'+date(q.created_at)+'</small></article>').join(""):'<div class="empty">এখনো কোনো প্রশ্নোত্তর প্রকাশিত হয়নি।</div>';
+  }
+
   function renderQuestions(){
     const host=$("my-questions");if(!host)return;
     host.innerHTML='<div class="panel-head"><div><h3>❓ আমার প্রশ্ন</h3><p class="sub">প্রশ্ন জমা দিন এবং উত্তর/অবস্থা দেখুন।</p></div></div><form id="member-question-form"><div class="field"><label>প্রশ্ন *</label><textarea id="member-question-text" rows="4" maxlength="5000" required placeholder="আপনার প্রশ্ন লিখুন"></textarea></div><button class="btn btn-primary" type="submit">প্রশ্ন জমা দিন</button><p id="member-question-status" class="status"></p></form><div class="divider"></div><div id="member-question-list"></div>';
@@ -291,12 +327,12 @@
   }
   function renderInvoices(){
     const host=$("member-invoice-list");if(!host)return;
-    host.innerHTML=cache.invoices.length?cache.invoices.map(i=>{
-      const d=invoiceDetails(i),x=d.extra,m=d.member,p=d.payment;
+    host.innerHTML=cache.invoices.length?'<div class="table-wrap"><table class="qss-member-invoice-table"><thead><tr><th>ইনভয়েস নম্বর</th><th>তারিখ</th><th>অর্ডারের বিবরণ</th><th>মোট টাকা</th><th>অবস্থা</th><th>PDF Preview</th><th>Print</th></tr></thead><tbody>'+cache.invoices.map(i=>{
+      const d=invoiceDetails(i);
       const st=({approved:"অনুমোদিত",pending:"যাচাইাধীন",rejected:"প্রত্যাখ্যাত"}[String(i.status||"").toLowerCase()]||i.status||"—");
-      const details=[["সদস্য",m.name],["সদস্য আইডি",d.memberCode],["মোবাইল",m.mobile],["বোর্ড",x.board],["শ্রেণি",x.class_name],["কিতাব",d.items[0]?.description||x.subject_name],["পেমেন্ট",p.method],["অর্ডার কোড",d.orderCode]].filter(a=>a[1]);
-      return '<article class="qss-invoice-card"><div class="qss-invoice-card-head"><div><span class="qss-invoice-kicker">QSS • OFFICIAL RECEIPT</span><h3>ইনভয়েস #'+esc(i.invoice_no)+'</h3><small>'+esc(date(i.created_at))+'</small></div><span class="qss-invoice-status">'+esc(st)+'</span></div><div class="qss-invoice-card-meta">'+details.map(a=>'<div><small>'+esc(a[0])+'</small><b>'+esc(a[1])+'</b></div>').join("")+'</div><div class="qss-invoice-card-total"><span>সর্বমোট</span><strong>'+money(d.total)+'</strong></div><button type="button" class="btn btn-primary btn-small" data-print-invoice="'+esc(i.invoice_id)+'">🖨️ সম্পূর্ণ ইনভয়েস প্রিন্ট করুন</button></article>';
-    }).join(""):'<div class="empty">অনুমোদিত ইনভয়েস এখনো নেই।</div>';
+      const orderText=[d.type,d.orderCode,d.items[0]?.description||d.extra.subject_name||""].filter(Boolean).join(" • ");
+      return '<tr><td>'+esc(i.invoice_no||"—")+'</td><td>'+esc(date(i.created_at))+'</td><td>'+esc(orderText||"—")+'</td><td>'+money(d.total)+'</td><td>'+esc(st)+'</td><td><button type="button" class="btn btn-soft btn-small" data-preview-invoice="'+esc(i.invoice_id)+'">👁️ PDF Preview</button></td><td><button type="button" class="btn btn-primary btn-small" data-print-invoice="'+esc(i.invoice_id)+'">🖨️ Print</button></td></tr>';
+    }).join("")+'</tbody></table></div>':'<div class="empty">অনুমোদিত ইনভয়েস এখনো নেই।</div>';
   }
 function qssBanglaNumberWords(value) {
   const n = Math.floor(Math.abs(Number(value) || 0));
@@ -708,6 +744,7 @@ function memberInvoicePrint(inv, autoPrint = true) {
       else if(b.dataset.removeFavorite){await api("qss_favorites","DELETE",qs({favorite_id:"eq."+b.dataset.removeFavorite}),null,false);await loadMemberData();}
       else if(b.dataset.favoriteType)await favorite(b.dataset.favoriteType,b.dataset.favoriteId);
       else if(b.dataset.questionOrder)await openQuestionOrder(b.dataset.questionOrder);
+      else if(b.dataset.previewInvoice){const invoice=cache.invoices.find(x=>x.invoice_id===b.dataset.previewInvoice);if(invoice)memberInvoicePrint(invoice,false);}
       else if(b.dataset.printInvoice){const invoice=cache.invoices.find(x=>x.invoice_id===b.dataset.printInvoice);if(invoice)memberInvoicePrint(invoice,true);}
     }catch(err){alert(err.message||"অনুরোধ সম্পন্ন হয়নি");}
   });
