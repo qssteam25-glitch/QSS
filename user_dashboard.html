@@ -96,6 +96,22 @@ body[data-qss-page="user-dashboard"] .qss-member-invoice-table th{background:#ed
 body[data-qss-page="user-dashboard"] .qss-member-invoice-table td{background:#fff}
 body[data-qss-page="user-dashboard"] .qss-member-invoice-table td:nth-child(4){white-space:nowrap;font-weight:800}
 
+/* Keep the profile header in normal flow; service heading must never overlay tiles. */
+body[data-qss-page="user-dashboard"] #member-dashboard .member-dashboard-sticky{
+  position:static!important;top:auto!important;z-index:auto!important;
+  transform:none!important;contain:none!important;overflow:visible!important;
+}
+body[data-qss-page="user-dashboard"] #member-dashboard #member-home-title{
+  display:block!important;position:relative!important;z-index:0!important;
+  clear:both!important;float:none!important;transform:none!important;
+  width:100%!important;height:auto!important;min-height:0!important;
+  margin:14px 0 8px!important;padding:12px 3px 4px!important;
+  background:transparent!important;overflow:visible!important;
+}
+body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-icon{
+  font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif!important;
+  font-variant-emoji:emoji;
+}
 /* Member service launcher: all 19 tiles remain in normal document flow. */
 body[data-qss-page="user-dashboard"] #member-dashboard,
 body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-home,
@@ -189,8 +205,8 @@ body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-arrow{
     </div>
    </div>
   </section>
-  <div class="member-home-title" id="member-home-title"><div><h3>সদস্য সেবা সমূহ</h3><p class="sub">প্রয়োজনীয় সেবাটি নির্বাচন করুন।</p></div></div>
  </div>
+  <div class="member-home-title" id="member-home-title"><div><h3>সদস্য সেবা সমূহ</h3><p class="sub">প্রয়োজনীয় সেবাটি নির্বাচন করুন।</p></div></div>
  <div class="member-feature-home" id="member-feature-home">
   <div class="member-feature-grid">
    <a class="member-feature-tile" href="#member-overview"><span class="member-feature-icon" aria-hidden="true">📊</span><span class="member-feature-label">ড্যাশবোর্ড সারাংশ</span><span class="member-feature-arrow" aria-hidden="true">›</span></a>
