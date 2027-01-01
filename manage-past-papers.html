@@ -159,7 +159,7 @@ if (!window.__qssPastPapersAdminBound) {
     if (!modal || !frame) return;
     (async () => {
       try {
-        const r = await fetch(SUPABASE_URL + "/storage/v1/object/sign/question-papers/" + path.split("/").map(encodeURIComponent).join("/"), {
+        const r = await fetch(SUPABASE_URL + "/storage/v1/object/sign/qss-past-papers/" + path.split("/").map(encodeURIComponent).join("/"), {
           method: "POST",
           headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + token(), "Content-Type": "application/json" },
           body: JSON.stringify({ expiresIn: 300 })
@@ -214,9 +214,12 @@ if (!window.__qssPastPapersAdminBound) {
       if (!confirm("এই প্রশ্নপত্রটি মুছে ফেলবেন?")) return;
       try {
         const item = (cache.qss_past_papers || []).find(x => x.paper_id === del.dataset.pastDelete);
-        if (item?.pdf_path) {
-          await fetch(SUPABASE_URL + "/storage/v1/object/question-papers/" + item.pdf_path.split("/").map(encodeURIComponent).join("/"),
-            { method: "DELETE", headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + token() } }).catch(() => {});
+        if (item) {
+          const paths = [...new Set([item.original_path, item.watermarked_path].filter(Boolean))];
+          for (const storedPath of paths) {
+            await fetch(SUPABASE_URL + "/storage/v1/object/qss-past-papers/" + storedPath.split("/").map(encodeURIComponent).join("/"),
+              { method: "DELETE", headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + token() } }).catch(() => {});
+          }
         }
         await api("qss_past_papers", "DELETE", "paper_id=eq." + encodeURIComponent(del.dataset.pastDelete));
         await loadAdmin();
@@ -269,7 +272,7 @@ if (!window.__qssPastPapersAdminBound) {
       const paperId = (crypto.randomUUID && crypto.randomUUID()) || (Date.now() + "-" + Math.random().toString(36).slice(2));
       const safeName = file.name.normalize("NFKD").replace(/[^\w.-]+/g, "_").slice(-100) || "paper.pdf";
       const path = paperId + "/" + ((crypto.randomUUID && crypto.randomUUID()) || Date.now()) + "-" + safeName;
-      const up = await fetch(SUPABASE_URL + "/storage/v1/object/question-papers/" + path.split("/").map(encodeURIComponent).join("/"), {
+      const up = await fetch(SUPABASE_URL + "/storage/v1/object/qss-past-papers/" + path.split("/").map(encodeURIComponent).join("/"), {
         method: "POST",
         headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + token(), "Content-Type": "application/pdf", "x-upsert": "false" },
         body: file
@@ -278,7 +281,7 @@ if (!window.__qssPastPapersAdminBound) {
       uploadedPath = path;
       await api("qss_past_papers", "POST", "", {
         paper_id: paperId, exam_year: year, board_name: board, madrasa_gender: gender,
-        class_name: klass, subject_name: subject, price, pdf_path: path,
+        class_name: klass, subject_name: subject, price, original_path: path, watermarked_path: null,
         is_published: !!publish, created_by: adminSession.user.id
       });
       status.textContent = "সফলভাবে সংরক্ষিত।";
@@ -289,7 +292,7 @@ if (!window.__qssPastPapersAdminBound) {
     } catch (err) {
       if (uploadedPath) {
         try {
-          await fetch(SUPABASE_URL + "/storage/v1/object/question-papers/" + uploadedPath.split("/").map(encodeURIComponent).join("/"),
+          await fetch(SUPABASE_URL + "/storage/v1/object/qss-past-papers/" + uploadedPath.split("/").map(encodeURIComponent).join("/"),
             { method: "DELETE", headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + token() } });
         } catch (_) {}
       }
