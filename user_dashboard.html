@@ -450,7 +450,7 @@ body[data-qss-page="user-dashboard"] #member-overview .member-overview-table tr:
   const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);
   let textNode;while((textNode=walker.nextNode()))normalizeDigits(textNode);
   if(node.querySelectorAll)node.querySelectorAll("input,textarea").forEach(el=>{
-   if(el.tagName==="INPUT"){const next=toEnglishDigits(el.value);if(next!==el.value)el.value=next;}
+   if(el.tagName==="INPUT"||el.tagName==="TEXTAREA"){const next=toEnglishDigits(el.value);if(next!==el.value)el.value=next;}
    ["placeholder","title","aria-label"].forEach(name=>{
     const value=el.getAttribute(name);
     if(value!==null){const next=toEnglishDigits(value);if(next!==value)el.setAttribute(name,next);}
