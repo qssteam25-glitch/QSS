@@ -755,6 +755,7 @@ function memberInvoicePrint(inv, autoPrint = true) {
     const pdf=$("ans-pdf").files[0],source=$("ans-source").files[0];
     if(mode==="files"&&(!pdf||!source)&&!currentDraft)throw new Error("PDF ও মূল ফাইল দুটিই নির্বাচন করুন।");
     if(mode==="files"&&((pdf&&pdf.type!=="application/pdf")|| (source&&!/\.(doc|docx|odt|zip)$/i.test(source.name))))throw new Error("অনুমোদিত ফাইল ফরম্যাট নির্বাচন করুন।");
+    clearTimeout(localAnswerAutosaveTimer);
     status("ans-status",finalSubmit?"জমা দেওয়া হচ্ছে…":"খসড়া সংরক্ষণ হচ্ছে…");
     const id=currentDraft?.submission_id||crypto.randomUUID();
     let paths={pdf:currentDraft?.pdf_path||null,source:currentDraft?.source_path||null};
