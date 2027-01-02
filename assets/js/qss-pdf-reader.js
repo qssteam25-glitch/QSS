@@ -110,8 +110,10 @@
   }
   async function open(url, title) {
     sourceUrl = String(url); 
-    try { const u = new URL(sourceUrl, location.href); sourceKey = decodeURIComponent(u.pathname).replace(/\/+/g,"/"); }
-    catch (_) { sourceKey = sourceUrl.split("?")[0]; }
+    if (!sourceUrl.startsWith("blob:")) {
+      try { const u = new URL(sourceUrl, location.href); sourceKey = decodeURIComponent(u.pathname).replace(/\/+/g,"/"); }
+      catch (_) { sourceKey = sourceUrl.split("?")[0]; }
+    }
     const el = root(); el.hidden = false;
     el.querySelector("#qpr-title").textContent = title || "PDF রিডার";
     el.querySelector("#qpr-loading").hidden = false;
