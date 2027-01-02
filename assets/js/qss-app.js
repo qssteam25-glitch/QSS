@@ -721,7 +721,9 @@
       });
       const data = await r.json().catch(() => ({}));
       if (!r.ok || !data.access_token) throw new Error(data.error || "মোবাইল নম্বর অথবা পাসওয়ার্ড সঠিক নয়।");
-      memberSession = { access_token: data.access_token, refresh_token: data.refresh_token, user: data.user };
+      let nextMemberSession = { access_token: data.access_token, refresh_token: data.refresh_token, user: data.user };
+      if (typeof window.qssVerifyLoginMfa === "function") nextMemberSession = await window.qssVerifyLoginMfa(nextMemberSession);
+      memberSession = nextMemberSession;
       localStorage.setItem("qss_member_session", JSON.stringify(memberSession));
       document.body.classList.add("is-member");
       status.textContent = "লগইন সফল।";
@@ -787,7 +789,9 @@
       });
       if (!r.ok) throw new Error("ইমেইল/পাসওয়ার্ড ভুল।");
       const data = await r.json();
-      adminSession = { access_token: data.access_token, refresh_token: data.refresh_token, user: data.user };
+      let nextAdminSession = { access_token: data.access_token, refresh_token: data.refresh_token, user: data.user };
+      if (typeof window.qssVerifyLoginMfa === "function") nextAdminSession = await window.qssVerifyLoginMfa(nextAdminSession);
+      adminSession = nextAdminSession;
       const adminAccess = await api("rpc/qss_my_admin_permissions", "POST", "", {}).catch(() => null);
       const role = data.user.app_metadata?.role;
       const allowedAdmin = ["admin", "super_admin"].includes(role) && adminAccess?.is_active === true;
