@@ -1,13 +1,23 @@
 <section class="panel admin-panel" id="manage-member-earnings">
- <div class="panel-head"><div><h2>💰 সদস্যদের পারিশ্রমিক ও উত্তোলন</h2><p class="sub">জামাতভিত্তিক প্রতি প্রশ্নের পারিশ্রমিক নির্ধারণ এবং সদস্যদের উত্তোলনের আবেদন পরিচালনা করুন।</p></div><button class="btn btn-soft btn-small" id="qss-earnings-refresh" type="button">↻ রিফ্রেশ</button></div>
+ <div class="panel-head"><div><h2>💰 সদস্যদের পারিশ্রমিক ও উত্তোলন</h2><p class="sub">জামায়াত, কিতাব, ভাষা ও জমাদানের পদ্ধতি অনুযায়ী প্রতি প্রশ্নের পারিশ্রমিক নির্ধারণ করুন এবং উত্তোলনের আবেদন পরিচালনা করুন।</p></div><button class="btn btn-soft btn-small" id="qss-earnings-refresh" type="button">↻ রিফ্রেশ</button></div>
  <div class="paper-order-box">
   <h3>জামাতভিত্তিক পারিশ্রমিক নির্ধারণ</h3>
   <p class="sub">নতুন হার সংরক্ষণ করলে আগের হারের ইতিহাস ও ইতিমধ্যে অর্জিত টাকার হিসাব অপরিবর্তিত থাকবে।</p>
   <form id="qss-earnings-rate-form">
    <div class="form-row">
-    <div class="field"><label for="qss-earnings-class">জামাত *</label><input id="qss-earnings-class" type="text" required maxlength="120" placeholder="যেমন: তাকমীল"></div>
-    <div class="field"><label for="qss-earnings-amount">প্রতি প্রশ্নের পারিশ্রমিক (৳) *</label><input id="qss-earnings-amount" type="number" min="0" step="0.01" required placeholder="যেমন 25"></div>
+    <div class="field"><label for="qss-earnings-board">বোর্ড</label><select id="qss-earnings-board"><option value="">সকল বোর্ড</option></select></div>
+    <div class="field"><label for="qss-earnings-gender">মাদরাসার ধরন</label><select id="qss-earnings-gender"><option value="">ছাত্র/ছাত্রী উভয়</option><option value="male">ছাত্র মাদরাসা</option><option value="female">ছাত্রী মাদরাসা</option></select></div>
    </div>
+   <div class="form-row">
+    <div class="field"><label for="qss-earnings-class">জামায়াত / শ্রেণী *</label><select id="qss-earnings-class" required><option value="">আগে বোর্ড নির্বাচন করুন</option></select></div>
+    <div class="field"><label for="qss-earnings-subject">কিতাব / বিষয়</label><select id="qss-earnings-subject"><option value="">সকল কিতাব (সাধারণ হার)</option></select></div>
+   </div>
+   <div class="form-row">
+    <div class="field"><label for="qss-earnings-answer-type">উত্তরপত্রের ভাষা</label><select id="qss-earnings-answer-type"><option value="">সব ভাষা</option><option value="bengali">বাংলা</option><option value="arabic">আরবি</option><option value="both">আরবি-বাংলা</option></select></div>
+    <div class="field"><label for="qss-earnings-submission-mode">জমাদানের পদ্ধতি</label><select id="qss-earnings-submission-mode"><option value="">সব পদ্ধতি</option><option value="files">PDF + মূল ফাইল আপলোড</option><option value="typed">অনলাইনে লেখা</option></select></div>
+   </div>
+   <div class="field"><label for="qss-earnings-amount">প্রতি প্রশ্নের পারিশ্রমিক (৳) *</label><input id="qss-earnings-amount" type="number" min="0" step="0.01" required placeholder="যেমন 25"></div>
+   <p class="sub">যে ঘরে “সকল” থাকবে, সেটি সাধারণ হার হিসেবে কাজ করবে। নির্দিষ্ট কিতাব/ভাষা/পদ্ধতির হার থাকলে সেটিই অগ্রাধিকার পাবে।</p>
    <button class="btn btn-primary" type="submit">হার সংরক্ষণ করুন</button>
   </form>
   <div id="qss-earnings-rates-list" class="table-wrap" style="margin-top:14px"></div>
@@ -49,7 +59,7 @@
  const api=window.api;
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  async function load(){
-  const [rates,withdrawals,members,notes]=await Promise.all([
+  const [rates,withdrawals,members,notes,subjects]=await Promise.all([
    api("qss_answer_reward_rates","GET","select=*&order=class_name.asc,effective_from.desc"),
    api("qss_withdrawal_requests","GET","select=*&order=requested_at.desc"),
    api("rpc/qss_admin_earning_note_members","POST","",{}),
@@ -59,7 +69,7 @@
   memberSelect.innerHTML='<option value="">সদস্য নির্বাচন করুন</option>'+members.map(m=>'<option value="'+esc(m.user_id)+'">'+esc(m.member_name)+' • '+esc(m.member_code||m.code||m.user_id)+'</option>').join("");
   if(members.some(m=>m.user_id===oldMember))memberSelect.value=oldMember;
   $("qss-earning-notes-admin-list").innerHTML=notes.length?'<table><thead><tr><th>তারিখ</th><th>সদস্য</th><th>নোট</th><th>অবস্থা</th></tr></thead><tbody>'+notes.map(n=>'<tr><td>'+new Date(n.created_at).toLocaleString("en-GB")+'</td><td>'+esc(n.member_name)+'<small>'+esc(n.member_code||"")+'</small></td><td class="qss-admin-earning-note"><b>'+esc(n.title)+'</b><br>'+esc(n.message)+'</td><td class="'+(n.read_at?"":"qss-note-unread")+'">'+(n.read_at?"পঠিত":"অপঠিত")+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">এখনো কোনো নোট পাঠানো হয়নি।</div>';
-  $("qss-earnings-rates-list").innerHTML=rates.length?'<table><thead><tr><th>জামাত</th><th>প্রতি প্রশ্নের হার</th><th>কার্যকর হয়েছে</th><th>অবস্থা</th></tr></thead><tbody>'+rates.map(r=>'<tr><td>'+esc(r.class_name)+'</td><td>'+money(r.amount)+'</td><td>'+new Date(r.effective_from).toLocaleString("en-GB")+'</td><td>'+(r.is_active?"বর্তমান":"পূর্বের হার")+(r.effective_until?'<small>শেষ: '+new Date(r.effective_until).toLocaleString("en-GB")+'</small>':"")+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">এখনো কোনো পারিশ্রমিকের হার নির্ধারণ করা হয়নি।</div>';
+  $("qss-earnings-rates-list").innerHTML=rates.length?'<table><thead><tr><th>জামায়াত / কিতাব</th><th>ভাষা ও পদ্ধতি</th><th>প্রতি প্রশ্ন</th><th>কার্যকর হয়েছে</th><th>অবস্থা</th></tr></thead><tbody>'+rates.map(r=>'<tr><td><b>'+esc(r.class_name)+'</b><small>'+esc(r.board_name||"সকল বোর্ড")+' • '+esc(r.madrasa_gender==="male"?"ছাত্র":r.madrasa_gender==="female"?"ছাত্রী":"উভয়")+'</small><small>'+esc(r.subject_name||"সকল কিতাব")+'</small></td><td>'+esc(({bengali:"বাংলা",arabic:"আরবি",both:"আরবি-বাংলা"}[r.answer_type]||"সব ভাষা"))+'<small>'+esc(r.submission_mode==="typed"?"অনলাইনে লেখা":r.submission_mode==="files"?"PDF + মূল ফাইল":"সব পদ্ধতি")+'</small></td><td>'+money(r.amount)+'</td><td>'+new Date(r.effective_from).toLocaleString("en-GB")+'</td><td>'+(r.is_active?"বর্তমান":"পূর্বের হার")+(r.effective_until?'<small>শেষ: '+new Date(r.effective_until).toLocaleString("en-GB")+'</small>':"")+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">এখনো কোনো পারিশ্রমিকের হার নির্ধারণ করা হয়নি।</div>';
   $("qss-earnings-withdrawals").innerHTML=withdrawals.length?'<table><thead><tr><th>আবেদন</th><th>সদস্য</th><th>পরিমাণ</th><th>মাধ্যম ও অ্যাকাউন্ট</th><th>অবস্থা</th><th>ব্যবস্থা</th></tr></thead><tbody>'+withdrawals.map(w=>{
    const member=(window.cache?.users||[]).find(u=>u.user_id===w.user_id)||{};
    const status={pending:"যাচাইাধীন",approved:"অনুমোদিত",rejected:"বাতিল",paid:"পরিশোধিত"}[w.status]||w.status;
@@ -82,13 +92,57 @@
   }catch(err){status.textContent="নোট পাঠানো যায়নি: "+(err.message||String(err));}
   finally{button.disabled=false;}
  });
- $("qss-earnings-rate-form").addEventListener("submit",async e=>{
-  e.preventDefault();const cls=$("qss-earnings-class").value,amount=Number($("qss-earnings-amount").value);
-  if(!cls||!Number.isFinite(amount)||amount<0)return alert("জামাত ও সঠিক পারিশ্রমিক দিন।");
+ function setOptions(el,values,placeholder,selected){
+  const unique=[...new Set(values.filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),"bn"));
+  el.innerHTML='<option value="">'+esc(placeholder)+'</option>'+unique.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join("");
+  if(unique.includes(selected))el.value=selected;
+ }
+ function refreshRateSelectors(){
+  const board=$("qss-earnings-board"),gender=$("qss-earnings-gender"),klass=$("qss-earnings-class"),subject=$("qss-earnings-subject");
+  const old={board:board.value,gender:gender.value,klass:klass.value,subject:subject.value};
+  setOptions(board,subjectCatalog.map(x=>x.board),"সকল বোর্ড",old.board);
+  let rows=subjectCatalog.filter(x=>(!board.value||x.board===board.value)&&(!gender.value||x.madrasa_gender===gender.value||x.madrasa_gender==="both"));
+  setOptions(klass,rows.map(x=>x.class_name),"জামায়াত / শ্রেণী নির্বাচন করুন",old.klass);
+  rows=rows.filter(x=>x.class_name===klass.value);
+  setOptions(subject,rows.map(x=>x.subject_name),"সকল কিতাব (সাধারণ হার)",old.subject);
+ }
+ ["qss-earnings-board","qss-earnings-gender","qss-earnings-class"].forEach(id=>$(id).addEventListener("change",refreshRateSelectors));
+ $("qss-earning-rate-form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const cls=$("qss-earnings-class").value,amount=Number($("qss-earnings-amount").value);
+  if(!cls||!Number.isFinite(amount)||amount<0)return alert("জামায়াত ও সঠিক পারিশ্রমিক দিন।");
+  const rule={
+   board_name:$("qss-earnings-board").value||null,
+   madrasa_gender:$("qss-earnings-gender").value||null,
+   class_name:cls,
+   subject_name:$("qss-earnings-subject").value||null,
+   answer_type:$("qss-earnings-answer-type").value||null,
+   submission_mode:$("qss-earnings-submission-mode").value||null
+  };
   try{
-   const old=await api("qss_answer_reward_rates","GET","select=rate_id&is_active=eq.true&class_name=eq."+encodeURIComponent(cls));
-   if(old.length)await api("qss_answer_reward_rates","PATCH","rate_id=eq."+old[0].rate_id,{is_active:false,effective_until:new Date().toISOString()});
-   await api("qss_answer_reward_rates","POST","",{class_name:cls,amount,effective_from:new Date().toISOString(),is_active:true,created_by:window.adminSession?.user?.id||null});
+   const old=await api("qss_answer_reward_rates","GET","select=rate_id,board_name,madrasa_gender,class_name,subject_name,answer_type,submission_mode&is_active=eq.true&class_name=eq."+encodeURIComponent(cls));
+   const same=(r)=>["board_name","madrasa_gender","class_name","subject_name","answer_type","submission_mode"].every(k=>(r[k]||null)===(rule[k]||null));
+   for(const r of old.filter(same))await api("qss_answer_reward_rates","PATCH","rate_id=eq."+r.rate_id,{is_active:false,effective_until:new Date().toISOString()});
+   await api("qss_answer_reward_rates","POST","",Object.assign({},rule,{amount,effective_from:new Date().toISOString(),is_active:true,created_by:window.adminSession?.user?.id||null}));
+   $("qss-earnings-amount").value="";await load();alert("পারিশ্রমিকের হার সংরক্ষণ হয়েছে।");
+  }catch(err){alert(err.message||String(err));}
+ });
+  e.preventDefault();
+  const cls=$("qss-earnings-class").value,amount=Number($("qss-earnings-amount").value);
+  if(!cls||!Number.isFinite(amount)||amount<0)return alert("জামায়াত ও সঠিক পারিশ্রমিক দিন।");
+  const rule={
+   board_name:$("qss-earnings-board").value||null,
+   madrasa_gender:$("qss-earnings-gender").value||null,
+   class_name:cls,
+   subject_name:$("qss-earnings-subject").value||null,
+   answer_type:$("qss-earnings-answer-type").value||null,
+   submission_mode:$("qss-earnings-submission-mode").value||null
+  };
+  try{
+   const old=await api("qss_answer_reward_rates","GET","select=rate_id,board_name,madrasa_gender,class_name,subject_name,answer_type,submission_mode&is_active=eq.true&class_name=eq."+encodeURIComponent(cls));
+   const same=(r)=>["board_name","madrasa_gender","class_name","subject_name","answer_type","submission_mode"].every(k=>(r[k]||null)===(rule[k]||null));
+   for(const r of old.filter(same))await api("qss_answer_reward_rates","PATCH","rate_id=eq."+r.rate_id,{is_active:false,effective_until:new Date().toISOString()});
+   await api("qss_answer_reward_rates","POST","",Object.assign({},rule,{amount,effective_from:new Date().toISOString(),is_active:true,created_by:window.adminSession?.user?.id||null}));
    $("qss-earnings-amount").value="";await load();alert("পারিশ্রমিকের হার সংরক্ষণ হয়েছে।");
   }catch(err){alert(err.message||String(err));}
  });
