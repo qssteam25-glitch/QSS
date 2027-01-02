@@ -5,7 +5,7 @@
   <p class="sub">নতুন হার সংরক্ষণ করলে আগের হারের ইতিহাস ও ইতিমধ্যে অর্জিত টাকার হিসাব অপরিবর্তিত থাকবে।</p>
   <form id="qss-earnings-rate-form">
    <div class="form-row">
-    <div class="field"><label for="qss-earnings-class">জামাত *</label><select id="qss-earnings-class" required><option value="">জামাত নির্বাচন করুন</option></select></div>
+    <div class="field"><label for="qss-earnings-class">জামাত *</label><input id="qss-earnings-class" type="text" required maxlength="120" placeholder="যেমন: তাকমীল"></div>
     <div class="field"><label for="qss-earnings-amount">প্রতি প্রশ্নের পারিশ্রমিক (৳) *</label><input id="qss-earnings-amount" type="number" min="0" step="0.01" required placeholder="যেমন 25"></div>
    </div>
    <button class="btn btn-primary" type="submit">হার সংরক্ষণ করুন</button>
@@ -32,14 +32,10 @@
  const api=window.api;
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  async function load(){
-  const [rates,withdrawals,classes]=await Promise.all([
+  const [rates,withdrawals]=await Promise.all([
    api("qss_answer_reward_rates","GET","select=*&order=class_name.asc,effective_from.desc"),
-   api("qss_withdrawal_requests","GET","select=*&order=requested_at.desc"),
-   api("paper_classes","GET","select=*&is_active=eq.true&order=sort_order.asc,class_name.asc")
+   api("qss_withdrawal_requests","GET","select=*&order=requested_at.desc")
   ]);
-  const classSelect=$("qss-earnings-class"),previous=classSelect.value;
-  classSelect.innerHTML='<option value="">জামাত নির্বাচন করুন</option>'+classes.map(c=>'<option value="'+esc(c.class_name)+'">'+esc(c.class_name)+'</option>').join("");
-  if(previous)classSelect.value=previous;
   $("qss-earnings-rates-list").innerHTML=rates.length?'<table><thead><tr><th>জামাত</th><th>প্রতি প্রশ্নের হার</th><th>কার্যকর হয়েছে</th><th>অবস্থা</th></tr></thead><tbody>'+rates.map(r=>'<tr><td>'+esc(r.class_name)+'</td><td>'+money(r.amount)+'</td><td>'+new Date(r.effective_from).toLocaleString("en-GB")+'</td><td>'+(r.is_active?"বর্তমান":"পূর্বের হার")+(r.effective_until?'<small>শেষ: '+new Date(r.effective_until).toLocaleString("en-GB")+'</small>':"")+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">এখনো কোনো পারিশ্রমিকের হার নির্ধারণ করা হয়নি।</div>';
   $("qss-earnings-withdrawals").innerHTML=withdrawals.length?'<table><thead><tr><th>আবেদন</th><th>সদস্য</th><th>পরিমাণ</th><th>মাধ্যম ও অ্যাকাউন্ট</th><th>অবস্থা</th><th>ব্যবস্থা</th></tr></thead><tbody>'+withdrawals.map(w=>{
    const member=(window.cache?.users||[]).find(u=>u.user_id===w.user_id)||{};
