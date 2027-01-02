@@ -32,14 +32,63 @@
       if (label && label.control === field) label.classList.add('qss-field-label');
     });
   }
+  // Display all Bengali and Arabic-Indic numerals as English digits across QSS pages.
+  const qssEnglishDigits = (value) => String(value ?? "").replace(/[০-৯٠-٩۰-۹]/g, (digit) => {
+    const code = digit.charCodeAt(0);
+    return String(code >= 0x09E6 && code <= 0x09EF ? code - 0x09E6 :
+      code >= 0x0660 && code <= 0x0669 ? code - 0x0660 : code - 0x06F0);
+  });
+  function normalizeQssEnglishDigits(root) {
+    if (!root) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const textNodes = [];
+    while (walker.nextNode()) textNodes.push(walker.currentNode);
+    textNodes.forEach((node) => {
+      if (!node.parentElement || /^(SCRIPT|STYLE|TEXTAREA)$/i.test(node.parentElement.tagName)) return;
+      const normalized = qssEnglishDigits(node.nodeValue);
+      if (normalized !== node.nodeValue) node.nodeValue = normalized;
+    });
+    if (root.nodeType === 1) {
+      const elements = [root, ...root.querySelectorAll("*")];
+      elements.forEach((el) => {
+        ["placeholder", "title", "aria-label"].forEach((attr) => {
+          if (el.hasAttribute(attr)) {
+            const value = qssEnglishDigits(el.getAttribute(attr));
+            if (value !== el.getAttribute(attr)) el.setAttribute(attr, value);
+          }
+        });
+        if (el.matches("input:not([type=date]):not([type=time]):not([type=datetime-local]),button")) {
+          const value = qssEnglishDigits(el.value);
+          if (value !== el.value) el.value = value;
+        }
+      });
+    }
+  }
   document.addEventListener('DOMContentLoaded', () => {
     polishFormFields();
+    normalizeQssEnglishDigits(document.body);
     const observer = new MutationObserver((records) => {
-      records.forEach((record) => record.addedNodes.forEach((node) => {
-        if (node.nodeType === 1) polishFormFields(node);
-      }));
+      records.forEach((record) => {
+        if (record.type === "characterData") {
+          const node = record.target;
+          if (node.parentElement && !/^(SCRIPT|STYLE|TEXTAREA)$/i.test(node.parentElement.tagName)) {
+            const normalized = qssEnglishDigits(node.nodeValue);
+            if (normalized !== node.nodeValue) node.nodeValue = normalized;
+          }
+        }
+        record.addedNodes.forEach((node) => {
+          if (node.nodeType === 1) {
+            polishFormFields(node);
+            normalizeQssEnglishDigits(node);
+          } else if (node.nodeType === 3 && node.parentElement &&
+              !/^(SCRIPT|STYLE|TEXTAREA)$/i.test(node.parentElement.tagName)) {
+            const normalized = qssEnglishDigits(node.nodeValue);
+            if (normalized !== node.nodeValue) node.nodeValue = normalized;
+          }
+        });
+      });
     });
-    observer.observe(document.body, { childList: true, subtree: true });
+    observer.observe(document.body, { childList: true, characterData: true, subtree: true });
   });
 
   /* ---------- Small helpers ---------- */
@@ -329,7 +378,7 @@
   window.qssCleanAnswerHtml = qssCleanAnswerHtml;
 
   function qssMoneyInWords(amount) {
-    return Number(amount || 0).toLocaleString("bn-BD") + " টাকা";
+    return Number(amount || 0).toLocaleString("en-US") + " টাকা";
   }
   window.qssMoneyInWords = qssMoneyInWords;
 
