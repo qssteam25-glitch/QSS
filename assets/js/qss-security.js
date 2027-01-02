@@ -30,6 +30,17 @@
     const data=await request("factors","GET",session);
     return [...(data.totp||[]),...(data.phone||[])];
   }
+  window.qssRecordLoginEvent = async function(session) {
+    if(!session?.access_token)return;
+    try {
+      const response=await fetch(base()+"/functions/v1/qss-security-events",{
+        method:"POST",
+        headers:{apikey:apiKey(),Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},
+        body:"{}"
+      });
+      if(!response.ok)console.warn("QSS login event could not be recorded",response.status);
+    } catch(e) { console.warn("QSS login event could not be recorded",e); }
+  };
   function dialog(title, bodyHtml, buttons) {
     return new Promise(resolve=>{
       const old=document.getElementById("qss-security-dialog");old?.remove();
@@ -73,7 +84,7 @@
     const anchor=isMember?document.querySelector("#member-dashboard .member-feature-home"):document.querySelector("#admin-area .admin-navigation");
     if(!anchor||document.getElementById("qss-account-security")) return false;
     const panel=document.createElement("section");panel.id="qss-account-security";panel.className="qss-account-security";
-    panel.innerHTML='<div class="qss-security-head"><div><b>🔐 অ্যাকাউন্ট নিরাপত্তা</b><p>Authenticator 2FA এবং অন্য ডিভাইসের সেশন নিয়ন্ত্রণ</p></div><button type="button" id="qss-security-refresh">রিফ্রেশ</button></div><div id="qss-security-state">নিরাপত্তা তথ্য লোড হচ্ছে…</div><div class="qss-security-actions"><button type="button" id="qss-mfa-enroll">2FA চালু করুন</button><button type="button" id="qss-sessions-revoke">অন্য ডিভাইস থেকে লগআউট</button></div><small>বর্তমানে Supabase নিরাপত্তা API থেকে অন্য সেশন বন্ধ করা যায়; সক্রিয় সব ডিভাইসের তালিকা বা পূর্ণ লগইন ইতিহাস এই ক্লায়েন্ট API প্রকাশ করে না।</small>';
+    panel.innerHTML='<div class="qss-security-head"><div><b>🔐 অ্যাকাউন্ট নিরাপত্তা</b><p>Authenticator 2FA এবং অন্য ডিভাইসের সেশন নিয়ন্ত্রণ</p></div><button type="button" id="qss-security-refresh">রিফ্রেশ</button></div><div id="qss-security-state">নিরাপত্তা তথ্য লোড হচ্ছে…</div><div class="qss-security-actions"><button type="button" id="qss-mfa-enroll">2FA চালু করুন</button><button type="button" id="qss-sessions-revoke">অন্য ডিভাইস থেকে লগআউট</button></div><small>সাম্প্রতিক লগইন ইতিহাস এখানে দেখা যাবে; Supabase ক্লায়েন্ট API সক্রিয় সেশনগুলোর পূর্ণ তালিকা প্রকাশ করে না, তবে অন্য সেশন বন্ধ করা যায়।</small>';
     const st=document.createElement("style");st.textContent='#qss-account-security{margin:12px 0 16px;padding:13px;border:1px solid var(--line,#dce8e1);border-radius:13px;background:var(--surface,#fff);color:var(--ink,inherit)}.qss-security-head{display:flex;justify-content:space-between;gap:10px;align-items:center}.qss-security-head p{margin:4px 0;font-size:12px;opacity:.75}.qss-security-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.qss-security-actions button,.qss-security-head button,.qss-security-factor button{padding:8px 11px;border:1px solid var(--line,#ccd9d1);border-radius:8px;background:var(--surface-soft,#f3f7f4);color:inherit;cursor:pointer}.qss-account-security small{display:block;opacity:.72;line-height:1.45}.qss-security-factor{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line,#e3ebe6)}';
     document.head.appendChild(st);anchor.parentNode.insertBefore(panel,anchor);
     panel.querySelector("#qss-security-refresh").addEventListener("click",loadPanel);
@@ -86,7 +97,10 @@
     if(!host)return;if(!s?.access_token){host.textContent="লগইন সেশন পাওয়া যায়নি।";return;}
     try {
       const list=await factors(s),totp=list.filter(f=>f.factor_type==="totp");
-      host.innerHTML='<p>এই ব্রাউজার: <b>'+esc(/Android/i.test(navigator.userAgent)?"Android":/iPhone|iPad/i.test(navigator.userAgent)?"iPhone/iPad":/Windows/i.test(navigator.userAgent)?"Windows":/Mac/i.test(navigator.userAgent)?"Mac":"অন্যান্য ডিভাইস")+'</b> • বর্তমান সেশন</p>'+(totp.length?totp.map(f=>'<div class="qss-security-factor"><span>Authenticator 2FA — '+(f.status==="verified"?"চালু":"যাচাই হয়নি")+'</span>'+(f.status==="verified"?'<button type="button" data-remove="'+esc(f.id)+'">বন্ধ করুন</button>':'<span>অসম্পূর্ণ</span>')+'</div>').join(""):'<p>Authenticator 2FA এখনো চালু করা হয়নি।</p>');
+      const historyUrl=base()+"/rest/v1/qss_login_events?select=created_at,device_label,user_agent&user_id=eq."+encodeURIComponent(s.user?.id||"")+"&order=created_at.desc&limit=8";
+      const historyResponse=await fetch(historyUrl,{headers:{apikey:apiKey(),Authorization:"Bearer "+s.access_token}});
+      const history=historyResponse.ok?await historyResponse.json().catch(()=>[]):[];
+      host.innerHTML='<p>এই ব্রাউজার: <b>'+esc(/Android/i.test(navigator.userAgent)?"Android":/iPhone|iPad/i.test(navigator.userAgent)?"iPhone/iPad":/Windows/i.test(navigator.userAgent)?"Windows":/Mac/i.test(navigator.userAgent)?"Mac":"অন্যান্য ডিভাইস")+'</b> • বর্তমান সেশন</p>'+(totp.length?totp.map(f=>'<div class="qss-security-factor"><span>Authenticator 2FA — '+(f.status==="verified"?"চালু":"যাচাই হয়নি")+'</span>'+(f.status==="verified"?'<button type="button" data-remove="'+esc(f.id)+'">বন্ধ করুন</button>':'<span>অসম্পূর্ণ</span>')+'</div>').join(""):'<p>Authenticator 2FA এখনো চালু করা হয়নি।</p>')+'<div class="qss-security-factor"><b>সাম্প্রতিক লগইন</b></div>'+(history.length?history.map(h=>'<div class="qss-security-factor"><span>'+esc(h.device_label||"ডিভাইস")+'</span><time>'+esc(new Date(h.created_at).toLocaleString("bn-BD"))+'</time></div>').join(""):'<p>এখনো কোনো লগইন রেকর্ড নেই। পরবর্তী লগইন থেকে রেকর্ড জমা হবে।</p>');
       host.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>disableFactor(b.dataset.remove)));
       const enroll=document.getElementById("qss-mfa-enroll");if(enroll)enroll.textContent=totp.some(f=>f.status==="verified")?"আরেকটি 2FA যুক্ত করুন":"2FA চালু করুন";
     } catch(e){host.textContent="নিরাপত্তা তথ্য পাওয়া যায়নি: "+e.message;}
