@@ -4,13 +4,11 @@
   <h3>জামাতভিত্তিক পারিশ্রমিক নির্ধারণ</h3>
   <p class="sub">নতুন হার সংরক্ষণ করলে আগের হারের ইতিহাস ও ইতিমধ্যে অর্জিত টাকার হিসাব অপরিবর্তিত থাকবে।</p>
   <form id="qss-earnings-rate-form">
+   <div class="field"><label for="qss-earnings-gender">মাদরাসার ধরন *</label><select id="qss-earnings-gender" required><option value="">মাদরাসার ধরন নির্বাচন করুন</option><option value="male">ছাত্র মাদরাসা</option><option value="female">ছাত্রী মাদরাসা</option></select></div>
+   <div class="field"><label for="qss-earnings-board">বোর্ড *</label><select id="qss-earnings-board" required disabled><option value="">আগে মাদরাসার ধরন নির্বাচন করুন</option></select></div>
    <div class="form-row">
-    <div class="field"><label for="qss-earnings-board">বোর্ড</label><select id="qss-earnings-board"><option value="">সকল বোর্ড</option></select></div>
-    <div class="field"><label for="qss-earnings-gender">মাদরাসার ধরন</label><select id="qss-earnings-gender"><option value="">ছাত্র/ছাত্রী উভয়</option><option value="male">ছাত্র মাদরাসা</option><option value="female">ছাত্রী মাদরাসা</option></select></div>
-   </div>
-   <div class="form-row">
-    <div class="field"><label for="qss-earnings-class">জামায়াত / শ্রেণী *</label><select id="qss-earnings-class" required><option value="">আগে বোর্ড নির্বাচন করুন</option></select></div>
-    <div class="field"><label for="qss-earnings-subject">কিতাব / বিষয়</label><select id="qss-earnings-subject"><option value="">সকল কিতাব (সাধারণ হার)</option></select></div>
+    <div class="field"><label for="qss-earnings-class">জামায়াত / শ্রেণী *</label><select id="qss-earnings-class" required disabled><option value="">আগে বোর্ড নির্বাচন করুন</option></select></div>
+    <div class="field"><label for="qss-earnings-subject">কিতাব / বিষয়</label><select id="qss-earnings-subject" disabled><option value="">সকল কিতাব (সাধারণ হার)</option></select></div>
    </div>
    <div class="form-row">
     <div class="field"><label for="qss-earnings-answer-type">উত্তরপত্রের ভাষা</label><select id="qss-earnings-answer-type"><option value="">সব ভাষা</option><option value="bengali">বাংলা</option><option value="arabic">আরবি</option><option value="both">আরবি-বাংলা</option></select></div>
@@ -100,55 +98,28 @@
   if(unique.includes(selected))el.value=selected;
  }
  function refreshRateSelectors(){
-  const board=$("qss-earnings-board"),gender=$("qss-earnings-gender"),klass=$("qss-earnings-class"),subject=$("qss-earnings-subject");
-  const old={board:board.value,gender:gender.value,klass:klass.value,subject:subject.value};
-  setOptions(board,subjectCatalog.map(x=>x.board),"সকল বোর্ড",old.board);
-  let rows=subjectCatalog.filter(x=>(!board.value||x.board===board.value)&&(!gender.value||x.madrasa_gender===gender.value||x.madrasa_gender==="both"));
-  setOptions(klass,rows.map(x=>x.class_name),"জামায়াত / শ্রেণী নির্বাচন করুন",old.klass);
-  rows=rows.filter(x=>x.class_name===klass.value);
-  setOptions(subject,rows.map(x=>x.subject_name),"সকল কিতাব (সাধারণ হার)",old.subject);
+  const gender=$("qss-earnings-gender"),board=$("qss-earnings-board"),klass=$("qss-earnings-class"),subject=$("qss-earnings-subject");
+  const rowsByGender=subjectCatalog.filter(x=>x.madrasa_gender===gender.value);
+  setOptions(board,rowsByGender.map(x=>x.board),"বোর্ড নির্বাচন করুন",board.value);
+  board.disabled=!gender.value||!board.options.length;
+  const rowsByBoard=rowsByGender.filter(x=>x.board===board.value);
+  setOptions(klass,rowsByBoard.map(x=>x.class_name),"জামায়াত / শ্রেণী নির্বাচন করুন",klass.value);
+  klass.disabled=!board.value||!klass.options.length;
+  const rowsByClass=rowsByBoard.filter(x=>x.class_name===klass.value);
+  setOptions(subject,rowsByClass.map(x=>x.subject_name),"সকল কিতাব (সাধারণ হার)",subject.value);
+  subject.disabled=!klass.value;
  }
- ["qss-earnings-board","qss-earnings-gender","qss-earnings-class"].forEach(id=>$(id).addEventListener("change",refreshRateSelectors));
+ $("qss-earnings-gender").addEventListener("change",()=>{
+  $("qss-earnings-board").value="";$("qss-earnings-class").value="";$("qss-earnings-subject").value="";refreshRateSelectors();
+ });
+ $("qss-earnings-board").addEventListener("change",()=>{
+  $("qss-earnings-class").value="";$("qss-earnings-subject").value="";refreshRateSelectors();
+ });
+ $("qss-earnings-class").addEventListener("change",()=>{
+  $("qss-earnings-subject").value="";refreshRateSelectors();
+ });
  $("qss-earnings-rate-form").addEventListener("submit",async e=>{
-  e.preventDefault();
-  const cls=$("qss-earnings-class").value,amount=Number($("qss-earnings-amount").value);
-  if(!cls||!Number.isFinite(amount)||amount<0)return alert("জামায়াত ও সঠিক পারিশ্রমিক দিন।");
-  const rule={
-   board_name:$("qss-earnings-board").value||null,
-   madrasa_gender:$("qss-earnings-gender").value||null,
-   class_name:cls,
-   subject_name:$("qss-earnings-subject").value||null,
-   answer_type:$("qss-earnings-answer-type").value||null,
-   submission_mode:$("qss-earnings-submission-mode").value||null
-  };
-  try{
-   const old=await api("qss_answer_reward_rates","GET","select=rate_id,board_name,madrasa_gender,class_name,subject_name,answer_type,submission_mode&is_active=eq.true&class_name=eq."+encodeURIComponent(cls));
-   const same=(r)=>["board_name","madrasa_gender","class_name","subject_name","answer_type","submission_mode"].every(k=>(r[k]||null)===(rule[k]||null));
-   for(const r of old.filter(same))await api("qss_answer_reward_rates","PATCH","rate_id=eq."+r.rate_id,{is_active:false,effective_until:new Date().toISOString()});
-   await api("qss_answer_reward_rates","POST","",Object.assign({},rule,{amount,effective_from:new Date().toISOString(),is_active:true,created_by:window.adminSession?.user?.id||null}));
-   $("qss-earnings-amount").value="";await load();alert("পারিশ্রমিকের হার সংরক্ষণ হয়েছে।");
-  }catch(err){alert(err.message||String(err));}
- });
-  e.preventDefault();
-  const cls=$("qss-earnings-class").value,amount=Number($("qss-earnings-amount").value);
-  if(!cls||!Number.isFinite(amount)||amount<0)return alert("জামায়াত ও সঠিক পারিশ্রমিক দিন।");
-  const rule={
-   board_name:$("qss-earnings-board").value||null,
-   madrasa_gender:$("qss-earnings-gender").value||null,
-   class_name:cls,
-   subject_name:$("qss-earnings-subject").value||null,
-   answer_type:$("qss-earnings-answer-type").value||null,
-   submission_mode:$("qss-earnings-submission-mode").value||null
-  };
-  try{
-   const old=await api("qss_answer_reward_rates","GET","select=rate_id,board_name,madrasa_gender,class_name,subject_name,answer_type,submission_mode&is_active=eq.true&class_name=eq."+encodeURIComponent(cls));
-   const same=(r)=>["board_name","madrasa_gender","class_name","subject_name","answer_type","submission_mode"].every(k=>(r[k]||null)===(rule[k]||null));
-   for(const r of old.filter(same))await api("qss_answer_reward_rates","PATCH","rate_id=eq."+r.rate_id,{is_active:false,effective_until:new Date().toISOString()});
-   await api("qss_answer_reward_rates","POST","",Object.assign({},rule,{amount,effective_from:new Date().toISOString(),is_active:true,created_by:window.adminSession?.user?.id||null}));
-   $("qss-earnings-amount").value="";await load();alert("পারিশ্রমিকের হার সংরক্ষণ হয়েছে।");
-  }catch(err){alert(err.message||String(err));}
- });
- $("qss-earnings-withdrawals").addEventListener("click",async e=>{
+$("qss-earnings-withdrawals").addEventListener("click",async e=>{
   const b=e.target.closest("[data-wid]");if(!b)return;
   try{
    const patch={status:b.dataset.next,reviewed_at:new Date().toISOString(),reviewed_by:window.adminSession?.user?.id||null};
