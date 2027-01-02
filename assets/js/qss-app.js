@@ -680,6 +680,170 @@
     })
   );
 
+
+  /* ---------- Writer registration: conditional fields and live subject locks ---------- */
+  const writerReg = {
+    classes: [], subjects: [], locks: [], loaded: false, secondVisible: false
+  };
+  const writerRegHeaders = { apikey: SUPABASE_ANON_KEY };
+  async function writerRows(path) {
+    const response = await fetch(SUPABASE_URL + "/rest/v1/" + path, { headers: writerRegHeaders });
+    if (!response.ok) throw new Error("লেখক আবেদন তালিকা লোড করা যায়নি।");
+    return response.json();
+  }
+  async function loadWriterRegData() {
+    if (writerReg.loaded) return;
+    const [classes, subjects, locks] = await Promise.all([
+      writerRows("paper_classes?select=board_name,madrasa_gender,class_name,is_active,sort_order&is_active=eq.true&order=sort_order.asc"),
+      writerRows("paper_subjects?select=subject_id,board,class_name,subject_name,madrasa_gender,is_active,book_code&is_active=eq.true&order=subject_name.asc"),
+      fetch(SUPABASE_URL + "/rest/v1/rpc/qss_public_writer_subject_locks", {
+        method:"POST", headers:{apikey:SUPABASE_ANON_KEY,"Content-Type":"application/json"}, body:"{}"
+      }).then(r=>r.ok?r.json():[])
+    ]);
+    writerReg.classes=classes; writerReg.subjects=subjects; writerReg.locks=Array.isArray(locks)?locks:[];
+    writerReg.loaded=true;
+  }
+  function writerSetOptions(select, rows, valueOf, labelOf, placeholder) {
+    select.innerHTML='<option value="">'+placeholder+'</option>'+rows.map(row=>'<option value="'+String(valueOf(row)).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">'+String(labelOf(row)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</option>').join("");
+    select.disabled=!rows.length;
+  }
+  function writerSetupStudentProfile() {
+    const gender=$("reg-writer-student-gender"), board=$("reg-writer-student-board"), cls=$("reg-writer-student-class");
+    if(!gender||!board||!cls)return;
+    gender.addEventListener("change",()=>{
+      const rows=writerReg.classes.filter(x=>x.madrasa_gender===gender.value);
+      const boards=[...new Set(rows.map(x=>x.board_name))].sort((a,b)=>a.localeCompare(b,"bn"));
+      writerSetOptions(board,boards,x=>x,x=>" "+x,"বোর্ড নির্বাচন করুন");
+      writerSetOptions(cls,[] ,x=>x,x=>x,"প্রথমে বোর্ড নির্বাচন করুন");
+    });
+    board.addEventListener("change",()=>{
+      const rows=writerReg.classes.filter(x=>x.madrasa_gender===gender.value&&x.board_name===board.value);
+      const names=[...new Set(rows.map(x=>x.class_name))];
+      writerSetOptions(cls,names,x=>x,x=>x,"শ্রেণী নির্বাচন করুন");
+    });
+  }
+  function writerSetupSubjectCard(card) {
+    if(!card||card.dataset.bound)return;card.dataset.bound="1";
+    const gender=card.querySelector("[data-writer-gender]"),board=card.querySelector("[data-writer-board]"),
+      cls=card.querySelector("[data-writer-class]"),subject=card.querySelector("[data-writer-subject]"),
+      language=card.querySelector("[data-writer-language]"),hint=card.querySelector(".qss-writer-lock-hint");
+    const reset=(el,placeholder)=>{el.innerHTML='<option value="">'+placeholder+'</option>';el.disabled=true;};
+    gender.addEventListener("change",()=>{
+      const rows=writerReg.classes.filter(x=>x.madrasa_gender===gender.value);
+      const names=[...new Set(rows.map(x=>x.board_name))].sort((a,b)=>a.localeCompare(b,"bn"));
+      writerSetOptions(board,names,x=>x,x=>x,"বোর্ড নির্বাচন করুন");
+      reset(cls,"প্রথমে বোর্ড নির্বাচন করুন");reset(subject,"প্রথমে শ্রেণী নির্বাচন করুন");hint.textContent="";
+    });
+    board.addEventListener("change",()=>{
+      const rows=writerReg.classes.filter(x=>x.madrasa_gender===gender.value&&x.board_name===board.value);
+      const names=[...new Set(rows.map(x=>x.class_name))];
+      writerSetOptions(cls,names,x=>x,x=>x,"শ্রেণী নির্বাচন করুন");
+      reset(subject,"প্রথমে শ্রেণী নির্বাচন করুন");hint.textContent="";
+    });
+    cls.addEventListener("change",()=>{
+      const rows=writerReg.subjects.filter(x=>x.madrasa_gender===gender.value&&x.board===board.value&&x.class_name===cls.value);
+      const locks=writerReg.locks;
+      subject.innerHTML='<option value="">কিতাব নির্বাচন করুন</option>';
+      rows.forEach(x=>{
+        const lock=locks.find(l=>l.madrasa_gender===x.madrasa_gender&&l.board_name===x.board&&l.class_name===x.class_name&&l.subject_id===x.subject_id);
+        const opt=document.createElement("option");opt.value=x.subject_id;
+        opt.textContent=x.subject_name+(lock?" — কাজ চলমান ("+lock.writer_name+(lock.writer_code_suffix?" • আইডি …"+lock.writer_code_suffix:"")+")":"");
+        if(lock){opt.disabled=true;opt.dataset.locked="1";}
+        subject.appendChild(opt);
+      });
+      subject.disabled=!rows.length;
+      hint.textContent=rows.some(x=>locks.some(l=>l.subject_id===x.subject_id&&l.madrasa_gender===x.madrasa_gender&&l.board_name===x.board&&l.class_name===x.class_name))
+        ?"লক করা বিষয় নির্বাচন করা যাবে না। অন্য বিষয় নির্বাচন করুন.":"";
+    });
+    subject.addEventListener("change",()=>{
+      const selected=subject.selectedOptions[0];
+      if(selected?.dataset.locked){subject.value="";hint.textContent="এই বিষয়ের কাজ চলমান। আপনি অন্য একটি বিষয় নির্বাচন করতে পারবেন।";}
+    });
+  }
+  function writerToggleProfile() {
+    const type=document.querySelector('input[name="reg-writer-type"]:checked')?.value||"student";
+    ["student","teacher","other"].forEach(t=>{
+      const box=$("reg-writer-"+t+"-profile");if(!box)return;
+      const active=t===type;box.hidden=!active;
+      box.querySelectorAll("input,select,textarea").forEach(el=>{el.disabled=!active;el.required=active&&el.dataset.optional!=="true";});
+    });
+  }
+  function writerToggleFields() {
+    const enabled=$("reg-apply-writer")?.checked===true, box=$("reg-writer-fields");
+    if(!box)return;box.hidden=!enabled;
+    box.querySelectorAll("input,select,textarea,button").forEach(el=>{
+      if(el.id==="reg-writer-add-subject"||el.hasAttribute("data-writer-remove"))return;
+      el.disabled=!enabled;
+    });
+    if(enabled){
+      document.querySelectorAll(".qss-writer-subject-card").forEach(writerSetupSubjectCard);
+      writerToggleProfile();
+      loadWriterRegData().then(()=>{
+        writerSetupStudentProfile();
+        const type=document.querySelector('input[name="reg-writer-type"]:checked');
+        if(type)writerToggleProfile();
+      }).catch(err=>{$("register-status").textContent=err.message;});
+    }
+  }
+  function writerInitRegistration() {
+    const toggle=$("reg-apply-writer");if(!toggle)return;
+    toggle.addEventListener("change",writerToggleFields);
+    document.querySelectorAll('input[name="reg-writer-type"]').forEach(el=>el.addEventListener("change",writerToggleProfile));
+    $("reg-writer-add-subject")?.addEventListener("click",()=>{
+      const card=$("reg-writer-subject-2");if(!card)return;
+      card.hidden=false;writerReg.secondVisible=true;
+      card.querySelectorAll("select").forEach(el=>el.required=true);
+      $("reg-writer-add-subject").hidden=true;writerSetupSubjectCard(card);
+    });
+    $("reg-writer-subject-2")?.querySelector("[data-writer-remove]")?.addEventListener("click",()=>{
+      const card=$("reg-writer-subject-2");card.hidden=true;writerReg.secondVisible=false;
+      card.querySelectorAll("select").forEach(el=>{el.required=false;el.value="";});
+      $("reg-writer-add-subject").hidden=false;
+    });
+  }
+  writerInitRegistration();
+
+
+  function buildWriterApplicationMetadata() {
+    if (!$("reg-apply-writer")?.checked) return null;
+    const type=document.querySelector('input[name="reg-writer-type"]:checked')?.value||"student";
+    const val=id=>$(id)?.value?.trim()||"";
+    const card1=$("reg-writer-subject-1"),card2=$("reg-writer-subject-2");
+    const readCard=card=>{
+      if(!card||card.hidden)return null;
+      return {
+        madrasa_gender:card.querySelector("[data-writer-gender]").value,
+        board_name:card.querySelector("[data-writer-board]").value,
+        class_name:card.querySelector("[data-writer-class]").value,
+        subject_id:card.querySelector("[data-writer-subject]").value,
+        answer_language:card.querySelector("[data-writer-language]").value
+      };
+    };
+    const subjects=[readCard(card1),readCard(card2)].filter(Boolean);
+    if(!subjects.length||subjects.some(s=>!s.madrasa_gender||!s.board_name||!s.class_name||!s.subject_id||!s.answer_language))
+      throw new Error("লেখক আবেদনের অন্তত একটি বিষয়ের সব তথ্য নির্বাচন করুন।");
+    if(new Set(subjects.map(s=>s.subject_id)).size!==subjects.length)throw new Error("একই বিষয় দুইবার নির্বাচন করা যাবে না।");
+    const data={apply_writer:true,applicant_type:type,subjects,experience:val("reg-writer-experience"),extra_note:val("reg-writer-note")};
+    if(type==="student"){
+      data.student_madrasa_gender=val("reg-writer-student-gender");
+      data.student_board_name=val("reg-writer-student-board");
+      data.student_class_name=val("reg-writer-student-class");
+      data.student_madrasa_name=val("reg-writer-student-madrasa");
+      data.student_madrasa_address=val("reg-writer-student-address");
+      if(!data.student_madrasa_gender||!data.student_board_name||!data.student_class_name||!data.student_madrasa_name||!data.student_madrasa_address)throw new Error("শিক্ষার্থীর পরিচয় সংক্রান্ত সব তথ্য পূরণ করুন।");
+    } else if(type==="teacher"){
+      data.highest_education=val("reg-writer-education");
+      data.service_madrasa_name=val("reg-writer-service-madrasa");
+      data.service_madrasa_address=val("reg-writer-service-address");
+      if(!data.highest_education||!data.service_madrasa_name||!data.service_madrasa_address)throw new Error("শিক্ষকের পরিচয় সংক্রান্ত সব তথ্য পূরণ করুন।");
+    } else {
+      data.other_occupation=val("reg-writer-occupation");
+      data.other_education=val("reg-writer-other-education");
+      if(!data.other_occupation||!data.other_education)throw new Error("অন্যান্য পরিচয়ের তথ্য পূরণ করুন।");
+    }
+    return data;
+  }
+
   /* ---------- Member registration ---------- */
   $("member-register")?.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -691,18 +855,18 @@
     const status = $("register-status");
     if (pw !== cf) { status.textContent = "পাসওয়ার্ড মিলছে না।"; return; }
     if (pw.length < 8) { status.textContent = "পাসওয়ার্ড কমপক্ষে ৮ অক্ষর।"; return; }
-    status.textContent = "নিবন্ধন হচ্ছে...";
+    let writerApplication;\n    try { writerApplication = buildWriterApplicationMetadata(); } catch (validationError) { status.textContent = validationError.message; return; }\n    status.textContent = "নিবন্ধন হচ্ছে...";
     try {
       const r = await fetch(SUPABASE_URL + "/auth/v1/signup", {
         method: "POST",
         headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password: pw, data: { full_name: name, mobile } }),
+        body: JSON.stringify({ email, password: pw, data: { full_name: name, mobile, qss_writer_application: buildWriterApplicationMetadata() } }),
       });
       if (!r.ok) throw new Error(await r.text());
       const data = await r.json();
       if (!data.user?.id) throw new Error("নিবন্ধন সম্পন্ন হয়নি। আবার চেষ্টা করুন।");
-      status.textContent = "নিবন্ধন সফল। Admin অনুমোদনের অপেক্ষায়।";
-      e.target.reset();
+      status.textContent = writerApplication ? "নিবন্ধন সফল। লেখক আবেদনও জমা হয়েছে; বিষয়গুলোর প্রাপ্যতা যাচাই করে এডমিন অনুমোদন দেবেন। কোনো বিষয় ইতিমধ্যে বরাদ্দ থাকলে পুনর্নির্বাচনের জন্য এডমিনের সঙ্গে যোগাযোগ করুন।" : "নিবন্ধন সফল। Admin অনুমোদনের অপেক্ষায়।";
+      e.target.reset();\n      writerReg.secondVisible=false;\n      if ($("reg-writer-subject-2")) $("reg-writer-subject-2").hidden=true;\n      if ($("reg-writer-add-subject")) $("reg-writer-add-subject").hidden=false;\n      writerToggleFields();
     } catch (err) { status.textContent = "নিবন্ধন ব্যর্থ: " + err.message; }
   });
 
