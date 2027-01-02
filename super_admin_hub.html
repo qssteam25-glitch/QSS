@@ -37,6 +37,9 @@ body[data-qss-page="super-admin-hub"] #admin-module-container section[id^="manag
 body[data-qss-page="super-admin-hub"].qss-feature-open #admin-summary{display:none!important}
 body[data-qss-page="super-admin-hub"].qss-feature-open #admin-module-container>div:not(.qss-feature-active){display:none!important}
 body[data-qss-page="super-admin-hub"].qss-feature-open .admin-navigation{display:none!important}
+body[data-qss-page="super-admin-hub"].qss-feature-open #qss-smart-search{display:none!important}
+body[data-qss-page="super-admin-hub"].qss-feature-open #qss-pdf-reader-feature:not(.qss-feature-active),body[data-qss-page="super-admin-hub"].qss-feature-open #qss-account-security:not(.qss-feature-active){display:none!important}
+body[data-qss-page="super-admin-hub"].qss-feature-open #qss-pdf-reader-feature.qss-feature-active,body[data-qss-page="super-admin-hub"].qss-feature-open #qss-account-security.qss-feature-active{display:block!important}
 body[data-qss-page="super-admin-hub"].qss-feature-open #qss-feature-menu{display:inline-flex!important}
 body[data-qss-page="super-admin-hub"].qss-feature-menu-open #admin-summary{display:none!important}
 body[data-qss-page="super-admin-hub"].qss-feature-menu-open #admin-module-container{display:none!important}
@@ -116,16 +119,20 @@ body[data-qss-page="super-admin-hub"].qss-feature-menu-open .admin-navigation{di
   document.body.classList.remove("qss-feature-open","qss-feature-menu-open");
   host.querySelectorAll(":scope > div").forEach(wrapper=>wrapper.classList.remove("qss-feature-active"));
   host.querySelectorAll('section[id^="manage-"]').forEach(section=>section.classList.remove("qss-feature-active"));
+  ["qss-pdf-reader-feature","qss-account-security"].forEach(id=>document.getElementById(id)?.classList.remove("qss-feature-active"));
   if(scroll&&summary)summary.scrollIntoView({behavior:"smooth",block:"start"});
   return true;
  }
  function openFeature(id,scroll){
   if(id==="admin-summary"){showSummary(scroll);return true;}
   const panel=document.getElementById(id);
-  if(!panel||!host.contains(panel)||!panel.matches('section[id^="manage-"]')||panel.hidden)return false;
-  const wrapper=panel.parentElement;
-  host.querySelectorAll(":scope > div").forEach(item=>item.classList.toggle("qss-feature-active",item===wrapper));
-  host.querySelectorAll('section[id^="manage-"]').forEach(section=>section.classList.toggle("qss-feature-active",section===panel));
+  const standalone=id==="qss-pdf-reader-feature"||id==="qss-account-security";
+  if(!panel||!area.contains(panel)||panel.hidden)return false;
+  if(!standalone&&(!host.contains(panel)||!panel.matches('section[id^="manage-"]')))return false;
+  if(standalone&&panel.parentElement!==area)return false;
+  host.querySelectorAll(":scope > div").forEach(item=>item.classList.toggle("qss-feature-active",!standalone&&item===panel.parentElement));
+  host.querySelectorAll('section[id^="manage-"]').forEach(section=>section.classList.toggle("qss-feature-active",!standalone&&section===panel));
+  ["qss-pdf-reader-feature","qss-account-security"].forEach(featureId=>document.getElementById(featureId)?.classList.toggle("qss-feature-active",standalone&&featureId===id));
   document.body.classList.remove("qss-feature-menu-open");
   document.body.classList.add("qss-feature-open");
   if(scroll)panel.scrollIntoView({behavior:"smooth",block:"start"});
@@ -142,6 +149,7 @@ body[data-qss-page="super-admin-hub"].qss-feature-menu-open .admin-navigation{di
   document.body.classList.add("qss-feature-menu-open");
   host.querySelectorAll(":scope > div").forEach(wrapper=>wrapper.classList.remove("qss-feature-active"));
   host.querySelectorAll('section[id^="manage-"]').forEach(section=>section.classList.remove("qss-feature-active"));
+  ["qss-pdf-reader-feature","qss-account-security"].forEach(id=>document.getElementById(id)?.classList.remove("qss-feature-active"));
   if(location.hash)history.replaceState(null,"",location.pathname+location.search);
   const nav=area.querySelector(".admin-navigation");
   if(nav)nav.scrollIntoView({behavior:"smooth",block:"start"});
