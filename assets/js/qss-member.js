@@ -677,6 +677,48 @@ function memberInvoicePrint(inv, autoPrint = true) {
       sort_order:i
     }));
   }
+  let localAnswerAutosaveTimer=null;
+  function localAnswerDraftKey(){return userId?"qss_answer_autosave_"+userId:"";}
+  function saveLocalAnswerDraft(){
+    if(!userId||$("ans-mode")?.value!=="typed")return;
+    const items=collectTyped();
+    if(!items.some(x=>x.question||x.answer||x.question_juz))return;
+    const fields={};
+    ["ans-year","ans-board","ans-gender","ans-class","ans-subject","ans-type","ans-coverage"].forEach(id=>fields[id]=$(id)?.value||"");
+    const draft={version:1,saved_at:new Date().toISOString(),fields,items};
+    try{localStorage.setItem(localAnswerDraftKey(),JSON.stringify(draft));status("ans-status","স্বয়ংক্রিয় খসড়া এই ডিভাইসে সংরক্ষিত হচ্ছে।");}catch(e){console.warn("QSS local draft unavailable",e);}
+  }
+  function scheduleLocalAnswerDraft(){
+    clearTimeout(localAnswerAutosaveTimer);
+    localAnswerAutosaveTimer=setTimeout(saveLocalAnswerDraft,700);
+  }
+  function restoreLocalAnswerDraft(draft){
+    if(!draft||draft.version!==1||!draft.fields||!Array.isArray(draft.items))return false;
+    const f=draft.fields;
+    ["ans-year","ans-board","ans-gender"].forEach(id=>{if($(id))$(id).value=f[id]||"";});
+    refreshClasses("ans-board");
+    if($("ans-class"))$("ans-class").value=f["ans-class"]||"";
+    refreshSubjects("ans-board");
+    if($("ans-subject"))$("ans-subject").value=f["ans-subject"]||"";
+    ["ans-type","ans-coverage"].forEach(id=>{if($(id))$(id).value=f[id]||"";});
+    if($("ans-mode"))$("ans-mode").value="typed";
+    updateAnswerMode();toggleAnswerMode();
+    $("ans-items").innerHTML="";
+    draft.items.forEach(item=>{
+      addAnswerItem(item);
+      const box=$("ans-items").lastElementChild;
+      if(!box)return;
+      box.querySelector(".ai-number").value=item.question_number||"";
+      box.querySelector(".ai-juz").value=item.question_juz||"";
+      setAnswerQuestionVisibility(box);
+      box.querySelector(".ai-question").value=item.question||"";
+      box.querySelector(".ai-answer").value=item.answer||"";
+      box.querySelector(".ai-reference").value=item.reference_page||"";
+    });
+    renderAnswerPreview();
+    status("ans-status","এই ডিভাইসে সংরক্ষিত খসড়া পুনরুদ্ধার করা হয়েছে। জমা দেওয়ার আগে তথ্য যাচাই করুন।");
+    return true;
+  }
   async function saveAnswer(finalSubmit){
     if(!requireApproved())return;
     const form=$("answer-submission-form"),mode=$("ans-mode").value;
@@ -710,6 +752,7 @@ function memberInvoicePrint(inv, autoPrint = true) {
       await api("answer_submissions","PATCH",qs({submission_id:"eq."+id}),{status:"pending"},false);
       currentDraft=null;status("ans-status","উত্তরপত্র জমা হয়েছে। অ্যাডমিন যাচাইয়ের পর অবস্থা আপডেট হবে।");form.reset();$("ans-items").innerHTML="";toggleAnswerMode();
     }else{currentDraft=row||Object.assign({submission_id:id},payload);status("ans-status","খসড়া সংরক্ষিত হয়েছে। পরে এখান থেকেই চালিয়ে যেতে পারবেন।");}
+    try{localStorage.removeItem(localAnswerDraftKey());}catch(_){}
     await loadMemberData();
   }
   async function resumeDraft(id){
@@ -889,6 +932,8 @@ function memberInvoicePrint(inv, autoPrint = true) {
     finally{if(button)button.disabled=false;}
   });
   $("answer-submission-form")?.addEventListener("submit",e=>{e.preventDefault();saveAnswer(true).catch(err=>status("ans-status",err.message,true));});
+  $("answer-submission-form")?.addEventListener("input",scheduleLocalAnswerDraft);
+  $("answer-submission-form")?.addEventListener("change",scheduleLocalAnswerDraft);
   $("ans-save-draft")?.addEventListener("click",()=>saveAnswer(false).catch(err=>status("ans-status",err.message,true)));
   $("ans-add")?.addEventListener("click",()=>addAnswerItem());
   $("member-demand-form")?.addEventListener("submit",e=>submitDemand(e).catch(err=>status("demand-form-status",err.message,true)));
@@ -913,6 +958,17 @@ function memberInvoicePrint(inv, autoPrint = true) {
       window.setInterval(()=>refreshMemberNotifications().catch(e=>console.warn("notification refresh",e)),60000);
       const draft=cache.submissions.find(x=>x.status==="draft");
       if(draft){currentDraft=draft;status("ans-status","আপনার একটি অসম্পূর্ণ খসড়া আছে। “খসড়া চালু করুন” বাটনে চাপ দিয়ে চালিয়ে যান।");}
+      else{
+        try{
+          const raw=localStorage.getItem(localAnswerDraftKey());
+          if(raw){
+            const localDraft=JSON.parse(raw);
+            if(confirm("এই ডিভাইসে আগে সংরক্ষিত একটি অসম্পূর্ণ উত্তরপত্র পাওয়া গেছে। সেটি পুনরুদ্ধার করবেন?")){
+              restoreLocalAnswerDraft(localDraft);
+            }
+          }
+        }catch(err){console.warn("QSS local draft restore",err);}
+      }
     }catch(e){
       console.error("QSS member dashboard boot",e);
       status("member-welcome","সদস্যের তথ্য লোড করা যায়নি: "+e.message,true);
