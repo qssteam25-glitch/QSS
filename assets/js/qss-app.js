@@ -713,7 +713,7 @@
     gender.addEventListener("change",()=>{
       const rows=writerReg.classes.filter(x=>x.madrasa_gender===gender.value);
       const boards=[...new Set(rows.map(x=>x.board_name))].sort((a,b)=>a.localeCompare(b,"bn"));
-      writerSetOptions(board,boards,x=>x,x=>" "+x,"বোর্ড নির্বাচন করুন");
+      writerSetOptions(board,boards,x=>x,x=>x,"বোর্ড নির্বাচন করুন");
       writerSetOptions(cls,[] ,x=>x,x=>x,"প্রথমে বোর্ড নির্বাচন করুন");
     });
     board.addEventListener("change",()=>{
