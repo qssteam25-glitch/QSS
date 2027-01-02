@@ -175,6 +175,7 @@
     if($("member-overview-answer-pending"))$("member-overview-answer-pending").textContent=cache.submissions.filter(x=>["pending","draft"].includes(x.status)).length.toLocaleString("bn-BD");
     if($("member-overview-order-total"))$("member-overview-order-total").textContent=(cache.orders.length+cache.paperPurchases.length+cache.volumePurchases.length).toLocaleString("bn-BD");
     if($("member-overview-download-total"))$("member-overview-download-total").textContent=cache.downloads.length.toLocaleString("bn-BD");
+    renderMemberActivity();
     renderSelects(); renderSubmissions(); renderDemands(); renderOrders(); renderPastPapers(); renderVolumes();
     renderMarketplace(); renderQuestions(); renderInvoices(); renderNotifications(); renderTickets();
     renderFavorites(); renderDownloads(); renderPracticeHistory(); renderPaymentInstructions();
@@ -255,7 +256,24 @@
   }
 
 
+  const activityStyle=document.createElement("style");activityStyle.textContent=".qss-member-activity{margin-top:18px;padding:12px;border:1px solid var(--line,#dce8e1);border-radius:12px;background:var(--surface,#fff)}.qss-activity-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;margin:6px 0 10px}.qss-activity-legend span:nth-child(1){color:#16835b}.qss-activity-legend span:nth-child(2){color:#397bbd}.qss-activity-legend span:nth-child(3){color:#a66b22}.qss-activity-total{font-size:12px;margin-bottom:8px;color:var(--muted,#66766d)}.qss-activity-months{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;min-height:118px}.qss-activity-month{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;min-width:0}.qss-activity-bars{height:92px;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:3px;border-bottom:1px solid var(--line,#dce8e1)}.qss-activity-bars i{display:block;width:18%;min-width:4px;border-radius:4px 4px 0 0}.qss-activity-bars i.answer{background:#16835b}.qss-activity-bars i.download{background:#397bbd}.qss-activity-bars i.practice{background:#c58a35}.qss-activity-month small{font-size:11px}@media(max-width:420px){.qss-activity-months{gap:4px}.qss-activity-bars{gap:2px}.qss-activity-month small{font-size:10px}}";document.head.appendChild(activityStyle);
   const progressStyle=document.createElement("style");progressStyle.textContent=".qss-submission-progress{display:flex;gap:7px;align-items:center;margin:12px 0;flex-wrap:wrap}.qss-submission-progress span{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted,#687b70);font-weight:700}.qss-submission-progress span i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line,#d8e4dc);background:var(--surface-soft,#f5f8f6)}.qss-submission-progress span.done{color:#147a50}.qss-submission-progress span.done i{background:#e4f5eb;border-color:#8bcaa6;color:#116b43}.qss-submission-progress span.current{color:var(--ink,#203b30)}.qss-submission-progress span.current i{border:2px solid #27835b}";document.head.appendChild(progressStyle);
+  function renderMemberActivity(){
+    const host=$("member-activity-chart");if(!host)return;
+    const now=new Date(),months=[];
+    for(let offset=5;offset>=0;offset--){
+      const d=new Date(now.getFullYear(),now.getMonth()-offset,1);
+      months.push({year:d.getFullYear(),month:d.getMonth(),label:d.toLocaleDateString("en-US",{month:"short"})});
+    }
+    const countInMonth=(rows,key,month)=>rows.filter(row=>{
+      const d=new Date(row[key]||row.created_at||0);
+      return !Number.isNaN(d.getTime())&&d.getFullYear()===month.year&&d.getMonth()===month.month;
+    }).length;
+    const values=months.map(m=>({label:m.label,answers:countInMonth(cache.submissions,"created_at",m),downloads:countInMonth(cache.downloads,"created_at",m),practice:countInMonth(cache.practiceHistory,"created_at",m)}));
+    const max=Math.max(1,...values.flatMap(x=>[x.answers,x.downloads,x.practice]));
+    const totals=values.reduce((a,x)=>({answers:a.answers+x.answers,downloads:a.downloads+x.downloads,practice:a.practice+x.practice}),{answers:0,downloads:0,practice:0});
+    host.innerHTML='<div class="qss-activity-total">মোট: উত্তরপত্র '+totals.answers+' • ডাউনলোড '+totals.downloads+' • অনুশীলন '+totals.practice+'</div><div class="qss-activity-months">'+values.map(x=>'<div class="qss-activity-month"><div class="qss-activity-bars"><i class="answer" style="height:'+Math.max(3,x.answers/max*100)+'%" title="উত্তরপত্র: '+x.answers+'"></i><i class="download" style="height:'+Math.max(3,x.downloads/max*100)+'%" title="ডাউনলোড: '+x.downloads+'"></i><i class="practice" style="height:'+Math.max(3,x.practice/max*100)+'%" title="অনুশীলন: '+x.practice+'"></i></div><small>'+x.label+'</small></div>').join("")+'</div>';
+  }
   function renderSubmissions(){
     const host=$("my-answer-submissions");if(!host)return;
     if(!cache.submissions.length){empty(host,"এখনো কোনো উত্তরপত্র জমা দেননি।");return;}
