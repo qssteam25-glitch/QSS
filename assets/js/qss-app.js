@@ -236,7 +236,7 @@
     "answer_submissions", "answer_sales", "past_papers", "question_volumes", "answer_volumes",
     "paper_orders", "invoices", "paper_payments", "orders", "payments", "categories",
     "promo", "homepage", "settings", "practice", "notifications", "audit", "support",
-    "library", "reports", "admins", "member_demands",
+    "library", "reports", "admins", "member_demands", "earnings",
   ];
   window.ALL_ADMIN_PERMS = ALL_ADMIN_PERMS;
 
