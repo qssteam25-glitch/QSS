@@ -781,6 +781,12 @@
       writerToggleProfile();
       loadWriterRegData().then(()=>{
         writerSetupStudentProfile();
+        const studentGender=$("reg-writer-student-gender");
+        if(studentGender?.value)studentGender.dispatchEvent(new Event("change"));
+        document.querySelectorAll(".qss-writer-subject-card").forEach(card=>{
+          const gender=card.querySelector("[data-writer-gender]");
+          if(gender?.value)gender.dispatchEvent(new Event("change"));
+        });
         const type=document.querySelector('input[name="reg-writer-type"]:checked');
         if(type)writerToggleProfile();
       }).catch(err=>{$("register-status").textContent=err.message;});
@@ -863,7 +869,7 @@
       const r = await fetch(SUPABASE_URL + "/auth/v1/signup", {
         method: "POST",
         headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password: pw, data: { full_name: name, mobile, qss_writer_application: buildWriterApplicationMetadata() } }),
+        body: JSON.stringify({ email, password: pw, data: { full_name: name, mobile, qss_writer_application: writerApplication } }),
       });
       if (!r.ok) throw new Error(await r.text());
       const data = await r.json();
