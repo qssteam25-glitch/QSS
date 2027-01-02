@@ -63,7 +63,7 @@
   const [apps,mem,subs]=await Promise.all([
    api("rpc/qss_admin_list_writer_applications","POST","",{}),
    api("rpc/qss_admin_list_writer_members","POST","",{}),
-   api("paper_subjects","GET","select=subject_id,subject_name,board,class_name,madrasa_gender&is_active=eq.true&order=subject_name.asc")
+   api("rpc/qss_admin_writer_subject_catalog","POST","",{})
   ]);
   applications=Array.isArray(apps)?apps:[];members=Array.isArray(mem)?mem:[];subjects=Array.isArray(subs)?subs:[];
   $("qss-writer-admin-member").innerHTML='<option value="">সদস্য নির্বাচন করুন</option>'+members.map(m=>'<option value="'+esc(m.user_id)+'">'+esc(m.member_name)+' • '+esc(m.member_code)+'</option>').join("");
