@@ -50,7 +50,10 @@ body[data-qss-page="super-admin-hub"].qss-feature-menu-open .admin-navigation{di
 <nav class="qss-main-nav" aria-label="প্রধান মেনু"><div class="nav-inner"><a href="/index.html"><span>হোম</span></a><i class="nav-separator">│</i><a href="/index.html#about-us"><span>আমাদের সম্পর্কে</span></a><span class="nav-spacer"></span><div class="qss-header-notifications"><button type="button" class="qss-header-notification-toggle" data-qss-notification-toggle aria-label="নোটিফিকেশন" aria-expanded="false">🔔<span class="qss-header-notification-count" data-qss-header-notification-count hidden>0</span></button><div class="qss-header-notification-list" data-qss-header-notification-list hidden></div></div><button class="theme-pill" id="theme-toggle" aria-label="থিম পরিবর্তন">☀️ <span>🌙</span></button></div></nav>
 <div class="qss-notice-ticker" aria-label="চলমান নোটিশ"><strong>📢 নোটিশ</strong><div class="ticker-window"><div id="qss-ticker-track">QSS-এর সকল শিক্ষামূলক আপডেট ও ঘোষণা এখানে প্রকাশিত হবে।</div></div></div>
 <script src="/assets/js/qss-app.js?v=20270101-paper-stats1" defer></script>
-<script src="/assets/js/qss-admin-module-loader.js?v=20270101-admin-final1" defer></script>
+<script src="/assets/js/qss-admin-module-loader.js?v=20270102-writer2" defer></script>
+<script src="/assets/js/qss-pdf-reader.js?v=20270102-pdf3" defer></script>
+<script src="/assets/js/qss-smart-tools.js?v=20270102-search1" defer></script>
+<script src="/assets/js/qss-security.js?v=20270102-security2" defer></script>
 <main>
 <div id="admin-area" class="hidden">
  <div class="toolbar" style="justify-content:flex-end;margin:0 0 12px"><button class="btn btn-soft btn-small" id="qss-feature-menu" type="button" style="display:none">☷ ফিচার মেনু</button><button class="btn btn-danger btn-small" id="admin-logout" type="button" aria-label="অ্যাডমিন অ্যাকাউন্ট থেকে লগআউট">লগআউট</button></div>
@@ -63,7 +66,9 @@ body[data-qss-page="super-admin-hub"].qss-feature-menu-open .admin-navigation{di
   <a href="#manage-paper-boards"><span>🏛️</span><b>বোর্ড ব্যবস্থাপনা</b><small>বোর্ড যোগ, সম্পাদনা ও মুছুন</small></a>
   <a href="#manage-paper-classes"><span>🎓</span><b>শ্রেণি / মারহালা</b><small>বোর্ডভিত্তিক শ্রেণি পরিচালনা</small></a>
   <a href="#manage-paper-subjects"><span>📝</span><b>কিতাব / বিষয়</b><small>ধরন, শ্রেণি, মূল্য ও বিষয়</small></a>
+  <a href="#manage-member-earnings"><span>💰</span><b>সদস্যদের পারিশ্রমিক ও উত্তোলন</b><small>প্রতি প্রশ্নের হার ও উত্তোলন আবেদন</small></a>
   <a href="#manage-answer-submissions"><span>🖊️</span><b>উত্তরপত্র তৈরি ও জমা</b><small>সদস্যদের জমা যাচাই</small></a>
+  <a href="#manage-writer-applications"><span>🖋️</span><b>উত্তরপত্র লেখক আবেদন</b><small>লেখক যাচাই ও বিষয় বরাদ্দ</small></a>
   <a href="#manage-member-demands"><span>📨</span><b>সদস্যদের চাহিদা</b><small>আবেদন যাচাই ও মূল্য নির্ধারণ</small></a>
   <a href="#manage-answer-sales"><span>🛍️</span><b>তৈরি উত্তরপত্র বিক্রয়</b><small>মার্কেটপ্লেস ও বিক্রয় নিয়ন্ত্রণ</small></a>
   <a href="#manage-past-papers"><span>📄</span><b>বিগত বছরের প্রশ্নপত্র</b><small>PDF আপলোড, প্রকাশ ও ক্রয় যাচাই</small></a>
@@ -85,6 +90,8 @@ body[data-qss-page="super-admin-hub"].qss-feature-menu-open .admin-navigation{di
   <a href="#manage-support"><span>🎧</span><b>সহায়তা ও অভিযোগ</b><small>সদস্যদের টিকিট</small></a>
   <a href="#manage-library"><span>📖</span><b>ডিজিটাল লাইব্রেরি</b><small>কিতাব ও রিসোর্স প্রকাশ</small></a>
   <a href="#manage-reports"><span>📊</span><b>রিপোর্ট ও পরিসংখ্যান</b><small>সদস্য, অর্ডার ও ডাউনলোড</small></a>
+  <a href="#qss-pdf-reader-feature"><span>📄</span><b>PDF রিডার</b><small>বুকমার্ক, লেখা খোঁজা ও শেষ পৃষ্ঠা</small></a>
+  <a href="#qss-account-security"><span>🔐</span><b>অ্যাকাউন্ট নিরাপত্তা</b><small>2FA, লগইন ইতিহাস ও সেশন নিয়ন্ত্রণ</small></a>
   <a href="#manage-admins" data-super-admin-only><span>🛡️</span><b>অ্যাডমিন ও পারমিশন</b><small>অ্যাডমিন তৈরি ও নিয়ন্ত্রণ</small></a>
  </div></section>
  <div id="admin-module-container" aria-live="polite"><div class="empty">অ্যাডমিন ফিচারগুলো লোড হচ্ছে...</div></div>
