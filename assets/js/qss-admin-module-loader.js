@@ -11,7 +11,7 @@
     "manage-past-papers", "manage-question-volumes", "manage-answer-volumes",
     "manage-paper-orders", "manage-paper-payments", "manage-invoices",
     "manage-books", "manage-users", "manage-orders", "manage-payments",
-    "manage-marhala", "manage-categories", "manage-promo", "manage-homepage",
+    "manage-categories", "manage-promo", "manage-homepage",
     "manage-settings", "manage-practice", "manage-notifications", "manage-audit",
     "manage-support", "manage-library", "manage-reports", "manage-admins"
   ];
@@ -36,7 +36,6 @@
     "manage-users": "users",
     "manage-orders": "orders",
     "manage-payments": "payments",
-    "manage-marhala": "books",
     "manage-categories": "books",
     "manage-promo": "promo",
     "manage-homepage": "homepage",
