@@ -13,7 +13,19 @@
 body[data-qss-page="user"] #member-auth{display:block!important;visibility:visible!important;opacity:1!important}
 body[data-qss-page="user"].is-member #member-auth{display:none!important}
 </style>
-</head>
+
+<style id="qss-writer-registration-style">
+.qss-writer-optin{margin:14px 0;padding:13px;border:1px solid #d9e9df;border-radius:12px;background:#f7fbf8}
+.qss-writer-check{display:flex;align-items:flex-start;gap:9px;cursor:pointer}.qss-writer-check input{margin-top:4px}.qss-writer-check small{display:block;color:#65786d;font-size:12px;margin-top:3px}
+#reg-writer-fields{margin-top:14px;padding-top:12px;border-top:1px solid #dce9e1}#reg-writer-fields h4{margin:8px 0 12px;color:#14533d}
+.qss-writer-type{display:flex;flex-wrap:wrap;gap:14px}.qss-writer-type label{display:flex;align-items:center;gap:5px}
+.qss-writer-profile[hidden],#reg-writer-fields[hidden],.qss-writer-subject-card[hidden]{display:none!important}
+.qss-writer-subject-card{padding:12px;margin:10px 0;border:1px solid #dce9e1;border-radius:10px;background:#fff}
+.qss-writer-subject-card>.field{margin:9px 0}.qss-writer-subject-card select,.qss-writer-profile select,.qss-writer-profile input,.qss-writer-profile textarea{width:100%;box-sizing:border-box}
+.qss-writer-lock-hint{display:block;color:#a35a12;font-size:12px;margin-top:4px}
+@media(max-width:600px){.qss-writer-optin{padding:10px}.qss-writer-subject-card{padding:9px}}
+</style>
+\n</head>
 <body data-qss-page="user">
 <div class="topbar"><span>📚 জ্ঞানচর্চা • শিক্ষা • সমাধান</span><span><a href="#contact">যোগাযোগ</a>　|　বাংলা সংস্করণ</span></div>
 <header><div class="head-inner"><div class="brand"><div class="logo" aria-label="QSS logo"><svg viewBox="0 0 100 100" role="img" aria-label="QSS"><defs><radialGradient id="qssg"><stop offset="0" stop-color="#fff"/><stop offset=".72" stop-color="#dff4ff"/><stop offset="1" stop-color="#8c83e8"/></radialGradient><linearGradient id="qssr" x2="0" y2="1"><stop stop-color="#42e4b2"/><stop offset="1" stop-color="#087bb8"/></linearGradient></defs><circle cx="50" cy="50" r="47" fill="url(#qssr)"/><circle cx="50" cy="47" r="39" fill="url(#qssg)" stroke="#a7ec18" stroke-width="2"/><text x="50" y="57" text-anchor="middle" font-family="Arial,sans-serif" font-size="32" font-weight="900" fill="#0875c9" stroke="#a7ec18" stroke-width="1.2" paint-order="stroke">QSS</text><text x="50" y="70" text-anchor="middle" font-size="6.5" font-weight="700" fill="#1687a9">Questions</text><text x="50" y="78" text-anchor="middle" font-size="6.5" font-weight="700" fill="#16a36b">solve Site</text></svg></div><div class="brand-copy"><h1>প্রশ্নপত্র সমাধান সাইট</h1><div class="brand-english"><span>QUESTION</span><span><i>SOLVE</i> SITE</span></div><p class="brand-tagline">আমাদের সবটুকু দিয়ে সর্বোচ্চ মান সম্পন্ন উত্তরপত্র তৈরি করতে চেষ্টা করি।</p></div></div></div></header>
@@ -31,7 +43,55 @@ body[data-qss-page="user"].is-member #member-auth{display:none!important}
    <div class="field"><label>ইমেইল *</label><input id="reg-email" type="email" required autocomplete="email" placeholder="name@example.com"></div>
    <div class="field"><label>পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর) *</label><div class="password-wrap"><input id="reg-password" type="password" minlength="8" required autocomplete="new-password"><button class="password-toggle" type="button" data-toggle-password="reg-password" aria-label="পাসওয়ার্ড দেখুন">👁</button></div></div>
    <div class="field"><label>পাসওয়ার্ড নিশ্চিত করুন *</label><div class="password-wrap"><input id="reg-confirm" type="password" minlength="8" required autocomplete="new-password"><button class="password-toggle" type="button" data-toggle-password="reg-confirm" aria-label="পাসওয়ার্ড দেখুন">👁</button></div></div>
-   <button class="btn btn-primary" type="submit">নিবন্ধন করুন</button><p id="register-status" class="status" aria-live="polite"></p>
+
+   <section class="qss-writer-optin">
+    <label class="qss-writer-check"><input id="reg-apply-writer" type="checkbox"> <span><b>আমি QSS-এর উত্তরপত্র লেখক হিসেবে আবেদন করতে চাই</b><small>চেক করলে লেখক আবেদনের অতিরিক্ত তথ্য দেখাবে।</small></span></label>
+    <div id="reg-writer-fields" hidden>
+     <h4>লেখক আবেদনের তথ্য</h4>
+     <div class="field"><label>আপনার পরিচয় *</label><div class="qss-writer-type"><label><input type="radio" name="reg-writer-type" value="student" checked> শিক্ষার্থী</label><label><input type="radio" name="reg-writer-type" value="teacher"> শিক্ষক</label><label><input type="radio" name="reg-writer-type" value="other"> অন্যান্য</label></div></div>
+     <div id="reg-writer-student-profile" class="qss-writer-profile">
+      <div class="field"><label for="reg-writer-student-gender">মাদরাসার ধরন *</label><select id="reg-writer-student-gender"><option value="">নির্বাচন করুন</option><option value="male">পুরুষ</option><option value="female">মহিলা</option></select></div>
+      <div class="field"><label for="reg-writer-student-board">বোর্ড *</label><select id="reg-writer-student-board"><option value="">প্রথমে মাদরাসার ধরন নির্বাচন করুন</option></select></div>
+      <div class="field"><label for="reg-writer-student-class">শ্রেণী / জামায়াত *</label><select id="reg-writer-student-class"><option value="">প্রথমে বোর্ড নির্বাচন করুন</option></select></div>
+      <div class="field"><label for="reg-writer-student-madrasa">মাদরাসার নাম *</label><input id="reg-writer-student-madrasa" maxlength="180" placeholder="মাদরাসার নাম"></div>
+      <div class="field"><label for="reg-writer-student-address">মাদরাসার ঠিকানা *</label><textarea id="reg-writer-student-address" rows="2" maxlength="500" placeholder="মাদরাসার ঠিকানা"></textarea></div>
+     </div>
+     <div id="reg-writer-teacher-profile" class="qss-writer-profile" hidden>
+      <div class="field"><label for="reg-writer-education">সর্বোচ্চ শিক্ষাগত যোগ্যতা *</label><input id="reg-writer-education" maxlength="180" placeholder="যেমন: তাকমীল / তাখাসসুস"></div>
+      <div class="field"><label for="reg-writer-service-madrasa">বর্তমানে খেদমতে নিয়োজিত মাদরাসার নাম *</label><input id="reg-writer-service-madrasa" maxlength="180" placeholder="মাদরাসার নাম"></div>
+      <div class="field"><label for="reg-writer-service-address">মাদরাসার ঠিকানা *</label><textarea id="reg-writer-service-address" rows="2" maxlength="500" placeholder="মাদরাসার ঠিকানা"></textarea></div>
+     </div>
+     <div id="reg-writer-other-profile" class="qss-writer-profile" hidden>
+      <div class="field"><label for="reg-writer-occupation">পেশা / পরিচয় *</label><input id="reg-writer-occupation" maxlength="180" placeholder="আপনার পেশা বা পরিচয়"></div>
+      <div class="field"><label for="reg-writer-other-education">শিক্ষাগত যোগ্যতা *</label><input id="reg-writer-other-education" maxlength="180" placeholder="শিক্ষাগত যোগ্যতা"></div>
+     </div>
+     <div class="qss-writer-subject-area">
+      <h4>কোন কোন বিষয়ে উত্তরপত্র লিখতে পারবেন?</h4>
+      <p class="sub">একসঙ্গে সর্বোচ্চ ২টি বিষয় নির্বাচন করা যাবে। তালিকায় চলমান বিষয়গুলো লক অবস্থায় দেখানো হবে।</p>
+      <div class="qss-writer-subject-card" id="reg-writer-subject-1" data-subject-card="1">
+       <b>বিষয় ১ *</b>
+       <div class="field"><label>মাদরাসার ধরন *</label><select data-writer-gender><option value="">নির্বাচন করুন</option><option value="male">পুরুষ</option><option value="female">মহিলা</option></select></div>
+       <div class="field"><label>বোর্ড *</label><select data-writer-board disabled><option value="">প্রথমে মাদরাসার ধরন নির্বাচন করুন</option></select></div>
+       <div class="field"><label>শ্রেণী / জামায়াত *</label><select data-writer-class disabled><option value="">প্রথমে বোর্ড নির্বাচন করুন</option></select></div>
+       <div class="field"><label>কিতাব / বিষয় *</label><select data-writer-subject disabled><option value="">প্রথমে শ্রেণী নির্বাচন করুন</option></select><small class="qss-writer-lock-hint" aria-live="polite"></small></div>
+       <div class="field"><label>উত্তর লেখার মাধ্যম *</label><select data-writer-language><option value="">নির্বাচন করুন</option><option value="arabic">আরবি</option><option value="bangla">বাংলা</option><option value="arabic_bangla">আরবি ও বাংলা</option></select></div>
+      </div>
+      <button type="button" class="btn btn-soft btn-small" id="reg-writer-add-subject">＋ আরেকটি বিষয় যুক্ত করুন</button>
+      <div class="qss-writer-subject-card" id="reg-writer-subject-2" data-subject-card="2" hidden>
+       <b>বিষয় ২ (ঐচ্ছিক)</b>
+       <div class="field"><label>মাদরাসার ধরন *</label><select data-writer-gender><option value="">নির্বাচন করুন</option><option value="male">পুরুষ</option><option value="female">মহিলা</option></select></div>
+       <div class="field"><label>বোর্ড *</label><select data-writer-board disabled><option value="">প্রথমে মাদরাসার ধরন নির্বাচন করুন</option></select></div>
+       <div class="field"><label>শ্রেণী / জামায়াত *</label><select data-writer-class disabled><option value="">প্রথমে বোর্ড নির্বাচন করুন</option></select></div>
+       <div class="field"><label>কিতাব / বিষয় *</label><select data-writer-subject disabled><option value="">প্রথমে শ্রেণী নির্বাচন করুন</option></select><small class="qss-writer-lock-hint" aria-live="polite"></small></div>
+       <div class="field"><label>উত্তর লেখার মাধ্যম *</label><select data-writer-language><option value="">নির্বাচন করুন</option><option value="arabic">আরবি</option><option value="bangla">বাংলা</option><option value="arabic_bangla">আরবি ও বাংলা</option></select></div>
+       <button type="button" class="btn btn-soft btn-small" data-writer-remove>বিষয়টি বাদ দিন</button>
+      </div>
+     </div>
+     <div class="field"><label for="reg-writer-experience">পূর্বের উত্তরপত্র লেখার অভিজ্ঞতা</label><textarea id="reg-writer-experience" rows="2" maxlength="1000" placeholder="অভিজ্ঞতা থাকলে লিখুন (ঐচ্ছিক)"></textarea></div>
+     <div class="field"><label for="reg-writer-note">অতিরিক্ত মন্তব্য</label><textarea id="reg-writer-note" rows="2" maxlength="1000" placeholder="অতিরিক্ত কোনো তথ্য থাকলে লিখুন (ঐচ্ছিক)"></textarea></div>
+    </div>
+   </section>
+\n   <button class="btn btn-primary" type="submit">নিবন্ধন করুন</button><p id="register-status" class="status" aria-live="polite"></p>
   </form>
   <form id="member-login">
    <h3>সদস্য লগইন</h3>
