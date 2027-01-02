@@ -379,6 +379,36 @@ body[data-qss-page="user-dashboard"] #member-earnings .qss-earnings-stat-paid .q
 }
 
 </style>
+<style id="qss-earnings-withdraw-compact">
+/* Compact, polished member earnings withdrawal form */
+body[data-qss-page="user-dashboard"] #member-earnings > .paper-order-box:has(#member-earnings-withdraw-form){
+  margin-top:10px!important;padding:14px!important;border:1px solid var(--border-color,#e5e7eb)!important;border-radius:12px!important;
+}
+body[data-qss-page="user-dashboard"] #member-earnings-withdraw-form{
+  display:flex!important;flex-direction:column!important;gap:6px!important;margin:0!important;
+}
+body[data-qss-page="user-dashboard"] #member-earnings-withdraw-form .form-row{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin:0!important;
+}
+body[data-qss-page="user-dashboard"] #member-earnings-withdraw-form .field{
+  display:flex!important;flex-direction:column!important;gap:3px!important;margin:0!important;min-width:0!important;
+}
+body[data-qss-page="user-dashboard"] #member-earnings-withdraw-form .field label{
+  margin:0!important;line-height:1.2!important;font-size:.9rem!important;font-weight:600!important;
+}
+body[data-qss-page="user-dashboard"] #member-earnings-withdraw-form input,
+body[data-qss-page="user-dashboard"] #member-earnings-withdraw-form select{
+  width:100%!important;min-height:40px!important;margin:0!important;padding:8px 10px!important;box-sizing:border-box!important;border-radius:8px!important;
+}
+body[data-qss-page="user-dashboard"] #member-earnings-withdraw-form button[type="submit"]{
+  align-self:flex-start!important;margin:4px 0 0!important;min-height:40px!important;padding:9px 16px!important;border-radius:9px!important;
+}
+@media(max-width:520px){
+  body[data-qss-page="user-dashboard"] #member-earnings-withdraw-form .form-row{grid-template-columns:1fr!important;gap:6px!important}
+  body[data-qss-page="user-dashboard"] #member-earnings > .paper-order-box:has(#member-earnings-withdraw-form){padding:11px!important}
+  body[data-qss-page="user-dashboard"] #member-earnings-withdraw-form button[type="submit"]{width:100%!important}
+}
+</style>
 </head>
 <body data-qss-page="user-dashboard">
 <div class="topbar"><span>📚 জ্ঞানচর্চা • শিক্ষা • সমাধান</span><span><a href="/contact.html">যোগাযোগ</a>　|　বাংলা সংস্করণ</span></div>
