@@ -14,7 +14,14 @@ body[data-qss-page="admin-dashboard"] #home,body[data-qss-page="admin-dashboard"
 body[data-qss-page="admin-dashboard"] #admin{display:none!important}
 body[data-qss-page="admin-dashboard"] #admin-area{display:block!important}
 body[data-qss-page="admin-dashboard"] .qss-main-nav a[href*="member-register"],body[data-qss-page="admin-dashboard"] .qss-main-nav a[href*="member-login"]{display:none!important}
-</style><style>body[data-qss-page="admin-dashboard"]:not(.is-admin) #admin-area{display:none!important}</style></head>
+</style><style>body[data-qss-page="admin-dashboard"]:not(.is-admin) #admin-area{display:none!important}</style>
+<style id="qss-notice-gap-fix">
+/* Keep the admin dashboard directly attached to the notice ticker. */
+body[data-qss-page="admin-dashboard"] .qss-notice-ticker{margin-bottom:0!important}
+body[data-qss-page="admin-dashboard"] main{margin-top:0!important;padding-top:0!important}
+body[data-qss-page="admin-dashboard"] #admin-area{margin-top:0!important;padding-top:0!important}
+</style>
+</head>
 <body data-qss-page="admin-dashboard">
 <div class="topbar"><span>📚 জ্ঞানচর্চা • শিক্ষা • সমাধান</span><span><a href="/contact.html">যোগাযোগ</a>　|　বাংলা সংস্করণ</span></div>
 <header><div class="head-inner"><div class="brand"><div class="logo" aria-label="QSS logo"><svg viewBox="0 0 100 100" role="img" aria-label="QSS"><defs><radialGradient id="qssg"><stop offset="0" stop-color="#fff"/><stop offset=".72" stop-color="#dff4ff"/><stop offset="1" stop-color="#8c83e8"/></radialGradient><linearGradient id="qssr" x2="0" y2="1"><stop stop-color="#42e4b2"/><stop offset="1" stop-color="#087bb8"/></linearGradient></defs><circle cx="50" cy="50" r="47" fill="url(#qssr)"/><circle cx="50" cy="47" r="39" fill="url(#qssg)" stroke="#a7ec18" stroke-width="2"/><text x="50" y="57" text-anchor="middle" font-family="Arial,sans-serif" font-size="32" font-weight="900" fill="#0875c9" stroke="#a7ec18" stroke-width="1.2" paint-order="stroke">QSS</text><text x="50" y="70" text-anchor="middle" font-size="6.5" font-weight="700" fill="#1687a9">Questions</text><text x="50" y="78" text-anchor="middle" font-size="6.5" font-weight="700" fill="#16a36b">solve Site</text></svg></div><div class="brand-copy"><h1>প্রশ্নপত্র সমাধান সাইট</h1><div class="brand-english"><span>QUESTION</span><span><i>SOLVE</i> SITE</span></div><p class="brand-tagline">আমাদের সবটুকু দিয়ে সর্বোচ্চ মান সম্পন্ন উত্তরপত্র তৈরি করতে চেষ্টা করি।</p></div></div></div></header>
