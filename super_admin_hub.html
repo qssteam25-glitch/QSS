@@ -29,6 +29,9 @@ body[data-qss-page="super-admin-hub"] .admin-shortcuts>a[href="#admin-summary"]>
 @media(max-width:360px){body[data-qss-page="super-admin-hub"] .admin-shortcuts{gap:6px}body[data-qss-page="super-admin-hub"] .admin-shortcuts>a>span{width:45px;height:45px;font-size:23px}}
 
 
+/* Keep standalone tools inside their matching feature views. */
+body[data-qss-page="super-admin-hub"] #qss-pdf-reader-feature,body[data-qss-page="super-admin-hub"] #qss-account-security{display:none!important}
+body[data-qss-page="super-admin-hub"] #qss-pdf-reader-feature.qss-feature-active,body[data-qss-page="super-admin-hub"] #qss-account-security.qss-feature-active{display:block!important}
 /* Admin module sections are opened from their matching app-style icon only. */
 body[data-qss-page="super-admin-hub"] #admin-module-container>div{display:none!important}
 body[data-qss-page="super-admin-hub"] #admin-module-container>div.qss-feature-active{display:block!important}
@@ -58,7 +61,7 @@ body[data-qss-page="super-admin-hub"].qss-feature-menu-open .admin-navigation{di
 <script src="/assets/js/qss-admin-module-loader.js?v=20270102-writer2" defer></script>
 <script src="/assets/js/qss-pdf-reader.js?v=20270102-pdf3" defer></script>
 <script src="/assets/js/qss-smart-tools.js?v=20270102-search1" defer></script>
-<script src="/assets/js/qss-security.js?v=20270102-security2" defer></script>
+<script src="/assets/js/qss-security.js?v=20270102-security3" defer></script>
 <main>
 <div id="admin-area" class="hidden">
  <div class="toolbar" style="justify-content:flex-end;margin:0 0 12px"><button class="btn btn-soft btn-small" id="qss-feature-menu" type="button" style="display:none">☷ ফিচার মেনু</button><button class="btn btn-danger btn-small" id="admin-logout" type="button" aria-label="অ্যাডমিন অ্যাকাউন্ট থেকে লগআউট">লগআউট</button></div>
