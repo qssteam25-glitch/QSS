@@ -17,7 +17,7 @@
     profile:null, boards:[], classes:[], subjects:[], settings:{}, submissions:[], demands:[],
     orders:[], paperPurchases:[], volumePurchases:[], listings:[], answerRequests:[], purchasesAccess:[], listingAnswers:[], sellerEarnings:[],
     pastPapers:[], volumes:[], volumeItems:[], notifications:[], tickets:[], favorites:[], downloads:[],
-    invoices:[], questions:[], practiceHistory:[], library:[], books:[], publishedQuestions:[], notices:[]
+    invoices:[], questions:[], practiceHistory:[], library:[], books:[], publishedQuestions:[], notices:[], earningNotes:[]
   };
   let userId = "";
   let currentDraft = null;
@@ -73,7 +73,7 @@
     userId=s.user.id;
     const [profile,boards,classes,subjects,submissions,demands,orders,papers,volPurchases,
       listings,answerRequests,purchasesAccess,sellerEarnings,past,volumes,volumeItems,notifications,tickets,favorites,downloads,invoices,questions,
-      practiceHistory,library,books,publishedQuestions,notices]=await Promise.all([
+      practiceHistory,library,books,publishedQuestions,notices,earningNotes]=await Promise.all([
       loadRows("users",qs({select:"*",user_id:"eq."+userId})),
       loadRows("paper_boards","select=*&is_active=eq.true&order=sort_order.asc,board_name.asc"),
       loadRows("paper_classes","select=*&is_active=eq.true&order=sort_order.asc,class_name.asc"),
@@ -100,13 +100,14 @@
       loadRows("qss_library_resources","select=*&is_active=eq.true&order=sort_order.asc,created_at.desc"),
       loadRows("books","select=*&is_active=eq.true&order=book_name.asc"),
       loadRows("questions","select=*&status=eq.answered&answer=not.is.null&order=created_at.desc"),
-      loadRows("qss_homepage_content","select=*&content_type=eq.notice&is_active=eq.true&order=sort_order.asc,created_at.desc")
+      loadRows("qss_homepage_content","select=*&content_type=eq.notice&is_active=eq.true&order=sort_order.asc,created_at.desc"),
+      loadRows("qss_member_earning_notes",qs({select:"*",user_id:"eq."+userId,order:"created_at.desc"}))
     ]);
     cache.profile=profile[0]||null; cache.boards=boards; cache.classes=classes; cache.subjects=subjects;
     cache.submissions=submissions; cache.demands=demands; cache.orders=orders; cache.paperPurchases=papers;
     cache.volumePurchases=volPurchases; cache.listings=listings; cache.answerRequests=answerRequests; cache.purchasesAccess=purchasesAccess; cache.sellerEarnings=sellerEarnings; cache.pastPapers=past; cache.volumes=volumes; cache.volumeItems=volumeItems;
     cache.notifications=notifications; cache.tickets=tickets; cache.favorites=favorites; cache.downloads=downloads;
-    cache.invoices=invoices; cache.questions=questions; cache.practiceHistory=practiceHistory; cache.library=library; cache.books=books; cache.publishedQuestions=publishedQuestions; cache.notices=notices;
+    cache.invoices=invoices; cache.questions=questions; cache.practiceHistory=practiceHistory; cache.library=library; cache.books=books; cache.publishedQuestions=publishedQuestions; cache.notices=notices; cache.earningNotes=earningNotes;
     const [earnings,withdrawals]=await Promise.all([
       loadRows("qss_member_earnings",qs({select:"*",user_id:"eq."+userId,order:"created_at.desc"})),
       loadRows("qss_withdrawal_requests",qs({select:"*",user_id:"eq."+userId,order:"requested_at.desc"}))
@@ -294,7 +295,29 @@
     history.innerHTML=earnings.length?'<table class="member-overview-table"><thead><tr><th>তারিখ</th><th>জামাত</th><th>বিষয়</th><th>প্রশ্ন</th><th>হার</th><th>মোট</th><th>লেনদেন</th></tr></thead><tbody>'+earnings.map(x=>'<tr><td>'+date(x.created_at)+'</td><td>'+esc(x.class_name)+'</td><td>'+esc(x.subject_name)+'</td><td>'+Number(x.question_count||1)+'</td><td>'+money(x.rate_snapshot)+'</td><td>'+money(x.amount)+'</td><td>'+esc(x.transaction_code)+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">এখনো কোনো পারিশ্রমিক জমা হয়নি। উত্তরপত্র অনুমোদিত হলে এখানে দেখা যাবে।</div>';
     const labels={pending:"যাচাইাধীন",approved:"অনুমোদিত",rejected:"বাতিল",paid:"পরিশোধিত"};
     withdrawalsHost.innerHTML=withdrawals.length?'<table class="member-overview-table"><thead><tr><th>তারিখ</th><th>আবেদন নম্বর</th><th>পরিমাণ</th><th>মাধ্যম</th><th>অবস্থা</th><th>রেফারেন্স</th></tr></thead><tbody>'+withdrawals.map(x=>'<tr><td>'+date(x.requested_at)+'</td><td>'+esc(x.request_code)+'</td><td>'+money(x.amount)+'</td><td>'+esc(x.payout_method)+'</td><td>'+labels[x.status]+'</td><td>'+esc(x.payout_reference||"—")+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">এখনো কোনো উত্তোলনের আবেদন করেননি।</div>';
+    renderMemberEarningNotes();
   }
+  function renderMemberEarningNotes(){
+    const host=$("member-earning-notes-list");if(!host)return;
+    const notes=cache.earningNotes||[];
+    host.innerHTML=notes.length?notes.map(n=>'<article class="qss-earning-note '+(n.read_at?"":"unread")+'"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>'+esc(n.title)+'</b><small>'+date(n.created_at)+'</small></div><p>'+esc(n.message)+'</p><small>'+(n.read_at?"পঠিত":"নতুন নোট")+'</small>'+(n.read_at?"":' <button type="button" class="btn btn-soft btn-small" data-read-earning-note="'+esc(n.note_id)+'">পড়েছি</button>')+'</article>').join(""):'<div class="empty">এখনো প্রশাসনের কোনো নোট নেই। নতুন মন্তব্য এলে এখানে দেখা যাবে।</div>';
+  }
+  document.addEventListener("click",async event=>{
+    const button=event.target.closest?.("[data-read-earning-note]");
+    if(!button)return;
+    button.disabled=true;
+    try{
+      await api("rpc/qss_member_mark_earning_note_read","POST","",{p_note_id:button.dataset.readEarningNote},false);
+      const note=cache.earningNotes.find(x=>x.note_id===button.dataset.readEarningNote);
+      if(note)note.read_at=new Date().toISOString();
+      renderMemberEarningNotes();
+    }catch(error){button.disabled=false;alert(error.message||"নোটের অবস্থা হালনাগাদ হয়নি।");}
+  });
+  $("member-earning-notes-refresh")?.addEventListener("click",async()=>{
+    const host=$("member-earning-notes-list");if(host)host.innerHTML='<div class="empty">নোট লোড হচ্ছে...</div>';
+    cache.earningNotes=await loadRows("qss_member_earning_notes",qs({select:"*",user_id:"eq."+userId,order:"created_at.desc"}));
+    renderMemberEarningNotes();
+  });
   document.addEventListener("submit",async event=>{
     if(event.target.id!=="member-earnings-withdraw-form")return;
     event.preventDefault();
