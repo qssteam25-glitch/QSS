@@ -22,6 +22,7 @@
 #manage-answer-submissions .qss-as-filter-grid{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:10px;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--surface-soft)}
 #manage-answer-submissions .qss-as-filter{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700}
 #manage-answer-submissions .qss-as-filter select{width:100%;min-width:0;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+#manage-answer-submissions .qss-as-item-review{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:12px;font-weight:700}#manage-answer-submissions .qss-as-item-review select{min-height:34px;padding:5px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink)}
 #manage-answer-submissions .qss-as-filter-help{font-size:12px;color:var(--muted);margin:9px 2px}
 #manage-answer-submissions .qss-as-result-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:14px 2px 8px;font-size:13px}
 #manage-answer-submissions .qss-as-result-head span{color:var(--muted)}
@@ -129,7 +130,12 @@ window.renderAdminAnswerSubmissions = async function () {
           '<article class="qss-admin-answer-item"><b>প্রশ্ন ' + esc(i.question_number) + ' • জুয ' + esc(i.question_juz) + '</b>' +
           '<p class="qss-admin-question-text">' + esc(i.question || "") + '</p>' +
           '<div>' + qssCleanAnswerHtml(i.answer) + '</div>' +
-          '<small>রেফারেন্স: ' + esc(i.reference_page || "—") + '</small></article>'
+          '<small>রেফারেন্স: ' + esc(i.reference_page || "—") + '</small>' +
+          '<label class="qss-as-item-review">প্রশ্নের মূল্যায়ন: <select data-as-item-review="' + esc(i.item_id) + '">' +
+          '<option value="pending" ' + ((i.review_status || "pending") === "pending" ? "selected" : "") + '>যাচাইাধীন</option>' +
+          '<option value="approved" ' + (i.review_status === "approved" ? "selected" : "") + '>অনুমোদিত (+ পারিশ্রমিক)</option>' +
+          '<option value="rejected" ' + (i.review_status === "rejected" ? "selected" : "") + '>অননুমোদিত</option>' +
+          '</select></label></article>'
         ).join("") || "উত্তর সংযুক্ত নেই") +
         '</div>' +
         '<button class="btn btn-soft btn-small" data-as-print="' + s.submission_id + '">প্রিন্ট / PDF তৈরি</button>';
@@ -269,6 +275,24 @@ if (!window.__qssAnswerSubmissionActionsBound) {
   });
 }
 
-if (typeof adminSession !== "undefined" && adminSession) window.renderAdminAnswerSubmissions();
+document.addEventListener("change", async e => {
+    const field = e.target.closest("[data-as-item-review]");
+    if (!field) return;
+    const nextStatus = field.value;
+    field.disabled = true;
+    try {
+      await api("answer_submission_items", "PATCH", "item_id=eq." + encodeURIComponent(field.dataset.asItemReview), {
+        review_status: nextStatus,
+        reviewed_at: new Date().toISOString(),
+        reviewed_by: adminSession?.user?.id || null
+      });
+      await loadAdmin();
+    } catch (error) {
+      alert(error.message || String(error));
+      field.disabled = false;
+    }
+  });
+
+  if (typeof adminSession !== "undefined" && adminSession) window.renderAdminAnswerSubmissions();
 </script>
 </section>
