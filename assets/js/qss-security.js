@@ -80,7 +80,7 @@
     throw new Error("একাধিকবার ভুল কোড দেওয়া হয়েছে। আবার লগইন করুন।");
   };
   function mountPanel() {
-    if(!isMember && page!=="admin-dashboard") return;
+    if(!isMember && page!=="admin-dashboard" && page!=="super-admin-hub") return;
     const anchor=isMember?document.querySelector("#member-dashboard .member-feature-home"):document.querySelector("#admin-area .admin-navigation");
     if(!anchor||document.getElementById("qss-account-security")) return false;
     const panel=document.createElement("section");panel.id="qss-account-security";panel.className="qss-account-security";
