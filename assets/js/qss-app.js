@@ -695,7 +695,9 @@
     if (writerReg.loaded) return;
     const [classes, subjects, locks] = await Promise.all([
       writerRows("paper_classes?select=board_name,madrasa_gender,class_name,is_active,sort_order&is_active=eq.true&order=sort_order.asc"),
-      writerRows("paper_subjects?select=subject_id,board,class_name,subject_name,madrasa_gender,is_active,book_code&is_active=eq.true&order=subject_name.asc"),
+      fetch(SUPABASE_URL + "/rest/v1/rpc/qss_public_writer_subject_catalog", {
+        method:"POST", headers:{apikey:SUPABASE_ANON_KEY,"Content-Type":"application/json"}, body:"{}"
+      }).then(async r=>{if(!r.ok)throw new Error("কিতাবের তালিকা লোড করা যায়নি।");return r.json();}),
       fetch(SUPABASE_URL + "/rest/v1/rpc/qss_public_writer_subject_locks", {
         method:"POST", headers:{apikey:SUPABASE_ANON_KEY,"Content-Type":"application/json"}, body:"{}"
       }).then(r=>r.ok?r.json():[])
