@@ -1,0 +1,94 @@
+<section class="panel admin-panel" id="manage-writer-applications">
+ <div class="panel-head"><div><h2>🖋️ উত্তরপত্র লেখক আবেদন</h2><p class="sub">লেখক আবেদন যাচাই, বিষয় বরাদ্দ এবং চলমান বিষয়ের লক পরিচালনা করুন।</p></div><button type="button" class="btn btn-soft btn-small" id="qss-writer-admin-refresh">↻ রিফ্রেশ</button></div>
+ <div class="paper-order-box">
+  <h3>সদস্যকে সরাসরি বিষয় বরাদ্দ</h3>
+  <p class="sub">এডমিন প্রয়োজনে সদস্যের জন্য সর্বোচ্চ দুটি সক্রিয় বিষয় বরাদ্দ করতে পারবেন। বিষয়টি অন্য লেখকের কাছে লক থাকলে বরাদ্দ হবে না।</p>
+  <form id="qss-writer-admin-assign-form">
+   <div class="form-row">
+    <div class="field"><label for="qss-writer-admin-member">সদস্য *</label><select id="qss-writer-admin-member" required><option value="">সদস্য লোড হচ্ছে...</option></select></div>
+    <div class="field"><label for="qss-writer-admin-subject">কিতাব / বিষয় *</label><select id="qss-writer-admin-subject" required><option value="">বিষয় লোড হচ্ছে...</option></select></div>
+   </div>
+   <div class="field"><label for="qss-writer-admin-language">উত্তর লেখার মাধ্যম *</label><select id="qss-writer-admin-language" required><option value="">নির্বাচন করুন</option><option value="arabic">আরবি</option><option value="bangla">বাংলা</option><option value="arabic_bangla">আরবি ও বাংলা</option></select></div>
+   <button class="btn btn-primary" type="submit">বিষয় বরাদ্দ করুন</button><span id="qss-writer-admin-assign-status" class="status" aria-live="polite"></span>
+  </form>
+ </div>
+ <div class="paper-order-box" style="margin-top:14px">
+  <h3>লেখক আবেদনসমূহ</h3>
+  <div id="qss-writer-admin-applications" class="table-wrap"><div class="empty">আবেদন লোড হচ্ছে...</div></div>
+ </div>
+ <style>
+ #manage-writer-applications .table-wrap{overflow:auto}
+ #manage-writer-applications table{width:100%;border-collapse:collapse;min-width:980px}
+ #manage-writer-applications th,#manage-writer-applications td{padding:9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+ #manage-writer-applications .qss-writer-admin-note{width:100%;min-width:180px;min-height:64px}
+ #manage-writer-applications .qss-writer-admin-actions{display:flex;gap:6px;flex-wrap:wrap}
+ #manage-writer-applications .qss-writer-lock-row{padding:7px;margin:5px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface-soft)}
+ #manage-writer-applications .qss-writer-muted{font-size:12px;color:var(--muted)}
+ #manage-writer-applications input,#manage-writer-applications select{width:100%;min-height:40px}
+ </style>
+</section>
+<script>
+(function(){
+ const root=document.getElementById("manage-writer-applications");
+ if(!root||root.dataset.ready)return;root.dataset.ready="1";
+ const $=id=>document.getElementById(id), api=window.api;
+ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const statusLabel=s=>({pending:"যাচাইাধীন",approved:"অনুমোদিত",rejected:"প্রত্যাখ্যাত",needs_reselection:"বিষয় পুনর্নির্বাচন প্রয়োজন",in_progress:"কাজ চলমান",submitted:"জমা হয়েছে",completed:"সম্পন্ন",cancelled:"বাতিল",unavailable:"অনুপলব্ধ"}[s]||s||"—");
+ const typeLabel=s=>({student:"শিক্ষার্থী",teacher:"শিক্ষক",other:"অন্যান্য"}[s]||s);
+ const langLabel=s=>({arabic:"আরবি",bangla:"বাংলা",arabic_bangla:"আরবি ও বাংলা"}[s]||s);
+ let applications=[],members=[],subjects=[];
+ function profileHtml(a){
+  const p=a.profile||{};
+  const fields=a.applicant_type==="student"?[
+   ["মাদরাসার ধরন",p.student_madrasa_gender==="female"?"মহিলা":"পুরুষ"],["বোর্ড",p.student_board_name],["শ্রেণী",p.student_class_name],["মাদরাসা",p.student_madrasa_name],["ঠিকানা",p.student_madrasa_address]
+  ]:a.applicant_type==="teacher"?[
+   ["সর্বোচ্চ যোগ্যতা",p.highest_education],["খেদমতের মাদরাসা",p.service_madrasa_name],["ঠিকানা",p.service_madrasa_address]
+  ]:[["পেশা / পরিচয়",p.other_occupation],["শিক্ষাগত যোগ্যতা",p.other_education]];
+  fields.push(["অভিজ্ঞতা",p.experience],["অতিরিক্ত মন্তব্য",p.extra_note]);
+  return fields.filter(x=>x[1]).map(x=>"<div><b>"+esc(x[0])+":</b> "+esc(x[1])+"</div>").join("");
+ }
+ function subjectsHtml(a){
+  const rows=Array.isArray(a.subjects)?a.subjects:[];
+  if(!rows.length)return '<span class="qss-writer-muted">কোনো বিষয় বরাদ্দ হয়নি।</span>';
+  return rows.map(s=>'<div class="qss-writer-lock-row"><b>'+esc(s.subject_name)+'</b><div class="qss-writer-muted">'+esc(s.madrasa_gender==="female"?"মহিলা":"পুরুষ")+' · '+esc(s.board_name)+' · '+esc(s.class_name)+' · '+esc(langLabel(s.answer_language))+'</div><span class="qss-writer-muted">'+esc(statusLabel(s.status))+'</span></div>').join("");
+ }
+ function render(){
+  const host=$("qss-writer-admin-applications");
+  if(!applications.length){host.innerHTML='<div class="empty">এখনো কোনো লেখক আবেদন পাওয়া যায়নি।</div>';return;}
+  host.innerHTML='<table><thead><tr><th>আবেদনকারী</th><th>পরিচয় ও তথ্য</th><th>নির্বাচিত বিষয় / লক</th><th>আবেদনের অবস্থা</th><th>এডমিনের মন্তব্য ও সিদ্ধান্ত</th></tr></thead><tbody>'+
+   applications.map(a=>'<tr data-application="'+esc(a.application_id)+'"><td><b>'+esc(a.member_name)+'</b><div class="qss-writer-muted">'+esc(a.member_code)+'</div><div class="qss-writer-muted">'+esc(a.email)+'</div><div class="qss-writer-muted">'+new Date(a.created_at).toLocaleString("en-GB")+'</div></td><td><b>'+esc(typeLabel(a.applicant_type))+'</b>'+profileHtml(a)+'</td><td>'+subjectsHtml(a)+'</td><td><b>'+esc(statusLabel(a.status))+'</b><div class="qss-writer-muted">'+esc(a.admin_note||"")+'</div></td><td><textarea class="qss-writer-admin-note" placeholder="সদস্যের জন্য মন্তব্য লিখুন">'+esc(a.admin_note||"")+'</textarea><div class="qss-writer-admin-actions"><button type="button" class="btn btn-primary btn-small" data-writer-review="approved">অনুমোদন</button><button type="button" class="btn btn-danger btn-small" data-writer-review="rejected">প্রত্যাখ্যান / লক খুলুন</button></div></td></tr>').join("")+
+   '</tbody></table>';
+ }
+ async function load(){
+  const [apps,mem,subs]=await Promise.all([
+   api("rpc/qss_admin_list_writer_applications","POST","",{}),
+   api("rpc/qss_admin_list_writer_members","POST","",{}),
+   api("paper_subjects","GET","select=subject_id,subject_name,board,class_name,madrasa_gender&is_active=eq.true&order=subject_name.asc")
+  ]);
+  applications=Array.isArray(apps)?apps:[];members=Array.isArray(mem)?mem:[];subjects=Array.isArray(subs)?subs:[];
+  $("qss-writer-admin-member").innerHTML='<option value="">সদস্য নির্বাচন করুন</option>'+members.map(m=>'<option value="'+esc(m.user_id)+'">'+esc(m.member_name)+' • '+esc(m.member_code)+'</option>').join("");
+  $("qss-writer-admin-subject").innerHTML='<option value="">কিতাব / বিষয় নির্বাচন করুন</option>'+subjects.map(s=>'<option value="'+esc(s.subject_id)+'">'+esc(s.subject_name)+' — '+esc(s.madrasa_gender==="female"?"মহিলা":"পুরুষ")+' / '+esc(s.board)+' / '+esc(s.class_name)+'</option>').join("");
+  render();
+ }
+ $("qss-writer-admin-refresh")?.addEventListener("click",()=>load().catch(e=>alert(e.message)));
+ $("qss-writer-admin-assign-form")?.addEventListener("submit",async e=>{
+  e.preventDefault();const status=$("qss-writer-admin-assign-status");status.textContent="বরাদ্দ হচ্ছে...";
+  try{await api("rpc/qss_admin_add_writer_assignment","POST","",{p_user_id:$("qss-writer-admin-member").value,p_subject_id:$("qss-writer-admin-subject").value,p_answer_language:$("qss-writer-admin-language").value});
+   status.textContent="বিষয় বরাদ্দ হয়েছে।";e.target.reset();await load();
+  }catch(err){status.textContent="বরাদ্দ করা যায়নি: "+err.message;}
+ });
+ $("qss-writer-admin-applications")?.addEventListener("click",async e=>{
+  const btn=e.target.closest("[data-writer-review]");if(!btn)return;
+  const row=btn.closest("[data-application]"),app=applications.find(x=>x.application_id===row.dataset.application);
+  const action=btn.dataset.writerReview;
+  if(action==="approved"&&!(app?.subjects||[]).some(s=>["pending","approved","in_progress","submitted"].includes(s.status))){
+   alert("অনুমোদনের আগে অন্তত একটি বিষয় বরাদ্দ করুন।");return;
+  }
+  if(action==="rejected"&&!confirm("আবেদন প্রত্যাখ্যান করবেন এবং সংশ্লিষ্ট বিষয়ের লক খুলে দেবেন?"))return;
+  btn.disabled=true;
+  try{await api("rpc/qss_admin_review_writer_application","POST","",{p_application_id:row.dataset.application,p_action:action,p_note:row.querySelector("textarea").value.trim()});await load();}
+  catch(err){alert("সিদ্ধান্ত সংরক্ষণ করা যায়নি: "+err.message);btn.disabled=false;}
+ });
+ load().catch(e=>{$("qss-writer-admin-applications").innerHTML='<div class="empty">লোড করা যায়নি: '+esc(e.message)+'</div>';});
+})();
+</script>
