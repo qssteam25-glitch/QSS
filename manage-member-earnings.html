@@ -1,0 +1,76 @@
+<section class="panel admin-panel" id="manage-member-earnings">
+ <div class="panel-head"><div><h2>💰 সদস্যদের পারিশ্রমিক ও উত্তোলন</h2><p class="sub">জামাতভিত্তিক প্রতি প্রশ্নের পারিশ্রমিক নির্ধারণ এবং সদস্যদের উত্তোলনের আবেদন পরিচালনা করুন।</p></div><button class="btn btn-soft btn-small" id="qss-earnings-refresh" type="button">↻ রিফ্রেশ</button></div>
+ <div class="paper-order-box">
+  <h3>জামাতভিত্তিক পারিশ্রমিক নির্ধারণ</h3>
+  <p class="sub">নতুন হার সংরক্ষণ করলে আগের হারের ইতিহাস ও ইতিমধ্যে অর্জিত টাকার হিসাব অপরিবর্তিত থাকবে।</p>
+  <form id="qss-earnings-rate-form">
+   <div class="form-row">
+    <div class="field"><label for="qss-earnings-class">জামাত *</label><select id="qss-earnings-class" required><option value="">জামাত নির্বাচন করুন</option></select></div>
+    <div class="field"><label for="qss-earnings-amount">প্রতি প্রশ্নের পারিশ্রমিক (৳) *</label><input id="qss-earnings-amount" type="number" min="0" step="0.01" required placeholder="যেমন 25"></div>
+   </div>
+   <button class="btn btn-primary" type="submit">হার সংরক্ষণ করুন</button>
+  </form>
+  <div id="qss-earnings-rates-list" class="table-wrap" style="margin-top:14px"></div>
+ </div>
+ <div class="paper-order-box" style="margin-top:14px">
+  <h3>উত্তোলনের আবেদন</h3>
+  <div id="qss-earnings-withdrawals" class="table-wrap"><div class="empty">লোড হচ্ছে...</div></div>
+ </div>
+ <style>
+ #manage-member-earnings .table-wrap{overflow:auto}
+ #manage-member-earnings table{width:100%;border-collapse:collapse;min-width:620px}
+ #manage-member-earnings th,#manage-member-earnings td{padding:9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+ #manage-member-earnings .qss-earning-actions{display:flex;gap:5px;flex-wrap:wrap}
+ #manage-member-earnings input,#manage-member-earnings select{width:100%;min-height:40px}
+ </style>
+</section>
+<script>
+(function(){
+ const root=document.getElementById("manage-member-earnings");
+ if(!root||root.dataset.ready)return;root.dataset.ready="1";
+ const $=id=>document.getElementById(id), money=n=>"৳"+Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+ const api=window.api;
+ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ async function load(){
+  const [rates,withdrawals,classes]=await Promise.all([
+   api("qss_answer_reward_rates","GET","select=*&order=class_name.asc,effective_from.desc"),
+   api("qss_withdrawal_requests","GET","select=*&order=requested_at.desc"),
+   api("paper_classes","GET","select=*&is_active=eq.true&order=sort_order.asc,class_name.asc")
+  ]);
+  const classSelect=$("qss-earnings-class"),previous=classSelect.value;
+  classSelect.innerHTML='<option value="">জামাত নির্বাচন করুন</option>'+classes.map(c=>'<option value="'+esc(c.class_name)+'">'+esc(c.class_name)+'</option>').join("");
+  if(previous)classSelect.value=previous;
+  const active=rates.filter(r=>r.is_active);
+  $("qss-earnings-rates-list").innerHTML=active.length?'<table><thead><tr><th>জামাত</th><th>বর্তমান হার</th><th>কার্যকর হয়েছে</th></tr></thead><tbody>'+active.map(r=>'<tr><td>'+esc(r.class_name)+'</td><td>'+money(r.amount)+'</td><td>'+new Date(r.effective_from).toLocaleString("en-GB")+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">এখনো কোনো পারিশ্রমিকের হার নির্ধারণ করা হয়নি।</div>';
+  $("qss-earnings-withdrawals").innerHTML=withdrawals.length?'<table><thead><tr><th>আবেদন</th><th>সদস্য</th><th>পরিমাণ</th><th>মাধ্যম ও অ্যাকাউন্ট</th><th>অবস্থা</th><th>ব্যবস্থা</th></tr></thead><tbody>'+withdrawals.map(w=>{
+   const member=(window.cache?.users||[]).find(u=>u.user_id===w.user_id)||{};
+   const status={pending:"যাচাইাধীন",approved:"অনুমোদিত",rejected:"বাতিল",paid:"পরিশোধিত"}[w.status]||w.status;
+   let actions="";
+   if(w.status==="pending")actions='<button class="btn btn-primary btn-small" data-wid="'+w.withdrawal_id+'" data-next="approved">অনুমোদন</button> <button class="btn btn-danger btn-small" data-wid="'+w.withdrawal_id+'" data-next="rejected">বাতিল</button>';
+   if(w.status==="approved")actions='<button class="btn btn-primary btn-small" data-wid="'+w.withdrawal_id+'" data-next="paid">পরিশোধিত চিহ্নিত</button>';
+   return '<tr><td>'+esc(w.request_code)+'<small>'+new Date(w.requested_at).toLocaleString("en-GB")+'</small></td><td>'+esc(member.name||member.member_code||w.user_id)+'</td><td>'+money(w.amount)+'</td><td>'+esc(w.payout_method)+'<br>'+esc(w.payout_account)+'</td><td>'+status+(w.payout_reference?'<small>রেফারেন্স: '+esc(w.payout_reference)+'</small>':"")+'</td><td><div class="qss-earning-actions">'+actions+'</div></td></tr>';
+  }).join("")+'</tbody></table>':'<div class="empty">কোনো উত্তোলনের আবেদন নেই।</div>';
+ }
+ $("qss-earnings-rate-form").addEventListener("submit",async e=>{
+  e.preventDefault();const cls=$("qss-earnings-class").value,amount=Number($("qss-earnings-amount").value);
+  if(!cls||!Number.isFinite(amount)||amount<0)return alert("জামাত ও সঠিক পারিশ্রমিক দিন।");
+  try{
+   const old=await api("qss_answer_reward_rates","GET","select=rate_id&is_active=eq.true&class_name=eq."+encodeURIComponent(cls));
+   if(old.length)await api("qss_answer_reward_rates","PATCH","rate_id=eq."+old[0].rate_id,{is_active:false,effective_until:new Date().toISOString()});
+   await api("qss_answer_reward_rates","POST","",{class_name:cls,amount,effective_from:new Date().toISOString(),is_active:true,created_by:window.adminSession?.user?.id||null});
+   $("qss-earnings-amount").value="";await load();alert("পারিশ্রমিকের হার সংরক্ষণ হয়েছে।");
+  }catch(err){alert(err.message||String(err));}
+ });
+ $("qss-earnings-withdrawals").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-wid]");if(!b)return;
+  try{
+   const patch={status:b.dataset.next,reviewed_at:new Date().toISOString(),reviewed_by:window.adminSession?.user?.id||null};
+   if(b.dataset.next==="paid"){const ref=prompt("পেমেন্ট ট্রানজেকশন/রেফারেন্স নম্বর দিন:");if(!ref||!ref.trim())return;patch.payout_reference=ref.trim();patch.paid_at=new Date().toISOString();}
+   else if(b.dataset.next==="rejected"){patch.admin_note=prompt("বাতিলের কারণ (ঐচ্ছিক):")||null;}
+   await api("qss_withdrawal_requests","PATCH","withdrawal_id=eq."+b.dataset.wid,patch);await load();
+  }catch(err){alert(err.message||String(err));}
+ });
+ $("qss-earnings-refresh").addEventListener("click",()=>load().catch(e=>alert(e.message)));
+ load().catch(e=>{console.error(e);$("qss-earnings-withdrawals").innerHTML='<div class="empty">তথ্য লোড হয়নি: '+esc(e.message)+'</div>';});
+})();
+</script>
