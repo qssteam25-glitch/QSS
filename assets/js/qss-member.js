@@ -254,10 +254,25 @@
     if(boardId==="paper-board")updatePaperPrice();
   }
 
+
+  const progressStyle=document.createElement("style");progressStyle.textContent=".qss-submission-progress{display:flex;gap:7px;align-items:center;margin:12px 0;flex-wrap:wrap}.qss-submission-progress span{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted,#687b70);font-weight:700}.qss-submission-progress span i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line,#d8e4dc);background:var(--surface-soft,#f5f8f6)}.qss-submission-progress span.done{color:#147a50}.qss-submission-progress span.done i{background:#e4f5eb;border-color:#8bcaa6;color:#116b43}.qss-submission-progress span.current{color:var(--ink,#203b30)}.qss-submission-progress span.current i{border:2px solid #27835b}";document.head.appendChild(progressStyle);
   function renderSubmissions(){
     const host=$("my-answer-submissions");if(!host)return;
     if(!cache.submissions.length){empty(host,"এখনো কোনো উত্তরপত্র জমা দেননি।");return;}
-    host.innerHTML=cache.submissions.map(s=>'<article class="paper-order-card"><h4>'+esc(s.subject_name)+' • '+esc(s.exam_year)+'</h4><p class="sub">'+esc(s.board_name||"")+' • '+esc(s.class_name)+' • '+esc(s.answer_type)+'</p><p>অবস্থা: <b>'+esc(s.status)+'</b> '+(s.answer_code?'• কোড: '+esc(s.answer_code):"")+'</p><p class="sub">'+date(s.created_at)+'</p>'+(s.admin_note?'<p>'+esc(s.admin_note)+'</p>':"")+((s.pdf_path||s.submission_mode==="typed")?'<button class="btn btn-soft btn-small" data-own-answer="'+esc(s.submission_id)+'">উত্তরপত্র দেখুন</button>':"")+(s.status==="draft"?'<button class="btn btn-soft btn-small" data-resume-draft="'+esc(s.submission_id)+'">খসড়া চালু করুন</button>':"")+'</article>').join("");
+    const stages=["জমা","যাচাই","অনুমোদন"];
+    host.innerHTML=cache.submissions.map(s=>{
+      const state=String(s.status||"").toLowerCase();
+      const isDraft=state==="draft";
+      const isApproved=["approved","published","completed"].includes(state);
+      const isReview=["pending","submitted","reviewing","under_review","in_review","revision_requested","needs_revision","resubmitted"].includes(state);
+      const isRejected=["rejected","declined"].includes(state);
+      const active=isApproved?3:isReview||isRejected?2:isDraft?0:1;
+      const progress=isDraft
+        ? '<p class="sub">খসড়া • এখনো চূড়ান্তভাবে জমা দেওয়া হয়নি</p>'
+        : '<div class="qss-submission-progress" role="group" aria-label="উত্তরপত্রের অগ্রগতি">'+stages.map((label,i)=>'<span class="'+(i<active?"done":i===active-1?"current":"")+'"><i>'+(i<active?"✓":String(i+1))+'</i>'+label+'</span>').join("")+'</div>';
+      const stateLabel=isApproved?"অনুমোদিত":isRejected?"প্রত্যাখ্যাত":isReview?(state==="revision_requested"||state==="needs_revision"?"সংশোধন প্রয়োজন":"যাচাইাধীন"):isDraft?"খসড়া":esc(s.status||"অবস্থা অজানা");
+      return '<article class="paper-order-card"><h4>'+esc(s.subject_name)+' • '+esc(s.exam_year)+'</h4><p class="sub">'+esc(s.board_name||"")+' • '+esc(s.class_name)+' • '+esc(s.answer_type)+'</p>'+progress+'<p>অবস্থা: <b>'+stateLabel+'</b> '+(s.answer_code?'• কোড: '+esc(s.answer_code):"")+'</p><p class="sub">'+date(s.created_at)+'</p>'+(s.admin_note?'<p>'+esc(s.admin_note)+'</p>':"")+((s.pdf_path||s.submission_mode==="typed")?'<button class="btn btn-soft btn-small" data-own-answer="'+esc(s.submission_id)+'">উত্তরপত্র দেখুন</button>':"")+(isDraft?'<button class="btn btn-soft btn-small" data-resume-draft="'+esc(s.submission_id)+'">খসড়া চালু করুন</button>':"")+'</article>';
+    }).join("");
   }
   function renderDemands(){
     const host=$("member-demand-list");if(!host)return;
