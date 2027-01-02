@@ -7,7 +7,7 @@
 
   const MODULES = [
     "manage-questions", "manage-paper-boards", "manage-paper-classes", "manage-paper-subjects",
-    "manage-answer-submissions", "manage-member-earnings", "manage-member-demands", "manage-answer-sales",
+    "manage-answer-submissions", "manage-writer-applications", "manage-member-earnings", "manage-member-demands", "manage-answer-sales",
     "manage-past-papers", "manage-question-volumes", "manage-answer-volumes",
     "manage-paper-orders", "manage-paper-payments", "manage-invoices",
     "manage-books", "manage-users", "manage-orders", "manage-payments",
@@ -21,7 +21,7 @@
     "manage-paper-boards": "paper_boards",
     "manage-paper-classes": "paper_classes",
     "manage-paper-subjects": "paper_subjects",
-    "manage-answer-submissions": "answer_submissions",
+    "manage-answer-submissions": "answer_submissions",\n    "manage-writer-applications": "answer_submissions",
     "manage-member-earnings": "earnings",
     "manage-member-demands": "member_demands",
     "manage-answer-sales": "answer_sales",
