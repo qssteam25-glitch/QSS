@@ -243,11 +243,23 @@ if (!window.__qssAnswerSubmissionActionsBound) {
     if (b) {
       try {
         const row = (cache.answer_submissions || []).find(x => x.submission_id === b.dataset.asReview);
-        await api("answer_submissions", "PATCH", "submission_id=eq." + b.dataset.asReview, {
+        let approvedQuestionCount;
+        if (b.dataset.state === "approved" && row?.submission_mode === "files") {
+          const rawCount = prompt("এই উত্তরপত্রে কতটি প্রশ্নের উত্তর অনুমোদন করছেন? শুধু সফল/অনুমোদিত প্রশ্নের সংখ্যা লিখুন:", "0");
+          if (rawCount === null) return;
+          approvedQuestionCount = Number(rawCount);
+          if (!Number.isInteger(approvedQuestionCount) || approvedQuestionCount < 0 || approvedQuestionCount > 500) {
+            alert("০ থেকে ৫০০-এর মধ্যে পূর্ণসংখ্যা দিন।");
+            return;
+          }
+        }
+        const reviewPatch = {
           status: b.dataset.state,
           reviewed_at: new Date().toISOString(),
           reviewed_by: adminSession?.user?.id || null
-        });
+        };
+        if (approvedQuestionCount !== undefined) reviewPatch.approved_question_count = approvedQuestionCount;
+        await api("answer_submissions", "PATCH", "submission_id=eq." + b.dataset.asReview, reviewPatch);
         if (b.dataset.state === "approved" && row && typeof ensureQssVolumeForRecord === "function") {
           try { await ensureQssVolumeForRecord("answer", row); } catch (e) { console.warn("volume ensure failed", e); }
         }
