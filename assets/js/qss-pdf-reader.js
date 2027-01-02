@@ -137,6 +137,27 @@
       console.error("QSS PDF reader:",e);
     }
   }
+  function installLauncher() {
+    const member=document.getElementById("member-dashboard"), admin=document.getElementById("admin-area");
+    const host=member || admin;
+    if(!host || document.getElementById("qss-pdf-reader-feature")) return;
+    const section=document.createElement("section");
+    section.id="qss-pdf-reader-feature";section.className="paper-order-box";
+    section.innerHTML='<h3>📄 উন্নত PDF রিডার</h3><p>PDF খুলে পৃষ্ঠা পরিবর্তন, জুম, লেখা খোঁজা, বুকমার্ক এবং শেষ পড়া পৃষ্ঠা থেকে শুরু করুন।</p><input id="qpr-file-picker" type="file" accept="application/pdf,.pdf" hidden><button type="button" id="qpr-select-file" class="btn btn-primary">PDF ফাইল নির্বাচন করুন</button><span id="qpr-file-name" style="margin-left:8px;font-size:12px"></span>';
+    const before=member?member.querySelector(".member-feature-home"):admin.querySelector(".admin-navigation");
+    if(before)host.insertBefore(section,before);else host.prepend(section);
+    section.querySelector("#qpr-select-file").addEventListener("click",()=>section.querySelector("#qpr-file-picker").click());
+    section.querySelector("#qpr-file-picker").addEventListener("change",e=>{
+      const file=e.target.files?.[0];if(!file)return;
+      if(file.type!=="application/pdf"&&!/\.pdf$/i.test(file.name)){alert("শুধু PDF ফাইল নির্বাচন করুন।");e.target.value="";return;}
+      const url=URL.createObjectURL(file);
+      sourceKey="local_"+file.name.replace(/[^a-z0-9._-]/gi,"_")+"_"+file.size+"_"+file.lastModified;
+      section.querySelector("#qpr-file-name").textContent=file.name;
+      open(url,file.name);
+    });
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",installLauncher);
+  else installLauncher();
   window.qssOpenPdfReader = open;
   window.qssClosePdfReader = close;
   const nativeOpen = window.open.bind(window);
