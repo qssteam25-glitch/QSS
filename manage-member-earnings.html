@@ -63,8 +63,10 @@
    api("qss_answer_reward_rates","GET","select=*&order=class_name.asc,effective_from.desc"),
    api("qss_withdrawal_requests","GET","select=*&order=requested_at.desc"),
    api("rpc/qss_admin_earning_note_members","POST","",{}),
-   api("rpc/qss_admin_list_earning_notes","POST","",{p_user_id:null})
+   api("rpc/qss_admin_list_earning_notes","POST","",{p_user_id:null}),
+   api("paper_subjects","GET","select=board,madrasa_gender,class_name,subject_name,is_active&is_active=eq.true&order=board.asc,class_name.asc,subject_name.asc")
   ]);
+  subjectCatalog=Array.isArray(subjects)?subjects:[];refreshRateSelectors();
   const memberSelect=$("qss-earning-note-member"),oldMember=memberSelect.value;
   memberSelect.innerHTML='<option value="">সদস্য নির্বাচন করুন</option>'+members.map(m=>'<option value="'+esc(m.user_id)+'">'+esc(m.member_name)+' • '+esc(m.member_code||m.code||m.user_id)+'</option>').join("");
   if(members.some(m=>m.user_id===oldMember))memberSelect.value=oldMember;
