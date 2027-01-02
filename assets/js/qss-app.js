@@ -709,7 +709,8 @@
   }
   function writerSetupStudentProfile() {
     const gender=$("reg-writer-student-gender"), board=$("reg-writer-student-board"), cls=$("reg-writer-student-class");
-    if(!gender||!board||!cls)return;
+    if(!gender||!board||!cls||gender.dataset.bound)return;
+    gender.dataset.bound="1";
     gender.addEventListener("change",()=>{
       const rows=writerReg.classes.filter(x=>x.madrasa_gender===gender.value);
       const boards=[...new Set(rows.map(x=>x.board_name))].sort((a,b)=>a.localeCompare(b,"bn"));
@@ -855,7 +856,9 @@
     const status = $("register-status");
     if (pw !== cf) { status.textContent = "পাসওয়ার্ড মিলছে না।"; return; }
     if (pw.length < 8) { status.textContent = "পাসওয়ার্ড কমপক্ষে ৮ অক্ষর।"; return; }
-    let writerApplication;\n    try { writerApplication = buildWriterApplicationMetadata(); } catch (validationError) { status.textContent = validationError.message; return; }\n    status.textContent = "নিবন্ধন হচ্ছে...";
+    let writerApplication;
+    try { writerApplication = buildWriterApplicationMetadata(); } catch (validationError) { status.textContent = validationError.message; return; }
+    status.textContent = "নিবন্ধন হচ্ছে...";
     try {
       const r = await fetch(SUPABASE_URL + "/auth/v1/signup", {
         method: "POST",
@@ -866,7 +869,11 @@
       const data = await r.json();
       if (!data.user?.id) throw new Error("নিবন্ধন সম্পন্ন হয়নি। আবার চেষ্টা করুন।");
       status.textContent = writerApplication ? "নিবন্ধন সফল। লেখক আবেদনও জমা হয়েছে; বিষয়গুলোর প্রাপ্যতা যাচাই করে এডমিন অনুমোদন দেবেন। কোনো বিষয় ইতিমধ্যে বরাদ্দ থাকলে পুনর্নির্বাচনের জন্য এডমিনের সঙ্গে যোগাযোগ করুন।" : "নিবন্ধন সফল। Admin অনুমোদনের অপেক্ষায়।";
-      e.target.reset();\n      writerReg.secondVisible=false;\n      if ($("reg-writer-subject-2")) $("reg-writer-subject-2").hidden=true;\n      if ($("reg-writer-add-subject")) $("reg-writer-add-subject").hidden=false;\n      writerToggleFields();
+      e.target.reset();
+      writerReg.secondVisible=false;
+      if ($("reg-writer-subject-2")) $("reg-writer-subject-2").hidden=true;
+      if ($("reg-writer-add-subject")) $("reg-writer-add-subject").hidden=false;
+      writerToggleFields();
     } catch (err) { status.textContent = "নিবন্ধন ব্যর্থ: " + err.message; }
   });
 
