@@ -725,6 +725,7 @@
       if (typeof window.qssVerifyLoginMfa === "function") nextMemberSession = await window.qssVerifyLoginMfa(nextMemberSession);
       memberSession = nextMemberSession;
       localStorage.setItem("qss_member_session", JSON.stringify(memberSession));
+      if (typeof window.qssRecordLoginEvent === "function") await window.qssRecordLoginEvent(memberSession);
       document.body.classList.add("is-member");
       status.textContent = "লগইন সফল।";
       if (typeof window.qssOnMemberLoginSuccess === "function") window.qssOnMemberLoginSuccess();
@@ -801,6 +802,7 @@
         throw new Error("এই অ্যাকাউন্টের অ্যাডমিন অনুমতি নেই অথবা অ্যাকাউন্ট নিষ্ক্রিয়।");
       }
       localStorage.setItem("qss_admin_session", JSON.stringify(adminSession));
+      if (typeof window.qssRecordLoginEvent === "function") await window.qssRecordLoginEvent(adminSession);
       document.body.classList.add("is-admin");
       status.textContent = "প্রবেশ সফল। ড্যাশবোর্ড খুলছে...";
       window.dispatchEvent(new Event("qss-admin-login-success"));
