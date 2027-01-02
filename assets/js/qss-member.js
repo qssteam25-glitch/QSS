@@ -120,6 +120,7 @@
       cache.listingAnswers=await loadRows("answer_submissions","select=submission_id,exam_year,class_name,subject_name,answer_type,coverage_type,answer_code,created_at,submission_mode&submission_id=in."+encodeURIComponent(ids));
     }
     renderAll();
+    if (typeof window.qssRefreshWriterCenter === "function") window.qssRefreshWriterCenter().catch(err => console.warn("Writer center refresh", err));
   }
 
   async function uploadMemberAvatar(file){
