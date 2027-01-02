@@ -566,9 +566,11 @@
       ["অর্ডার", cache.orders.length + cache.question_paper_orders.length],
       ["উত্তরপত্র", cache.answer_submissions.length],
     ];
-    stats.innerHTML = items.map(([l, n]) =>
-      '<div class="stat"><div class="num">' + Number(n).toLocaleString("bn-BD") + '</div><div class="label">' + l + '</div></div>'
-    ).join("");
+    stats.innerHTML = '<div class="admin-stats-table-wrap"><table class="admin-stats-table" aria-label="ড্যাশবোর্ডের পরিসংখ্যান"><thead><tr>' +
+      items.map(([l]) => '<th scope="col">' + l + '</th>').join("") +
+      '</tr></thead><tbody><tr>' +
+      items.map(([, n]) => '<td><strong>' + Number(n).toLocaleString("en-US") + '</strong></td>').join("") +
+      '</tr></tbody></table></div>';
   }
 
   /* ---------- Generic add/edit/delete (cfg) ---------- */
