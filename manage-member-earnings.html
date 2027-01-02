@@ -40,8 +40,7 @@
   const classSelect=$("qss-earnings-class"),previous=classSelect.value;
   classSelect.innerHTML='<option value="">জামাত নির্বাচন করুন</option>'+classes.map(c=>'<option value="'+esc(c.class_name)+'">'+esc(c.class_name)+'</option>').join("");
   if(previous)classSelect.value=previous;
-  const active=rates.filter(r=>r.is_active);
-  $("qss-earnings-rates-list").innerHTML=active.length?'<table><thead><tr><th>জামাত</th><th>বর্তমান হার</th><th>কার্যকর হয়েছে</th></tr></thead><tbody>'+active.map(r=>'<tr><td>'+esc(r.class_name)+'</td><td>'+money(r.amount)+'</td><td>'+new Date(r.effective_from).toLocaleString("en-GB")+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">এখনো কোনো পারিশ্রমিকের হার নির্ধারণ করা হয়নি।</div>';
+  $("qss-earnings-rates-list").innerHTML=rates.length?'<table><thead><tr><th>জামাত</th><th>প্রতি প্রশ্নের হার</th><th>কার্যকর হয়েছে</th><th>অবস্থা</th></tr></thead><tbody>'+rates.map(r=>'<tr><td>'+esc(r.class_name)+'</td><td>'+money(r.amount)+'</td><td>'+new Date(r.effective_from).toLocaleString("en-GB")+'</td><td>'+(r.is_active?"বর্তমান":"পূর্বের হার")+(r.effective_until?'<small>শেষ: '+new Date(r.effective_until).toLocaleString("en-GB")+'</small>':"")+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">এখনো কোনো পারিশ্রমিকের হার নির্ধারণ করা হয়নি।</div>';
   $("qss-earnings-withdrawals").innerHTML=withdrawals.length?'<table><thead><tr><th>আবেদন</th><th>সদস্য</th><th>পরিমাণ</th><th>মাধ্যম ও অ্যাকাউন্ট</th><th>অবস্থা</th><th>ব্যবস্থা</th></tr></thead><tbody>'+withdrawals.map(w=>{
    const member=(window.cache?.users||[]).find(u=>u.user_id===w.user_id)||{};
    const status={pending:"যাচাইাধীন",approved:"অনুমোদিত",rejected:"বাতিল",paid:"পরিশোধিত"}[w.status]||w.status;
