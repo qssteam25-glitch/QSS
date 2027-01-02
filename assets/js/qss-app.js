@@ -120,7 +120,6 @@
     questions: [],
     books: [],
     categories: [],
-    marhala: [],
     settings: [],
     orders: [],
     payments: [],
@@ -424,7 +423,6 @@
     questions: "questions",
     books: "books",
     categories: "categories",
-    marhala: "marhala",
     settings: "settings",
     orders: "orders",
     payments: "payments",
@@ -455,7 +453,7 @@
         }
       };
       const [
-        users, questions, books, categories, marhala, settings, orders, payments,
+        users, questions, books, categories, settings, orders, payments,
         promo, practice, support, library, notifications, homepage, audit,
         adminRows, downloads, invoices, invoiceProfiles, orderHistory,
         boards, classes, subjects, pastPapers, paperPurchases, paperVolumes,
@@ -463,7 +461,7 @@
         answerSubmissions, answerItems, listings, purchaseReqs, earnings,
         paperOrders, memberDemands
       ] = await Promise.all([
-        safe("users"), safe("questions"), safe("books"), safe("categories"), safe("marhala"),
+        safe("users"), safe("questions"), safe("books"), safe("categories"),
         safe("settings"), safe("orders"), safe("payments"), safe("promo_codes"),
         safe("qss_practice_questions"), safe("qss_support_tickets"), safe("qss_library_resources"),
         safe("qss_notifications"), safe("qss_homepage_content"), safe("qss_audit_logs"),
@@ -494,7 +492,7 @@
       }
       const admins = adminAccess ? [adminAccess] : [];
       Object.assign(cache, {
-        users, questions, books, categories, marhala, settings, orders, payments,
+        users, questions, books, categories, settings, orders, payments,
         promo_codes: promo, qss_practice_questions: practice, qss_support_tickets: support,
         qss_library_resources: library, qss_notifications: notifications,
         qss_homepage_content: homepage, qss_audit_logs: audit,
@@ -1115,19 +1113,16 @@
   /* ---------- Public: books, library, questions, homepage content ---------- */
   async function loadPublic() {
     try {
-      const [books, library, questions, homepage, marhala] = await Promise.all([
+      const [books, library, questions, homepage] = await Promise.all([
         api("books", "GET", "select=*&is_active=eq.true&order=book_name.asc", null, false).catch(() => []),
         api("qss_library_resources", "GET", "select=*&is_active=eq.true&order=created_at.desc", null, false).catch(() => []),
         api("questions", "GET", "select=*&order=created_at.desc", null, false).catch(() => []),
         api("qss_homepage_content", "GET", "select=*&order=sort_order.asc", null, false).catch(() => []),
-        api("marhala", "GET", "select=marhala_id,marhala_name&order=marhala_name.asc", null, false).catch(() => []),
       ]);
       cache.books = Array.isArray(books) ? books : [];
       cache.qss_library_resources = Array.isArray(library) ? library : [];
       cache.questions = Array.isArray(questions) ? questions : [];
       cache.qss_homepage_content = Array.isArray(homepage) ? homepage : [];
-      cache.marhala = Array.isArray(marhala) ? marhala : [];
-      renderMarhalaOptions();
       renderPublicBooks();
       renderPublicLibrary();
       renderPublicQuestions();
@@ -1143,31 +1138,15 @@
   }
   window.loadPublic = loadPublic;
 
-  function renderMarhalaOptions() {
-    const rows = cache.marhala || [];
-    const selects = [ $("public-marhala"), $("q-marhala") ].filter(Boolean);
-    selects.forEach(select => {
-      const current = select.value;
-      const first = select.id === "public-marhala"
-        ? '<option value="">সকল মারহালা</option>'
-        : '<option value="">মারহালা নির্বাচন করুন</option>';
-      select.innerHTML = first + rows.map(m =>
-        '<option value="' + esc(m.marhala_id) + '">' + esc(m.marhala_name) + '</option>'
-      ).join("");
-      if (current && rows.some(m => String(m.marhala_id) === current)) select.value = current;
-    });
-  }
-
   function renderPublicBooks() {
     const host = $("public-books"); if (!host) return;
     const rows = cache.books || [];
     const total = $("book-total");
     if (total) total.textContent = rows.length.toLocaleString("bn-BD") + "টি বই";
     const search = ($("public-book-search")?.value || "").trim().toLocaleLowerCase();
-    const marhalaId = $("public-marhala")?.value || "";
     const filtered = rows.filter(b => {
       const text = [b.book_name, b.category, b.description].filter(Boolean).join(" ").toLocaleLowerCase();
-      return (!search || text.includes(search)) && (!marhalaId || String(b.marhala_id || "") === marhalaId);
+      return !search || text.includes(search);
     });
     host.innerHTML = filtered.length ? filtered.map(b =>
       '<article class="paper-order-card"><h4>' + esc(b.book_name) + '</h4>' +
@@ -1356,7 +1335,6 @@
     if (window.__qssHomepageInteractionsBound) return;
     window.__qssHomepageInteractionsBound = true;
     $("public-book-search")?.addEventListener("input", renderPublicBooks);
-    $("public-marhala")?.addEventListener("change", renderPublicBooks);
     $("library-search")?.addEventListener("input", renderPublicLibrary);
     $("qss-home-slider")?.addEventListener("click", event => {
       const prev = event.target.closest("[data-slide-prev]");
