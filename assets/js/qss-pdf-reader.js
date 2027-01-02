@@ -126,7 +126,13 @@
       await renderPage(Math.min(savedPage(),pdf.numPages));
     } catch (e) {
       el.querySelector("#qpr-loading").hidden = false;
-      el.querySelector("#qpr-loading").textContent = "PDF রিডার চালু করা যায়নি: " + (e?.message || "অজানা সমস্যা") + " — নতুন ট্যাবে খোলার চেষ্টা করুন।";
+      const loading=el.querySelector("#qpr-loading");
+      loading.textContent = "PDF রিডার চালু করা যায়নি: " + (e?.message || "অজানা সমস্যা") + "।";
+      const fallback=document.createElement("button");
+      fallback.type="button";fallback.textContent="নতুন ট্যাবে PDF খুলুন";
+      fallback.style.cssText="display:block;margin:12px auto;padding:9px 14px;border-radius:8px;border:1px solid #aaa;cursor:pointer";
+      fallback.addEventListener("click",()=>nativeOpen(sourceUrl,"_blank","noopener"));
+      loading.appendChild(fallback);
       el.querySelector("#qpr-status").textContent = "PDF লোড ব্যর্থ";
       console.error("QSS PDF reader:",e);
     }
