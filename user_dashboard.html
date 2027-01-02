@@ -285,6 +285,30 @@ body[data-qss-page="user-dashboard"] #answer-submission-form .answer-item{paddin
 body[data-qss-page="user-dashboard"] #answer-submission-form input,
 body[data-qss-page="user-dashboard"] #answer-submission-form select{min-height:38px!important}
 body[data-qss-page="user-dashboard"] #answer-submission-form textarea{min-height:64px!important}
+
+/* Android/mobile: force every member-service tile to remain reachable. */
+@media(max-width:700px){
+ body[data-qss-page="user-dashboard"] #member-dashboard,
+ body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-home,
+ body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-grid{
+  display:block!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  overflow:visible!important;clip: auto!important;contain: none!important;
+ }
+ body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-grid{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  grid-auto-flow:row!important;grid-auto-rows:minmax(100px,max-content)!important;
+  grid-template-rows:none!important;
+  align-content:start!important;
+ }
+ body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-grid>.member-feature-tile,
+ body[data-qss-page="user-dashboard"] #member-dashboard .member-feature-grid>.member-feature-tile:nth-child(n+16){
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  position:relative!important;float:none!important;
+  height:auto!important;min-height:100px!important;max-height:none!important;
+ }
+}
 </style>
 </head>
 <body data-qss-page="user-dashboard">
