@@ -107,8 +107,15 @@
   }
   async function disableFactor(id) {
     const s=currentSession();if(!confirm("Authenticator 2FA বন্ধ করতে চান?"))return;
-    try {await request("factors/"+encodeURIComponent(id),"DELETE",s);alert("2FA ফ্যাক্টর বন্ধ করা হয়েছে।");await loadPanel();}
-    catch(e){alert("2FA বন্ধ করা যায়নি: "+e.message);}
+    try {
+      await request("factors/"+encodeURIComponent(id),"DELETE",s);
+      const refreshed=await fetch(base()+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:apiKey(),"Content-Type":"application/json"},body:JSON.stringify({refresh_token:s.refresh_token})});
+      const data=await refreshed.json().catch(()=>({}));
+      if(!refreshed.ok||!data.access_token)throw new Error(data.msg||data.message||"সেশন রিফ্রেশ হয়নি।");
+      saveSession({...s,access_token:data.access_token,refresh_token:data.refresh_token||s.refresh_token,user:data.user||s.user});
+      alert("2FA ফ্যাক্টর বন্ধ করা হয়েছে।");
+      await loadPanel();
+    } catch(e){alert("2FA বন্ধ করা যায়নি: "+e.message);}
   }
   async function revokeOthers() {
     const s=currentSession();if(!s?.access_token)return;
