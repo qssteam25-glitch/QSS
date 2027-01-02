@@ -107,6 +107,11 @@
     cache.volumePurchases=volPurchases; cache.listings=listings; cache.answerRequests=answerRequests; cache.purchasesAccess=purchasesAccess; cache.sellerEarnings=sellerEarnings; cache.pastPapers=past; cache.volumes=volumes; cache.volumeItems=volumeItems;
     cache.notifications=notifications; cache.tickets=tickets; cache.favorites=favorites; cache.downloads=downloads;
     cache.invoices=invoices; cache.questions=questions; cache.practiceHistory=practiceHistory; cache.library=library; cache.books=books; cache.publishedQuestions=publishedQuestions; cache.notices=notices;
+    const [earnings,withdrawals]=await Promise.all([
+      loadRows("qss_member_earnings",qs({select:"*",user_id:"eq."+userId,order:"created_at.desc"})),
+      loadRows("qss_withdrawal_requests",qs({select:"*",user_id:"eq."+userId,order:"requested_at.desc"}))
+    ]);
+    cache.earnings=earnings;cache.withdrawals=withdrawals;
     await loadSettings();
     const listingIds=listings.map(x=>x.submission_id).filter(Boolean);
     if(listingIds.length){
@@ -175,7 +180,7 @@
     if($("member-overview-answer-pending"))$("member-overview-answer-pending").textContent=cache.submissions.filter(x=>["pending","draft"].includes(x.status)).length.toLocaleString("bn-BD");
     if($("member-overview-order-total"))$("member-overview-order-total").textContent=(cache.orders.length+cache.paperPurchases.length+cache.volumePurchases.length).toLocaleString("bn-BD");
     if($("member-overview-download-total"))$("member-overview-download-total").textContent=cache.downloads.length.toLocaleString("bn-BD");
-    renderMemberActivity();
+    renderMemberActivity(); renderMemberEarnings();
     renderSelects(); renderSubmissions(); renderDemands(); renderOrders(); renderPastPapers(); renderVolumes();
     renderMarketplace(); renderQuestions(); renderInvoices(); renderNotifications(); renderTickets();
     renderFavorites(); renderDownloads(); renderPracticeHistory(); renderPaymentInstructions();
@@ -258,6 +263,38 @@
 
   const activityStyle=document.createElement("style");activityStyle.textContent=".qss-member-activity{margin-top:18px;padding:12px;border:1px solid var(--line,#dce8e1);border-radius:12px;background:var(--surface,#fff)}.qss-activity-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;margin:6px 0 10px}.qss-activity-legend span:nth-child(1){color:#16835b}.qss-activity-legend span:nth-child(2){color:#397bbd}.qss-activity-legend span:nth-child(3){color:#a66b22}.qss-activity-total{font-size:12px;margin-bottom:8px;color:var(--muted,#66766d)}.qss-activity-months{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;min-height:118px}.qss-activity-month{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;min-width:0}.qss-activity-bars{height:92px;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:3px;border-bottom:1px solid var(--line,#dce8e1)}.qss-activity-bars i{display:block;width:18%;min-width:4px;border-radius:4px 4px 0 0}.qss-activity-bars i.answer{background:#16835b}.qss-activity-bars i.download{background:#397bbd}.qss-activity-bars i.practice{background:#c58a35}.qss-activity-month small{font-size:11px}@media(max-width:420px){.qss-activity-months{gap:4px}.qss-activity-bars{gap:2px}.qss-activity-month small{font-size:10px}}";document.head.appendChild(activityStyle);
   const progressStyle=document.createElement("style");progressStyle.textContent=".qss-submission-progress{display:flex;gap:7px;align-items:center;margin:12px 0;flex-wrap:wrap}.qss-submission-progress span{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted,#687b70);font-weight:700}.qss-submission-progress span i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line,#d8e4dc);background:var(--surface-soft,#f5f8f6)}.qss-submission-progress span.done{color:#147a50}.qss-submission-progress span.done i{background:#e4f5eb;border-color:#8bcaa6;color:#116b43}.qss-submission-progress span.current{color:var(--ink,#203b30)}.qss-submission-progress span.current i{border:2px solid #27835b}";document.head.appendChild(progressStyle);
+  function renderMemberEarnings(){
+    const history=$("member-earnings-history"),withdrawalsHost=$("member-withdrawal-history");
+    if(!history||!withdrawalsHost)return;
+    const earnings=cache.earnings||[],withdrawals=cache.withdrawals||[];
+    const total=earnings.reduce((sum,x)=>sum+Number(x.amount||0),0);
+    const pending=withdrawals.filter(x=>["pending","approved"].includes(x.status)).reduce((sum,x)=>sum+Number(x.amount||0),0);
+    const paid=withdrawals.filter(x=>x.status==="paid").reduce((sum,x)=>sum+Number(x.amount||0),0);
+    const available=Math.max(0,total-pending-paid);
+    const money=n=>"৳"+Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+    [["member-earnings-total",total],["member-earnings-available",available],["member-earnings-pending",pending],["member-earnings-paid",paid]].forEach(([id,n])=>{if($(id))$(id).textContent=money(n);});
+    history.innerHTML=earnings.length?'<table class="member-overview-table"><thead><tr><th>তারিখ</th><th>জামাত</th><th>বিষয়</th><th>প্রশ্ন</th><th>হার</th><th>মোট</th><th>লেনদেন</th></tr></thead><tbody>'+earnings.map(x=>'<tr><td>'+date(x.created_at)+'</td><td>'+esc(x.class_name)+'</td><td>'+esc(x.subject_name)+'</td><td>'+Number(x.question_count||1)+'</td><td>'+money(x.rate_snapshot)+'</td><td>'+money(x.amount)+'</td><td>'+esc(x.transaction_code)+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">এখনো কোনো পারিশ্রমিক জমা হয়নি। উত্তরপত্র অনুমোদিত হলে এখানে দেখা যাবে।</div>';
+    const labels={pending:"যাচাইাধীন",approved:"অনুমোদিত",rejected:"বাতিল",paid:"পরিশোধিত"};
+    withdrawalsHost.innerHTML=withdrawals.length?'<table class="member-overview-table"><thead><tr><th>তারিখ</th><th>আবেদন নম্বর</th><th>পরিমাণ</th><th>মাধ্যম</th><th>অবস্থা</th><th>রেফারেন্স</th></tr></thead><tbody>'+withdrawals.map(x=>'<tr><td>'+date(x.requested_at)+'</td><td>'+esc(x.request_code)+'</td><td>'+money(x.amount)+'</td><td>'+esc(x.payout_method)+'</td><td>'+labels[x.status]+'</td><td>'+esc(x.payout_reference||"—")+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">এখনো কোনো উত্তোলনের আবেদন করেননি।</div>';
+  }
+  document.addEventListener("submit",async event=>{
+    if(event.target.id!=="member-earnings-withdraw-form")return;
+    event.preventDefault();
+    const amount=Number($("member-earnings-withdraw-amount")?.value||0),method=$("member-earnings-withdraw-method")?.value,account=$("member-earnings-withdraw-account")?.value.trim();
+    if(!amount||amount<=0||!method||!account)return alert("সঠিক পরিমাণ, মাধ্যম ও অ্যাকাউন্ট তথ্য দিন।");
+    const submit=event.target.querySelector('button[type="submit"]');if(submit)submit.disabled=true;
+    try{
+      await api("rpc/qss_request_earning_withdrawal","POST","",{p_amount:amount,p_payout_method:method,p_payout_account:account},false);
+      event.target.reset();
+      const [earnings,withdrawals]=await Promise.all([
+        loadRows("qss_member_earnings",qs({select:"*",user_id:"eq."+userId,order:"created_at.desc"})),
+        loadRows("qss_withdrawal_requests",qs({select:"*",user_id:"eq."+userId,order:"requested_at.desc"}))
+      ]);
+      cache.earnings=earnings;cache.withdrawals=withdrawals;renderMemberEarnings();
+      alert("উত্তোলনের আবেদন জমা হয়েছে। প্রশাসনের যাচাই শেষে পরিশোধ করা হবে。");
+    }catch(error){alert(error.message||String(error));}
+    finally{if(submit)submit.disabled=false;}
+  });
   function renderMemberActivity(){
     const host=$("member-activity-chart");if(!host)return;
     const now=new Date(),months=[];
