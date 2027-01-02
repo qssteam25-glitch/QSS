@@ -107,7 +107,7 @@
   setOptions(subject,rows.map(x=>x.subject_name),"সকল কিতাব (সাধারণ হার)",old.subject);
  }
  ["qss-earnings-board","qss-earnings-gender","qss-earnings-class"].forEach(id=>$(id).addEventListener("change",refreshRateSelectors));
- $("qss-earning-rate-form").addEventListener("submit",async e=>{
+ $("qss-earnings-rate-form").addEventListener("submit",async e=>{
   e.preventDefault();
   const cls=$("qss-earnings-class").value,amount=Number($("qss-earnings-amount").value);
   if(!cls||!Number.isFinite(amount)||amount<0)return alert("জামায়াত ও সঠিক পারিশ্রমিক দিন।");
