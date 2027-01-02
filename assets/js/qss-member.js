@@ -710,6 +710,11 @@ function memberInvoicePrint(inv, autoPrint = true) {
     clearTimeout(localAnswerAutosaveTimer);
     localAnswerAutosaveTimer=setTimeout(saveLocalAnswerDraft,700);
   }
+  function syncLocalAnswerDraft(){
+    const form=$("answer-submission-form");
+    if(!navigator.onLine||$("ans-mode")?.value!=="typed"||!form||!form.checkValidity())return;
+    saveAnswer(false).catch(err=>status("ans-status","অনলাইন সিঙ্ক হয়নি; এই ডিভাইসে খসড়া রাখা হয়েছে। "+err.message,true));
+  }
   function restoreLocalAnswerDraft(draft){
     if(!draft||draft.version!==1||!draft.fields||!Array.isArray(draft.items))return false;
     const f=draft.fields;
@@ -735,6 +740,7 @@ function memberInvoicePrint(inv, autoPrint = true) {
     });
     renderAnswerPreview();
     status("ans-status","এই ডিভাইসে সংরক্ষিত খসড়া পুনরুদ্ধার করা হয়েছে। জমা দেওয়ার আগে তথ্য যাচাই করুন।");
+    if(navigator.onLine)setTimeout(syncLocalAnswerDraft,1200);
     return true;
   }
   async function saveAnswer(finalSubmit){
@@ -952,6 +958,7 @@ function memberInvoicePrint(inv, autoPrint = true) {
   $("answer-submission-form")?.addEventListener("submit",e=>{e.preventDefault();saveAnswer(true).catch(err=>status("ans-status",err.message,true));});
   $("answer-submission-form")?.addEventListener("input",scheduleLocalAnswerDraft);
   $("answer-submission-form")?.addEventListener("change",scheduleLocalAnswerDraft);
+  window.addEventListener("online",syncLocalAnswerDraft);
   $("ans-save-draft")?.addEventListener("click",()=>saveAnswer(false).catch(err=>status("ans-status",err.message,true)));
   $("ans-add")?.addEventListener("click",()=>addAnswerItem());
   $("member-demand-form")?.addEventListener("submit",e=>submitDemand(e).catch(err=>status("demand-form-status",err.message,true)));
