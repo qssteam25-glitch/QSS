@@ -57,7 +57,7 @@
             if (value !== el.getAttribute(attr)) el.setAttribute(attr, value);
           }
         });
-        if (el.matches("input:not([type=date]):not([type=time]):not([type=datetime-local]),button")) {
+        if (el.matches("input:not([type=date]):not([type=time]):not([type=datetime-local]),button,textarea")) {
           const value = qssEnglishDigits(el.value);
           if (value !== el.value) el.value = value;
         }
@@ -67,6 +67,17 @@
   document.addEventListener('DOMContentLoaded', () => {
     polishFormFields();
     normalizeQssEnglishDigits(document.body);
+    document.addEventListener("input", (event) => {
+      const el = event.target;
+      if (el && el.matches && el.matches("input:not([type=date]):not([type=time]):not([type=datetime-local]),textarea")) {
+        const normalized = qssEnglishDigits(el.value);
+        if (normalized !== el.value) {
+          const start = el.selectionStart, end = el.selectionEnd;
+          el.value = normalized;
+          if (typeof start === "number" && typeof end === "number") el.setSelectionRange(start, end);
+        }
+      }
+    }, true);
     const observer = new MutationObserver((records) => {
       records.forEach((record) => {
         if (record.type === "characterData") {
