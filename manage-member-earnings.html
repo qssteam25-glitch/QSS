@@ -13,6 +13,18 @@
   <div id="qss-earnings-rates-list" class="table-wrap" style="margin-top:14px"></div>
  </div>
  <div class="paper-order-box" style="margin-top:14px">
+  <h3>📝 সদস্যকে এডমিন নোট পাঠান</h3>
+  <p class="sub">নির্বাচিত সদস্যের “আমার আয়” অংশে মন্তব্যটি দেখাবে এবং তার নোটিফিকেশনেও জানানো হবে।</p>
+  <form id="qss-earning-note-form">
+   <div class="field"><label for="qss-earning-note-member">সদস্য নির্বাচন *</label><select id="qss-earning-note-member" required><option value="">সদস্য তালিকা লোড হচ্ছে...</option></select></div>
+   <div class="field"><label for="qss-earning-note-title">নোটের শিরোনাম *</label><input id="qss-earning-note-title" required maxlength="160" placeholder="যেমন: উত্তরপত্র সংশোধন সংক্রান্ত"></div>
+   <div class="field"><label for="qss-earning-note-message">এডমিনের মন্তব্য *</label><textarea id="qss-earning-note-message" required maxlength="5000" rows="4" placeholder="সদস্যের জন্য মন্তব্য লিখুন..."></textarea></div>
+   <button class="btn btn-primary" id="qss-earning-note-send" type="submit">নোট পাঠান</button><span id="qss-earning-note-status" class="status" aria-live="polite"></span>
+  </form>
+  <h4 style="margin-top:18px">প্রেরিত নোটের ইতিহাস</h4>
+  <div id="qss-earning-notes-admin-list" class="table-wrap"><div class="empty">নোট লোড হচ্ছে...</div></div>
+ </div>
+ <div class="paper-order-box" style="margin-top:14px">
   <h3>উত্তোলনের আবেদন</h3>
   <div id="qss-earnings-withdrawals" class="table-wrap"><div class="empty">লোড হচ্ছে...</div></div>
  </div>
@@ -21,7 +33,12 @@
  #manage-member-earnings table{width:100%;border-collapse:collapse;min-width:620px}
  #manage-member-earnings th,#manage-member-earnings td{padding:9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
  #manage-member-earnings .qss-earning-actions{display:flex;gap:5px;flex-wrap:wrap}
- #manage-member-earnings input,#manage-member-earnings select{width:100%;min-height:40px}
+ #manage-member-earnings input,#manage-member-earnings select,#manage-member-earnings textarea{width:100%;min-height:40px}
+ #manage-member-earnings textarea{resize:vertical;line-height:1.5}
+ #manage-member-earnings #qss-earning-note-form{display:grid;gap:10px}
+ #manage-member-earnings #qss-earning-note-form .field{margin:0}
+ #manage-member-earnings .qss-admin-earning-note{white-space:pre-wrap;overflow-wrap:anywhere;max-width:520px}
+ #manage-member-earnings .qss-note-unread{color:#167447;font-weight:700}
  </style>
 </section>
 <script>
@@ -32,10 +49,16 @@
  const api=window.api;
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  async function load(){
-  const [rates,withdrawals]=await Promise.all([
+  const [rates,withdrawals,members,notes]=await Promise.all([
    api("qss_answer_reward_rates","GET","select=*&order=class_name.asc,effective_from.desc"),
-   api("qss_withdrawal_requests","GET","select=*&order=requested_at.desc")
+   api("qss_withdrawal_requests","GET","select=*&order=requested_at.desc"),
+   api("rpc/qss_admin_earning_note_members","POST","",{}),
+   api("rpc/qss_admin_list_earning_notes","POST","",{p_user_id:null})
   ]);
+  const memberSelect=$("qss-earning-note-member"),oldMember=memberSelect.value;
+  memberSelect.innerHTML='<option value="">সদস্য নির্বাচন করুন</option>'+members.map(m=>'<option value="'+esc(m.user_id)+'">'+esc(m.member_name)+' • '+esc(m.member_code||m.code||m.user_id)+'</option>').join("");
+  if(members.some(m=>m.user_id===oldMember))memberSelect.value=oldMember;
+  $("qss-earning-notes-admin-list").innerHTML=notes.length?'<table><thead><tr><th>তারিখ</th><th>সদস্য</th><th>নোট</th><th>অবস্থা</th></tr></thead><tbody>'+notes.map(n=>'<tr><td>'+new Date(n.created_at).toLocaleString("en-GB")+'</td><td>'+esc(n.member_name)+'<small>'+esc(n.member_code||"")+'</small></td><td class="qss-admin-earning-note"><b>'+esc(n.title)+'</b><br>'+esc(n.message)+'</td><td class="'+(n.read_at?"":"qss-note-unread")+'">'+(n.read_at?"পঠিত":"অপঠিত")+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">এখনো কোনো নোট পাঠানো হয়নি।</div>';
   $("qss-earnings-rates-list").innerHTML=rates.length?'<table><thead><tr><th>জামাত</th><th>প্রতি প্রশ্নের হার</th><th>কার্যকর হয়েছে</th><th>অবস্থা</th></tr></thead><tbody>'+rates.map(r=>'<tr><td>'+esc(r.class_name)+'</td><td>'+money(r.amount)+'</td><td>'+new Date(r.effective_from).toLocaleString("en-GB")+'</td><td>'+(r.is_active?"বর্তমান":"পূর্বের হার")+(r.effective_until?'<small>শেষ: '+new Date(r.effective_until).toLocaleString("en-GB")+'</small>':"")+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">এখনো কোনো পারিশ্রমিকের হার নির্ধারণ করা হয়নি।</div>';
   $("qss-earnings-withdrawals").innerHTML=withdrawals.length?'<table><thead><tr><th>আবেদন</th><th>সদস্য</th><th>পরিমাণ</th><th>মাধ্যম ও অ্যাকাউন্ট</th><th>অবস্থা</th><th>ব্যবস্থা</th></tr></thead><tbody>'+withdrawals.map(w=>{
    const member=(window.cache?.users||[]).find(u=>u.user_id===w.user_id)||{};
@@ -46,6 +69,19 @@
    return '<tr><td>'+esc(w.request_code)+'<small>'+new Date(w.requested_at).toLocaleString("en-GB")+'</small></td><td>'+esc(member.name||member.member_code||w.user_id)+'</td><td>'+money(w.amount)+'</td><td>'+esc(w.payout_method)+'<br>'+esc(w.payout_account)+'</td><td>'+status+(w.payout_reference?'<small>রেফারেন্স: '+esc(w.payout_reference)+'</small>':"")+'</td><td><div class="qss-earning-actions">'+actions+'</div></td></tr>';
   }).join("")+'</tbody></table>':'<div class="empty">কোনো উত্তোলনের আবেদন নেই।</div>';
  }
+ $("qss-earning-note-form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const userId=$("qss-earning-note-member").value,title=$("qss-earning-note-title").value.trim(),message=$("qss-earning-note-message").value.trim();
+  const button=$("qss-earning-note-send"),status=$("qss-earning-note-status");
+  if(!userId||title.length<2||message.length<2){status.textContent="সদস্য, শিরোনাম ও মন্তব্য পূরণ করুন।";return;}
+  button.disabled=true;status.textContent="নোট পাঠানো হচ্ছে...";
+  try{
+   await api("rpc/qss_admin_create_earning_note","POST","",{p_user_id:userId,p_title:title,p_message:message});
+   e.target.reset();status.textContent="সদস্যকে নোট পাঠানো হয়েছে এবং নোটিফিকেশন তৈরি হয়েছে।";
+   await load();
+  }catch(err){status.textContent="নোট পাঠানো যায়নি: "+(err.message||String(err));}
+  finally{button.disabled=false;}
+ });
  $("qss-earnings-rate-form").addEventListener("submit",async e=>{
   e.preventDefault();const cls=$("qss-earnings-class").value,amount=Number($("qss-earnings-amount").value);
   if(!cls||!Number.isFinite(amount)||amount<0)return alert("জামাত ও সঠিক পারিশ্রমিক দিন।");
